@@ -35,7 +35,7 @@ export const projects: Project[] = [
   },
   {
     name: 'AxDflicks',
-    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop, and every photo hangs on a wall of polaroids.',
+    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
     client: 'Photo studio',
     kind: 'Website',
     href: 'https://ethan0c.github.io/axdflicks/',
