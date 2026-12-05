@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import WorkPreview from '@/components/WorkPreview';
-import { clipFor, domainOf, hasAsset, projects, starters, type Project } from '@/lib/projects';
+import { clipFor, domainOf, hasAsset, projects, type Project } from '@/lib/projects';
 
 export const metadata: Metadata = {
   title: 'Work — OCE Labs',
@@ -72,7 +72,6 @@ export default function WorkPage() {
   return (
     <>
       <header className="shell page-head">
-        {/* Says whose work it is: the Starter demos further down are not clients'. */}
         <h1 className="h1 rise rise-1">Work we&apos;ve done for clients.</h1>
       </header>
 
@@ -90,26 +89,6 @@ export default function WorkPage() {
             Start a project <span className="arrow" aria-hidden="true">&rarr;</span>
           </Link>
         </Reveal>
-      </section>
-
-      {/* Starter links here by id, so keep it. */}
-      <section id="templates" className="shell work-starters">
-        <Reveal className="sec-head">
-          <p className="eyebrow">Starter templates</p>
-          <h2 className="h2">Made for local businesses.</h2>
-          <p className="sec-lede">
-            These are demo sites for businesses we made up. Pick the one closest to yours and we&apos;ll swap in your
-            name, photos, colours and prices.{' '}
-            <Link href="/starter" className="text-link">
-              How Starter works
-            </Link>
-          </p>
-        </Reveal>
-        <div className="work-grid">
-          {starters.map((p, i) => (
-            <Card key={p.name} project={p} index={i} heading="h3" />
-          ))}
-        </div>
       </section>
     </>
   );

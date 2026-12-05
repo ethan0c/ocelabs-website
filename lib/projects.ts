@@ -34,6 +34,22 @@ export const projects: Project[] = [
     shot: 'adapalm.png',
   },
   {
+    name: 'AxDflicks',
+    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop, and every photo hangs on a wall of polaroids.',
+    client: 'Photo studio',
+    kind: 'Website',
+    href: 'https://ethan0c.github.io/axdflicks/',
+    shot: 'axdflicks.png',
+  },
+  {
+    name: 'Helthy',
+    desc: 'An AI fitness and nutrition app. We designed the app itself, and the site that introduces it.',
+    client: 'Fitness and nutrition app',
+    kind: 'App design and website',
+    href: 'https://helthy.app',
+    shot: 'helthy.png',
+  },
+  {
     name: 'Semli',
     desc: 'An iPhone planner for classes, shifts and due dates. We built the identity, app and website.',
     client: 'Planner for college students',
@@ -51,22 +67,6 @@ export const projects: Project[] = [
     shot: 'temegs.png',
   },
   {
-    name: 'AxDflicks',
-    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop, and every photo hangs on a wall of polaroids.',
-    client: 'Photo studio',
-    kind: 'Website',
-    href: 'https://ethan0c.github.io/axdflicks/',
-    shot: 'axdflicks.png',
-  },
-  {
-    name: 'Helthy',
-    desc: 'An AI fitness and nutrition app. We designed the app itself, and the site that introduces it.',
-    client: 'Fitness and nutrition app',
-    kind: 'App design and website',
-    href: 'https://helthy.app',
-    shot: 'helthy.png',
-  },
-  {
     name: 'JobScout',
     desc: 'An AI career agent that finds jobs to fit your resume and tracks every application, with accounts and a database behind it.',
     client: 'AI career agent',
@@ -81,32 +81,6 @@ export const projects: Project[] = [
     kind: 'Website',
     href: 'https://www.conceptainnovation.com/',
     shot: 'concepta.png',
-  },
-];
-
-/**
- * The Starter layouts, each a live demo of a made-up business. They sit in
- * their own group under the client work so nobody mistakes them for clients.
- * All three are served from one Vercel project (vercel.json in oce-starter).
- */
-export const starters: Project[] = [
-  {
-    name: 'Restaurant',
-    desc: 'La Palma Taquería. It opens with a tortilla press, and the menu is laid out like the printed one on the table.',
-    href: 'https://oce-starter-services.vercel.app/restaurant',
-    shot: 'starter-restaurant.png',
-  },
-  {
-    name: 'Barbershop',
-    desc: "Maceo's. Prices read like the board on the wall, and every barber has their own booking link.",
-    href: 'https://oce-starter-services.vercel.app/barbershop',
-    shot: 'starter-barbershop.png',
-  },
-  {
-    name: 'Car detailing',
-    desc: 'Sheen. Drag the slider to see a car before and after, then check the price for your size of car.',
-    href: 'https://oce-starter-services.vercel.app/detailing',
-    shot: 'starter-detailing.png',
   },
 ];
 

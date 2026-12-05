@@ -878,14 +878,6 @@ a {
   max-width: 18ch;
 }
 
-/* The Starter demos, grouped under the client work with a rule between. */
-.work-starters {
-  padding-top: 4.5rem;
-  /* Lands clear of the sticky nav when Lenis is off (reduced motion). */
-  scroll-margin-top: var(--nav-h);
-  border-top: 1px solid var(--line);
-}
-
 /* ─── Case study ────────────────────────────────────────────── */
 
 /* Facts under the lede: a hairline row per pair, term dim, detail in the

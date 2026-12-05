@@ -58,7 +58,7 @@ export default function SmoothScroll() {
 
   // A client-side nav keeps the old scroll offset otherwise, and any ScrollTrigger
   // measured against the previous page's height is now wrong. A link with a hash
-  // (/work#templates) lands on that section instead, clear of the sticky nav.
+  // (/starter#start) lands on that section instead, clear of the sticky nav.
   useEffect(() => {
     ScrollTrigger.refresh();
     const id = decodeURIComponent(window.location.hash.slice(1));

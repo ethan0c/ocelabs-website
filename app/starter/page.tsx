@@ -66,9 +66,6 @@ export default function StarterPage() {
           <a href="#start" className="block block--primary">
             Get started <span className="arrow" aria-hidden="true">&rarr;</span>
           </a>
-          <Link href="/work#templates" className="block">
-            See the templates
-          </Link>
         </div>
       </header>
 
