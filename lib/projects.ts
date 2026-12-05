@@ -51,6 +51,14 @@ export const projects: Project[] = [
     shot: 'temegs.png',
   },
   {
+    name: 'AxDflicks',
+    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop, and every photo hangs on a wall of polaroids.',
+    client: 'Photo studio',
+    kind: 'Website',
+    href: 'https://ethan0c.github.io/axdflicks/',
+    shot: 'axdflicks.png',
+  },
+  {
     name: 'Helthy',
     desc: 'An AI fitness and nutrition app. We designed the app itself, and the site that introduces it.',
     client: 'Fitness and nutrition app',
@@ -110,7 +118,7 @@ export const starters: Project[] = [
  */
 export function domainOf(href: string) {
   const url = new URL(href);
-  if (url.hostname.endsWith('.vercel.app')) return 'Live demo';
+  if (/\.(vercel\.app|github\.io)$/.test(url.hostname)) return 'Live demo';
   const path = url.pathname.replace(/\/$/, '');
   return url.hostname.replace(/^www\./, '') + path;
 }
