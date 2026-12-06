@@ -29,6 +29,10 @@ export type Project = {
    *  ground in the app's colour: the base first, then three close tones of it
    *  that drift across, so the field has depth without a second hue. Files in /public/work; a recording needs a poster. */
   phones?: { colors: string[]; screens: { src: string; poster?: string }[] };
+  /** The one colour the project is shown in on the work tray: the speckled
+   *  halo behind its screen and the dot beside its name. Strong enough to
+   *  read on the paper. */
+  pigment?: string;
 };
 
 /** Semli's lavender, in three close tones: lighter, deeper, and the base. */
@@ -37,6 +41,7 @@ export const SEMLI_SKY = ['#d9d5f0', '#efedfa', '#bfb9e6', '#e4e0f5'];
 export const projects: Project[] = [
   {
     name: 'Ada Palm',
+    pigment: '#d9742a',
     desc: 'A site for a New York marketing consultancy, with their showreel filling the screen. We moved them off a monthly website builder onto a site they own.',
     client: 'Marketing consultancy, New York',
     kind: 'Brand website',
@@ -46,6 +51,7 @@ export const projects: Project[] = [
   },
   {
     name: 'AxDflicks',
+    pigment: '#c3271b',
     desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
     client: 'Photo studio',
     kind: 'Website',
@@ -55,6 +61,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Helthy',
+    pigment: '#8dbb24',
     desc: 'An AI fitness and nutrition app. We designed the app itself, and the site that introduces it.',
     client: 'Fitness and nutrition app',
     kind: 'App design and website',
@@ -70,6 +77,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Semli',
+    pigment: '#8f86d0',
     desc: 'An iPhone planner for classes, shifts and due dates. We built the identity, app and website.',
     client: 'Planner for college students',
     kind: 'App, website and brand',
@@ -83,6 +91,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Temegs Engineering',
+    pigment: '#1d3259',
     desc: 'A new website and logo for a civil engineering contractor in Port Harcourt, Nigeria.',
     client: 'Civil engineering, Port Harcourt',
     kind: 'Website and logo',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import WorkGrid from '@/components/site/WorkGrid';
+import WorkTray from '@/components/site/WorkTray';
 import { domainOf, featured, listed } from '@/lib/projects';
 import { share } from '@/lib/share';
 
@@ -30,11 +30,10 @@ export default function WorkPage() {
       </header>
 
       <section className="s-work s-work--page">
-        <WorkGrid projects={featured} detail>
-          <Link href="/contact" className="s-more">
-            Have something in mind? <em aria-hidden="true">&#8599;</em>
-          </Link>
-        </WorkGrid>
+        <WorkTray projects={featured} />
+        <Link href="/contact" className="s-more">
+          Have something in mind? <em aria-hidden="true">&#8599;</em>
+        </Link>
       </section>
 
       {/* The rest of the client list, by name. */}

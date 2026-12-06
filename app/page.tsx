@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import ShapePicker from '@/components/site/ShapePicker';
-import WorkGrid from '@/components/site/WorkGrid';
+import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
 
 /*
@@ -53,11 +53,10 @@ export default function HomePage() {
             A photo studio, a consultancy, two apps and an engineering firm. No two look alike, on purpose.
           </p>
         </div>
-        <WorkGrid projects={featured}>
-          <Link href="/work" className="s-more">
-            All the work <em aria-hidden="true">&#8599;</em>
-          </Link>
-        </WorkGrid>
+        <WorkTray projects={featured} />
+        <Link href="/work" className="s-more">
+          All the work <em aria-hidden="true">&#8599;</em>
+        </Link>
       </section>
 
       <section className="s-grid s-say" id="studio">

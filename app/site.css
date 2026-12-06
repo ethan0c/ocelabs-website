@@ -614,6 +614,238 @@ html[data-surface='site'] .s-card[data-seen='false'] .s-phone {
   transform: translate(0.08em, -0.08em);
 }
 
+/* ─── Work tray ─────────────────────────────────────────────────
+   The work as coloured spines standing in a row, like folders in a tray.
+   The one under the pointer opens to ten times the width of the others and
+   shows the project; the rest stay closed with their names on edge. */
+
+.s-shelf {
+  --open: 10;
+  container-type: inline-size;
+  display: flex;
+  height: min(86svh, 820px);
+  min-height: 560px;
+  margin: 0 calc(var(--pad) * -1);
+  border-block: 1px solid var(--line);
+}
+
+.s-spine {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--c);
+  color: var(--t);
+  transition: flex-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.s-spine + .s-spine {
+  box-shadow: -1px 0 0 rgba(22, 21, 20, 0.5);
+}
+
+.s-spine[data-open='true'] {
+  flex-grow: var(--open);
+}
+
+.s-spine > button {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.s-spine > button .n {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.s-spine > button .t {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  font-size: clamp(32px, 4vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+}
+
+.s-spine[data-open='true'] > button {
+  pointer-events: none;
+}
+
+.s-spine[data-open='true'] > button .t,
+.s-spine[data-open='true'] > button .n {
+  opacity: 0;
+}
+
+/* Sized to the open width, so it does not reflow while the spine grows. */
+.s-spine-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100cqw * var(--open) / (var(--open) + var(--n) - 1));
+  min-width: 520px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 14px clamp(16px, 1.8vw, 28px) 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+}
+
+.s-spine[data-open='true'] .s-spine-panel {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s 0.3s;
+}
+
+.s-spine-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid currentColor;
+}
+
+/* The project whole: a site's recording as a window, an app's screens in
+   phones. Never cropped to fill. */
+.s-spine-art {
+  container-type: size;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.s-spine-shot {
+  display: block;
+}
+
+.s-spine-screen {
+  position: relative;
+  display: block;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #111;
+  box-shadow: 0 24px 60px -20px rgba(12, 12, 16, 0.55), 0 0 0 1px rgba(12, 12, 16, 0.12);
+  transform: translateY(var(--rise, 0));
+  transition: transform 1s var(--ease) 0.25s;
+}
+
+.s-spine-screen > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.s-spine-phones {
+  display: flex;
+  align-items: flex-start;
+  gap: 4cqh;
+  height: 100cqh;
+  transform: translateY(var(--rise, 0));
+  transition: transform 1s var(--ease) 0.25s;
+}
+
+.s-spine-phones .s-phone {
+  width: auto;
+  height: 88cqh;
+  filter: drop-shadow(0 2cqh 2.4cqh rgba(12, 12, 16, 0.3));
+}
+
+.s-spine-phones .s-phone ~ .s-phone {
+  margin-top: 12cqh;
+}
+
+.s-spine[data-open='false'] {
+  --rise: 12%;
+}
+
+.s-spine-txt {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  gap: 0 clamp(16px, 2vw, 32px);
+  align-items: end;
+}
+
+.s-spine-txt h3 {
+  font-weight: 400;
+  font-size: clamp(52px, 6.4vw, 120px);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  margin-left: -0.04em;
+}
+
+.s-spine-txt p {
+  margin-top: 12px;
+  max-width: 40ch;
+  font-size: clamp(14.5px, 1.05vw, 17px);
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.s-spine-txt dl div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid currentColor;
+}
+
+.s-spine-txt dd {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 400 13.5px/1.3 var(--font-sans, inherit);
+}
+
+.s-shelf + .s-more {
+  display: inline-block;
+  margin-top: clamp(40px, 6vw, 100px);
+}
+
+@media (max-width: 800px) {
+  .s-shelf { flex-direction: column; height: auto; min-height: 0; }
+  .s-spine { flex: none; }
+  .s-spine + .s-spine { box-shadow: 0 -1px 0 rgba(22, 21, 20, 0.5); }
+  .s-spine > button { position: static; display: flex; align-items: baseline; gap: 14px; padding: 14px var(--pad) 10px; text-align: left; }
+  .s-spine > button .n,
+  .s-spine > button .t { position: static; transform: none; writing-mode: horizontal-tb; }
+  .s-spine > button .t { font-size: min(44px, 10.5vw); white-space: normal; line-height: 0.95; }
+  .s-spine[data-open='true'] > button { pointer-events: auto; }
+  .s-spine[data-open='true'] > button .t,
+  .s-spine[data-open='true'] > button .n { opacity: 1; }
+  .s-spine-panel { position: static; width: auto; min-width: 0; display: none; padding: 0 var(--pad) 20px; opacity: 1; visibility: visible; }
+  .s-spine[data-open='true'] .s-spine-panel { display: grid; }
+  .s-spine-top, .s-spine-txt h3 { display: none; }
+  .s-spine-art { container-type: inline-size; }
+  .s-spine-shot { width: 100%; }
+  .s-spine-screen { width: 100%; }
+  .s-spine-phones { justify-content: center; }
+  .s-spine-phones { height: auto; gap: 5cqw; }
+  .s-spine-phones .s-phone { height: auto; width: 38cqw; }
+  .s-spine-phones .s-phone ~ .s-phone { margin-top: 10cqw; }
+  .s-spine-txt { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .s-spine-txt p { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-spine, .s-spine-panel, .s-spine-screen, .s-spine-phones { transition: none; }
+}
+
 /* ─── Statement and the list under it ───────────────────────── */
 
 .s-say {
