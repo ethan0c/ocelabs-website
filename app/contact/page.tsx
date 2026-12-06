@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ContactForm from '@/components/ContactForm';
+import Ask from '@/components/site/Ask';
 
 export const metadata: Metadata = {
   title: 'Contact — OCE Labs',
@@ -10,22 +10,26 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <header className="shell page-head">
-        <h1 className="h1 rise rise-1">Tell us what you&apos;re building.</h1>
-        <p className="lede rise rise-2">
-          A few lines about it is plenty to start with. We reply within a day.
-        </p>
-        <p className="contact-starter rise rise-2">
-          Running a small local business?{' '}
-          <Link href="/starter" className="text-link">
-            Starter might be a better fit &rarr;
-          </Link>
-        </p>
+      <header className="s-grid s-head">
+        <h1 className="s-display">
+          <span className="l">
+            <span>Tell us what</span>
+          </span>{' '}
+          <span className="l">
+            <span>you&apos;re building.</span>
+          </span>
+        </h1>
       </header>
 
-      <section className="shell contact-wrap">
-        <ContactForm />
-      </section>
+      <Ask label="Contact">
+        <p>A few lines about it is plenty to start with. We reply within a day.</p>
+        <p className="s-mute">
+          Running a small local business?{' '}
+          <Link href="/starter" className="s-link">
+            Starter might be a better fit <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </p>
+      </Ask>
     </>
   );
 }

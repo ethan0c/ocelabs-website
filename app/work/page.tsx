@@ -1,95 +1,59 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import WorkPreview from '@/components/WorkPreview';
-import { clipFor, domainOf, hasAsset, projects, type Project } from '@/lib/projects';
+import WorkGrid from '@/components/site/WorkGrid';
+import { domainOf, featured, listed } from '@/lib/projects';
+import { share } from '@/lib/share';
+
+const title = 'Work — OCE Labs';
+const description = 'Websites and apps we have designed and built for clients.';
 
 export const metadata: Metadata = {
-  title: 'Work — OCE Labs',
-  description: 'Websites and apps we have designed and built for clients.',
+  title,
+  description,
+  ...share(title, description, 'work', 'Two projects from the OCE Labs work page'),
 };
-
-/**
- * One project in the grid. `priority` loads the shot eagerly (the top row is
- * above the fold); `heading` is h3 under a section's own h2.
- */
-function Card({
-  project,
-  index,
-  priority = false,
-  heading: Heading = 'h2',
-}: {
-  project: Project;
-  index: number;
-  priority?: boolean;
-  heading?: 'h2' | 'h3';
-}) {
-  const { name, desc, kind, href, shot, study } = project;
-  const body = (
-    <>
-      {hasAsset(shot) ? (
-          <WorkPreview
-            name={name}
-            shot={shot}
-            clip={clipFor(shot)}
-            // Two-up from 52rem, full width below — matches .work-grid.
-            sizes="(max-width: 52rem) 100vw, 50vw"
-            priority={priority}
-          />
-        ) : (
-          <div className="work-shot work-shot--empty">
-            <span>{name}</span>
-          </div>
-        )}
-
-        <div className="work-head">
-          <span className="work-num">{String(index + 1).padStart(2, '0')}</span>
-          <Heading className="work-name">{name}</Heading>
-          {kind && <span className="work-kind">{kind}</span>}
-        </div>
-        <p className="work-desc">{desc}</p>
-        <span className="work-domain">{study ? 'Case study' : domainOf(href)}</span>
-    </>
-  );
-  return (
-    <Reveal className="work-cell">
-      {/* A project with a page of its own stays on the site; the rest open
-          the live site in a new tab. */}
-      {study ? (
-        <Link className="work-item" href={study}>
-          {body}
-        </Link>
-      ) : (
-        <a className="work-item" href={href} target="_blank" rel="noopener noreferrer">
-          {body}
-        </a>
-      )}
-    </Reveal>
-  );
-}
 
 export default function WorkPage() {
   return (
     <>
-      <header className="shell page-head">
-        <h1 className="h1 rise rise-1">Work we&apos;ve done for clients.</h1>
+      <header className="s-grid s-head">
+        <h1 className="s-display">
+          <span className="l">
+            <span>Work we&apos;ve done</span>
+          </span>{' '}
+          <span className="l">
+            <span>for clients.</span>
+          </span>
+        </h1>
+        <p>Websites, apps and the brands around them. Each one opens the live site, or a page about how it was made.</p>
       </header>
 
-      <section className="shell work-grid">
-        {projects.map((p, i) => (
-          // The top row is above the fold; later rows load lazily.
-          <Card key={p.name} project={p} index={i} priority={i < 2} />
-        ))}
-
-        {/* Sits after the last project (filling the odd cell when the count is
-            odd) and puts a next step where the eye already lands. */}
-        <Reveal className="work-cell work-cell--cta">
-          <p className="work-cta-lede">Have something in mind?</p>
-          <Link href="/contact" className="block block--primary">
-            Start a project <span className="arrow" aria-hidden="true">&rarr;</span>
+      <section className="s-work s-work--page">
+        <WorkGrid projects={featured} detail>
+          <Link href="/contact" className="s-more">
+            Have something in mind? <em aria-hidden="true">&#8599;</em>
           </Link>
-        </Reveal>
+        </WorkGrid>
       </section>
+
+      {/* The rest of the client list, by name. */}
+      {listed.length > 0 && (
+        <section className="s-grid s-say">
+          <p className="s-mono s-mute">(Also)</p>
+          <Reveal as="ul" stagger className="s-rows">
+            {listed.map(({ name, kind, client, href }, i) => (
+              <li key={name}>
+                <span className="s-mono s-mute">{String(featured.length + i + 1).padStart(2, '0')}</span>
+                <h3>{name}</h3>
+                <a className="s-link" href={href} target="_blank" rel="noopener noreferrer">
+                  {[client, kind].filter(Boolean).join('. ')}. {domainOf(href)}
+                </a>
+              </li>
+            ))}
+          </Reveal>
+        </section>
+      )}
     </>
   );
 }

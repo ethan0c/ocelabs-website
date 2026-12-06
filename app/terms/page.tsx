@@ -11,19 +11,25 @@ const UPDATED = 'September 30, 2026';
 export default function TermsPage() {
   return (
     <>
-      <header className="shell page-head">
-        <p className="eyebrow rise rise-1">Terms</p>
-        <h1 className="h1 rise rise-2">Using this site.</h1>
-        <p className="lede rise rise-3">
-          These terms cover the website. Paid work is covered by the proposal you sign with us.
-          Last updated {UPDATED}.
+      <header className="s-grid s-head">
+        <p className="s-mono s-mute s-head-k">Terms</p>
+        <h1 className="s-display">
+          <span className="l">
+            <span>Using</span>
+          </span>{' '}
+          <span className="l">
+            <span>this site.</span>
+          </span>
+        </h1>
+        <p>
+          These terms cover the website. Paid work is covered by the proposal you sign with us. Last updated {UPDATED}.
         </p>
       </header>
 
-      <section className="shell legal">
+      <section className="s-grid s-legal">
         <h2>This site</h2>
         <p>
-          <Link href="/" className="text-link">ocelabs.xyz</Link> is run by OCE Labs. Feel free to read it, link to it and use the contact form.
+          <Link href="/" className="s-link">ocelabs.xyz</Link> is run by OCE Labs. Feel free to read it, link to it and use the contact form.
           Please don&rsquo;t scrape it, try to break into it, or send anything through the form
           that&rsquo;s illegal or that isn&rsquo;t yours to send.
         </p>
@@ -62,7 +68,7 @@ export default function TermsPage() {
         </p>
 
         <h2>Contact</h2>
-        <p>Questions about any of this? Email <a href="mailto:hello@ocelabs.xyz" className="text-link">hello@ocelabs.xyz</a>.</p>
+        <p>Questions about any of this? Email <a href="mailto:hello@ocelabs.xyz" className="s-link">hello@ocelabs.xyz</a>.</p>
       </section>
     </>
   );

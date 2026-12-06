@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ContactForm from '@/components/ContactForm';
 import Reveal from '@/components/Reveal';
+import Ask from '@/components/site/Ask';
 import { PACKAGES, STARTER_WARRANTY_DAYS, WARRANTY_DAYS, usd, weeksLabel } from '@/lib/pricing';
+import { share } from '@/lib/share';
 
 /*
  * The small business tier, under the studio's name so it shares the
@@ -12,9 +13,13 @@ import { PACKAGES, STARTER_WARRANTY_DAYS, WARRANTY_DAYS, usd, weeksLabel } from 
  */
 const pkg = PACKAGES.starter;
 
+const title = 'Starter — OCE Labs';
+const description = `A proper website for a small local business, built on a layout we've already tested and published in ${weeksLabel(pkg.weeks)}.`;
+
 export const metadata: Metadata = {
-  title: 'Starter — OCE Labs',
-  description: `A proper website for a small local business, built on a layout we've already tested and published in ${weeksLabel(pkg.weeks)}.`,
+  title,
+  description,
+  ...share(title, description, 'starter', 'Starter, by OCE Labs'),
 };
 
 const included = [
@@ -54,81 +59,82 @@ const BUDGETS = [
 export default function StarterPage() {
   return (
     <>
-      <header className="shell page-head">
-        <p className="eyebrow rise rise-1">Starter, by OCE Labs</p>
-        <h1 className="h1 rise rise-2">A proper website for your restaurant, shop or salon.</h1>
-        <p className="lede rise rise-3">
-          We start from a layout we&apos;ve already built and tested, fill it with your words and
-          photos, and have it live in {weeksLabel(pkg.weeks)}. It&apos;s the same two people who
-          do our bigger projects.
-        </p>
-        <div className="hero-links rise rise-3">
-          <a href="#start" className="block block--primary">
-            Get started <span className="arrow" aria-hidden="true">&rarr;</span>
+      <header className="s-grid s-head">
+        <p className="s-mono s-mute s-head-k">Starter, by OCE Labs</p>
+        <h1 className="s-display">
+          <span className="l">
+            <span>A proper website</span>
+          </span>{' '}
+          <span className="l">
+            <span>for your restaurant,</span>
+          </span>{' '}
+          <span className="l">
+            <span>shop or salon.</span>
+          </span>
+        </h1>
+        <div className="s-head-note">
+          <p>
+            We start from a layout we&apos;ve already built and tested, fill it with your words and photos, and have
+            it live in {weeksLabel(pkg.weeks)}. It&apos;s the same two people who do our bigger projects.
+          </p>
+          <a href="#start" className="s-link">
+            Get started <span aria-hidden="true">&darr;</span>
           </a>
         </div>
       </header>
 
-      <section className="shell steps">
-        <Reveal className="sec-head">
-          <p className="eyebrow">What you get</p>
-          <h2 className="h2">{usd.format(pkg.base)}, and here&apos;s what that covers.</h2>
-          <p className="sec-lede">
-            Half when you sign, half when it&apos;s ready to go live. You get one round of changes
-            before launch, and if anything breaks in the first {STARTER_WARRANTY_DAYS} days, we fix it.
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(What you get)</p>
+        <Reveal className="s-say-big">
+          <h2 className="s-price">{usd.format(pkg.base)}</h2>
+          <p>
+            Here&apos;s what that covers.{' '}
+            <span>
+              Half when you sign, half when it&apos;s ready to go live. You get one round of changes before launch,
+              and if anything breaks in the first {STARTER_WARRANTY_DAYS} days, we fix it.
+            </span>
           </p>
         </Reveal>
-        <Reveal stagger>
+        <Reveal as="ul" stagger className="s-rows">
           {included.map(({ num, name, desc }) => (
-            <div key={num} className="cap-row">
-              <span className="cap-num">{num}</span>
-              <div>
-                <h3 className="cap-name">{name}</h3>
-                <p className="cap-desc">{desc}</p>
-              </div>
-            </div>
+            <li key={num}>
+              <span className="s-mono s-mute">{num}</span>
+              <h3>{name}</h3>
+              <p>{desc}</p>
+            </li>
           ))}
         </Reveal>
-        <Reveal>
-          <p className="cap-note">
-            Once it&apos;s live, we can set you up to change your own hours, prices and photos, or
-            you can send changes to us and we&apos;ll make them. We&apos;ll talk through both.
-          </p>
-        </Reveal>
-      </section>
-
-      <section className="shell capabilities">
-        <Reveal className="makes">
-          <div className="sec-head sec-head--tight">
-            <p className="eyebrow">If a layout isn&apos;t enough</p>
-            <h2 className="h2">The Website Package adds</h2>
-          </div>
-          <ul className="makes-list">
-            {adds.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </Reveal>
-        <Reveal>
-          <p className="cap-note">
-            Need more than that, like animation, an online store or customer logins?{' '}
-            <Link href="/contact" className="text-link">
-              Tell us what you have in mind
-            </Link>.
-          </p>
-        </Reveal>
-      </section>
-
-      <section id="start" className="shell page-head">
-        <h2 className="h2">Tell us about your business.</h2>
-        <p className="lede">
-          What you do, where you are, and whether you already have a site. One of us will write
-          back within a day.
+        <p className="s-wide s-note">
+          Once it&apos;s live, we can set you up to change your own hours, prices and photos, or you can send changes
+          to us and we&apos;ll make them. We&apos;ll talk through both.
         </p>
       </section>
-      <section className="shell contact-wrap">
-        <ContactForm budgets={BUDGETS} />
+
+      <section className="s-grid s-say s-say--next">
+        <p className="s-mono s-mute">(If a layout isn&apos;t enough)</p>
+        <Reveal className="s-say-big">
+          <h2>The Website Package adds</h2>
+        </Reveal>
+        <Reveal as="ul" stagger className="s-rows s-rows--names">
+          {adds.map((c, i) => (
+            <li key={c}>
+              <span className="s-mono s-mute">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{c}</h3>
+            </li>
+          ))}
+        </Reveal>
+        <p className="s-wide s-note">
+          Need more than that, like animation, an online store or customer logins?{' '}
+          <Link href="/contact" className="s-link">
+            Tell us what you have in mind
+          </Link>
+        </p>
       </section>
+
+      <Ask id="start" label="Start" budgets={BUDGETS}>
+        <h2 className="s-ask-title">Tell us about your business.</h2>
+        <p>What you do, where you are, and whether you already have a site. One of us will write back within a day.</p>
+      </Ask>
     </>
   );
 }

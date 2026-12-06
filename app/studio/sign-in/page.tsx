@@ -13,17 +13,24 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   if (await getSession()) redirect('/studio');
   const { error } = await searchParams;
   return (
-    <header className="shell page-head">
-      <p className="eyebrow rise rise-1">Internal</p>
-      <h1 className="h1 rise rise-2">Studio.</h1>
-      <div className="rise rise-3 signin">
-        <a className="block block--primary" href="/api/auth/google">
-          Sign in with Google <span className="arrow" aria-hidden="true">&rarr;</span>
-        </a>
-        <p className="form-note" data-kind={error ? 'error' : undefined} role="status">
-          {error}
-        </p>
+    <section className="s-hero">
+      <div className="s-hero-slot" data-shape-slot="hero" />
+      <h1 className="s-display">
+        <span className="l">
+          <span>Studio</span>
+        </span>
+      </h1>
+      <div className="s-grid s-hero-foot">
+        <p>Leads, proposals and invoices. For the team only.</p>
+        <div className="s-signin">
+          <a className="s-signin-go" href="/api/auth/google">
+            Sign in with Google <span aria-hidden="true">&#8599;</span>
+          </a>
+          <p className="s-signin-note" data-kind={error ? 'error' : undefined} role="status">
+            {error}
+          </p>
+        </div>
       </div>
-    </header>
+    </section>
   );
 }

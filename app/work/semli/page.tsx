@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import WorkPreview from '@/components/WorkPreview';
-import { clipFor } from '@/lib/projects';
+import Phone, { Fluid } from '@/components/site/Phone';
+import { SEMLI_SKY } from '@/lib/projects';
+import { share } from '@/lib/share';
 
 /*
  * Semli's app, site, and identity use assets from the Semli project. The
@@ -11,9 +12,13 @@ import { clipFor } from '@/lib/projects';
  * Semli's current screenshot set in /design/screenshots.
  */
 
+const title = 'Semli — OCE Labs';
+const description = 'Semli brings classes, shifts and deadlines into one iPhone planner. OCE Labs built the app, identity and website.';
+
 export const metadata: Metadata = {
-  title: 'Semli — OCE Labs',
-  description: 'Semli brings classes, shifts and deadlines into one iPhone planner. OCE Labs built the app, identity and website.',
+  title,
+  description,
+  ...share(title, description, 'semli', 'Four screens of the Semli iPhone app'),
 };
 
 const SITE = 'https://semli.app';
@@ -75,98 +80,109 @@ const role = [
 export default function SemliPage() {
   return (
     <>
-      <header className="shell page-head">
-        <p className="eyebrow rise rise-1">Semli</p>
-        <h1 className="h1 rise rise-2">One plan for classes, shifts and deadlines.</h1>
-        <p className="lede rise rise-3">
-          Semli gives students one place to see their week and check dates pulled from syllabi and
-          schedules. We designed and built the iPhone app, its identity and the website.
-        </p>
-        <dl className="cs-meta rise rise-3">
+      <header className="s-grid s-head">
+        <p className="s-mono s-mute s-head-k">Semli / App, website and brand</p>
+        <h1 className="s-display">
+          <span className="l">
+            <span>One plan for classes,</span>
+          </span>{' '}
+          <span className="l">
+            <span>shifts and deadlines.</span>
+          </span>
+        </h1>
+        <div className="s-head-note">
+          <p>
+            Semli gives students one place to see their week and check dates pulled from syllabi and schedules. We
+            designed and built the iPhone app, its identity and the website.
+          </p>
+          <a className="s-link" href={SITE} target="_blank" rel="noopener noreferrer">
+            Open the site <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </header>
+
+      <section className="s-shot">
+        <Image
+          src="/work/semli/site.png"
+          alt="Semli website"
+          width={2400}
+          height={1500}
+          sizes="100vw"
+          preload
+        />
+      </section>
+
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(The website)</p>
+        <Reveal className="s-say-big">
+          <h2>
+            The home page shows a day in Semli.{' '}
+            <span>
+              Visitors can see how the app brings classes, shifts and deadlines together, then go straight to the
+              App Store. Pricing and the import preview have their own pages.
+            </span>
+          </h2>
+        </Reveal>
+      </section>
+
+      <section className="s-grid s-say s-say--tight">
+        <p className="s-mono s-mute">(Brief)</p>
+        <dl className="s-rows s-rows--facts">
           {facts.map(([term, detail]) => (
             <div key={term}>
-              <dt>{term}</dt>
+              <dt className="s-mono s-mute">{term}</dt>
               <dd>{detail}</dd>
             </div>
           ))}
         </dl>
-      </header>
-
-      <section className="shell cs-dirs">
-        <Reveal className="cs-dir">
-          <WorkPreview
-            name="Semli website"
-            shot="semli/site.png"
-            clip={clipFor('semli/site.png')}
-            sizes="100vw"
-            priority
-          />
-          <div className="cs-dir-text">
-            <div>
-              <div className="cs-dir-head">
-                <span className="work-num">01</span>
-                <h2 className="cs-dir-name">The website</h2>
-              </div>
-              <a
-                className="ulink ulink--muted cs-dir-open"
-                href={SITE}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open the site
-              </a>
-            </div>
-            <p className="cs-dir-desc">
-              A sky backdrop, a clear headline and a phone showing the Today view. The site explains
-              the app and sends iPhone visitors to the App Store. Pricing and an import preview have
-              pages of their own.
-            </p>
-          </div>
-        </Reveal>
       </section>
 
-      <section className="shell cs-marks">
-        <Reveal className="sec-head">
-          <p className="eyebrow">The app</p>
-          <h2 className="h2">A plan students can check at a glance.</h2>
-          <p className="sec-lede">
-            Today shows what is next. Plan puts classes and shifts on a weekly calendar. School keeps
-            course deadlines in view, and the import review shows the dates found in a syllabus before
-            a student adds them.
-          </p>
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(The app)</p>
+        <Reveal className="s-say-big">
+          <h2>
+            A plan students can check at a glance.{' '}
+            <span>
+              Today shows what is next. Plan puts classes and shifts on a weekly calendar. School keeps course
+              deadlines in view, and the import review shows the dates found in a syllabus before a student adds
+              them.
+            </span>
+          </h2>
         </Reveal>
-        <Reveal stagger className="cs-row cs-row--phones">
+        <div className="s-wide s-field">
+          <Fluid colors={SEMLI_SKY} />
           {screens.map(({ file, name, note }) => (
             <figure key={file}>
-              <div className="cs-tile">
+              <Phone>
                 <Image
                   src={`/work/semli/${file}`}
                   alt={`Semli ${name} screen`}
                   width={1320}
                   height={2868}
-                  sizes="(max-width: 56rem) 50vw, 25vw"
+                  sizes="(max-width: 800px) 40vw, 18vw"
                 />
-              </div>
-              <figcaption className="cs-cap">
-                <span>{name}</span>
+              </Phone>
+              <figcaption>
+                <b>{name}</b>
                 <span>{note}</span>
               </figcaption>
             </figure>
           ))}
-        </Reveal>
+        </div>
       </section>
 
-      <section className="shell cs-marks">
-        <Reveal className="sec-head">
-          <p className="eyebrow">Brand and logo</p>
-          <h2 className="h2">Two dots: today, and what comes next.</h2>
-          <p className="sec-lede">
-            A large dot and a smaller lavender one make the app mark. In the wordmark they become the
-            dot on the i and the full stop. The same colours and type carry through the app, website
-            and App Store images.
-          </p>
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(Brand and logo)</p>
+        <Reveal className="s-say-big">
+          <h2>
+            Two dots: today, and what comes next.{' '}
+            <span>
+              A large dot and a smaller lavender one make the app mark. In the wordmark they become the dot on the i
+              and the full stop. The same colours and type carry through the app, website and App Store images.
+            </span>
+          </h2>
         </Reveal>
-        <Reveal stagger className="cs-row">
+        <Reveal stagger className="s-wide cs-row">
           {marks.map(({ file, w, h, name, note, wide, icon }) => (
             <figure key={file}>
               <div className={`cs-tile cs-tile--mark${wide ? ' cs-tile--wordmark' : ''}`}>
@@ -189,13 +205,18 @@ export default function SemliPage() {
         </Reveal>
       </section>
 
-      <section className="shell cs-marks">
-        <Reveal className="sec-head">
-          <p className="eyebrow">App Store</p>
-          <h2 className="h2">Screens that show the product.</h2>
-          <p className="sec-lede">The store images pair current app screens with short lines about the day, syllabus imports and busy weeks.</p>
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(App Store)</p>
+        <Reveal className="s-say-big">
+          <h2>
+            Screens that show the product.{' '}
+            <span>
+              The store images pair current app screens with short lines about the day, syllabus imports and busy
+              weeks.
+            </span>
+          </h2>
         </Reveal>
-        <Reveal stagger className="cs-row">
+        <Reveal stagger className="s-wide cs-row">
           {store.map(({ file, name }) => (
             <figure key={file}>
               <div className="cs-tile">
@@ -204,7 +225,7 @@ export default function SemliPage() {
                   alt={`Semli App Store screenshot: ${name}`}
                   width={1320}
                   height={2868}
-                  sizes="(max-width: 56rem) 50vw, 33vw"
+                  sizes="(max-width: 800px) 50vw, 28vw"
                 />
               </div>
               <figcaption className="cs-cap">
@@ -216,33 +237,23 @@ export default function SemliPage() {
         </Reveal>
       </section>
 
-      <section className="shell steps">
-        <Reveal className="sec-head">
-          <p className="eyebrow">Our part</p>
-          <h2 className="h2">Brand, app, website and launch.</h2>
+      <section className="s-grid s-say">
+        <p className="s-mono s-mute">(Our part)</p>
+        <Reveal className="s-say-big">
+          <h2>Brand, app, website and launch.</h2>
         </Reveal>
-        <Reveal stagger>
+        <Reveal as="ul" stagger className="s-rows">
           {role.map(({ num, name, desc }) => (
-            <div key={num} className="cap-row">
-              <span className="cap-num">{num}</span>
-              <div>
-                <h3 className="cap-name">{name}</h3>
-                <p className="cap-desc">{desc}</p>
-              </div>
-            </div>
+            <li key={num}>
+              <span className="s-mono s-mute">{num}</span>
+              <h3>{name}</h3>
+              <p>{desc}</p>
+            </li>
           ))}
         </Reveal>
-      </section>
-
-      <section className="shell cs-end">
-        <Reveal className="hero-links">
-          <Link href="/contact" className="block block--primary">
-            Start a project <span className="arrow" aria-hidden="true">&rarr;</span>
-          </Link>
-          <Link href="/work" className="block">
-            All the work
-          </Link>
-        </Reveal>
+        <Link href="/work" className="s-wide s-more">
+          All the work <em aria-hidden="true">&#8599;</em>
+        </Link>
       </section>
     </>
   );

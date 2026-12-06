@@ -10,19 +10,26 @@ const UPDATED = 'October 1, 2026';
 export default function PrivacyPage() {
   return (
     <>
-      <header className="shell page-head">
-        <p className="eyebrow rise rise-1">Privacy</p>
-        <h1 className="h1 rise rise-2">What we collect.</h1>
-        <p className="lede rise rise-3">
+      <header className="s-grid s-head">
+        <p className="s-mono s-mute s-head-k">Privacy</p>
+        <h1 className="s-display">
+          <span className="l">
+            <span>What we</span>
+          </span>{' '}
+          <span className="l">
+            <span>collect.</span>
+          </span>
+        </h1>
+        <p>
           Not much, and it&rsquo;s all listed here. Last updated {UPDATED}.
         </p>
       </header>
 
-      <section className="shell legal">
+      <section className="s-grid s-legal">
         <h2>When you contact us</h2>
         <p>
           The contact form sends us your name, email, message and the budget range you pick. We
-          save it in our database and it lands in our inbox at <a href="mailto:hello@ocelabs.xyz" className="text-link">hello@ocelabs.xyz</a>.
+          save it in our database and it lands in our inbox at <a href="mailto:hello@ocelabs.xyz" className="s-link">hello@ocelabs.xyz</a>.
           To help us reply faster, your message is passed to an AI service, which writes a
           one-line summary for our notes. It isn&rsquo;t used to train AI models. If you book a
           call, our booking service handles it and shares your name, email and the time with us.
@@ -30,8 +37,9 @@ export default function PrivacyPage() {
 
         <h2>Browsing the site</h2>
         <p>
-          There are no analytics and no tracking cookies. Light or dark mode follows your device
-          setting, or the time of day, and nothing is saved. Our hosting company keeps
+          There are no analytics and no tracking cookies. The only thing saved in your browser is
+          a draft of a project questionnaire while you fill it in, so a closed tab loses nothing;
+          it is deleted when you send it. Our hosting company keeps
           ordinary server logs (IP address, the page you asked for, the time) for a short while to
           keep the site secure and running.
         </p>
@@ -64,7 +72,7 @@ export default function PrivacyPage() {
 
         <h2>Your choices</h2>
         <p>
-          Email <a href="mailto:hello@ocelabs.xyz" className="text-link">hello@ocelabs.xyz</a> to see what we have about you, fix it, or ask us to delete it.
+          Email <a href="mailto:hello@ocelabs.xyz" className="s-link">hello@ocelabs.xyz</a> to see what we have about you, fix it, or ask us to delete it.
           We&rsquo;ll get it done within a few days, except for anything we&rsquo;re required to
           keep, like a signed contract or a payment record.
         </p>

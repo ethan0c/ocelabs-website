@@ -1,0 +1,52 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { isTool } from '@/lib/surface';
+
+/**
+ * Every page of the site ends on the same ask, with the shape beside it.
+ * The contact page is already the answer to that ask, and nobody working in
+ * the studio or reading a proposal needs it, so there it is only the closing
+ * line.
+ */
+export default function SiteFooter() {
+  const pathname = usePathname();
+  const asking = pathname !== '/contact' && !isTool(pathname);
+
+  return (
+    <footer className="s-footer" data-asking={asking}>
+      {asking && (
+        <>
+          <div className="s-footer-slot" data-shape-slot="over" />
+          <p className="s-mono s-footer-k">(Next)</p>
+          <h2 className="s-footer-ask">
+            <Link href="/contact">
+              Start a
+              <br />
+              project <em aria-hidden="true">&#8599;</em>
+            </Link>
+          </h2>
+        </>
+      )}
+
+      <div className="s-footer-bar s-mono">
+        <span>&copy; {new Date().getFullYear()} OCE Labs</span>
+        <span className="s-footer-links">
+          <Link href="/starter">Starter</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <a href="mailto:hello@ocelabs.xyz">hello@ocelabs.xyz</a>
+          {/* Internal estimator. Icon only, PIN-gated; rel=nofollow keeps it
+              out of search alongside the page's own noindex. */}
+          <Link href="/pricing" className="s-footer-internal" rel="nofollow" aria-label="Internal: pricing estimator" title="Estimator">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="5" y="10.5" width="14" height="10" />
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+            </svg>
+          </Link>
+        </span>
+      </div>
+    </footer>
+  );
+}

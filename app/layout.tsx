@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
-import { Geist } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
+import './site.css';
 import SmoothScroll from '@/components/SmoothScroll';
+import { share } from '@/lib/share';
+import SurfaceSync from '@/components/site/Surface';
+import SiteNav from '@/components/site/SiteNav';
+import SiteFooter from '@/components/site/SiteFooter';
 
 /*
  * One typeface, one weight. Geist is a grotesque with tighter apertures than
@@ -18,47 +21,56 @@ const geist = Geist({
   display: 'swap',
 });
 
+/* The public site's small labels: numbers, kinds, the footer line. */
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  weight: ['400'],
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://ocelabs.xyz'),
   title: 'OCE Labs',
   description: 'A studio building fast, search-ready websites, apps, and brand systems.',
   /* Favicon and Apple touch icon come from app/icon.png and app/apple-icon.png,
      both cut from public/brand/oce-icon.png. */
-  openGraph: {
-    title: 'OCE Labs',
-    description: 'A studio building fast, search-ready websites, apps, and brand systems.',
-    type: 'website',
-    images: [
-      {
-        url: '/brand/oce-og.png',
-        width: 1200,
-        height: 630,
-        alt: 'OCE Labs. The whole thing, not just the website.',
-      },
-    ],
-  },
+  ...share(
+    'OCE Labs',
+    'The whole thing, not just the website. A studio for brands, websites and apps.',
+    'home',
+    'OCE Labs. The whole thing, not just the website.',
+  ),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // data-theme is set by the inline script before hydration, so the server's
-  // value and the client's legitimately differ; React is told to expect it.
+  // One look for every route, always light. The inline script marks tool and
+  // document routes before hydration, so the server's markup and the client's
+  // legitimately differ; React is told to expect it.
   return (
-    <html lang="en" data-theme="dark" className={geist.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      data-surface="site"
+      className={`${geist.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        {/* Resolve theme before first paint so there is no flash. Same rule as
-            resolveTheme in hooks/useTheme.ts: device setting, else the clock
-            (dark 7pm to 7am). Drops the choice older visits may have stored. */}
+        {/* Same rule as isTool in lib/surface.ts, applied before first paint so
+            those pages never flash at the site's display sizes. Also drops the
+            theme choice older visits may have stored. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{localStorage.removeItem('theme');var m=window.matchMedia,t;if(m&&m('(prefers-color-scheme:dark)').matches)t='dark';else if(m&&m('(prefers-color-scheme:light)').matches)t='light';else{var h=new Date().getHours();t=(h>=19||h<7)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))document.documentElement.setAttribute('data-tool','');}catch(e){}})();`,
           }}
         />
       </head>
       <body>
         <SmoothScroll />
-        <Nav />
+        <SurfaceSync />
+        <SiteNav />
         <main>{children}</main>
-        <Footer />
+        <SiteFooter />
       </body>
     </html>
   );

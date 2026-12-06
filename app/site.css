@@ -1,0 +1,1307 @@
+/* ───────────────────────────────────────────────────────────────
+   OCE LABS — the public site
+   Paper, ink, one typeface at one weight, and the shape.
+
+   Loaded after globals.css. Everything here is either under
+   html[data-surface='site'] or on an s- class, so the studio's tools and
+   the documents sent to clients are untouched.
+   ─────────────────────────────────────────────────────────────── */
+
+html[data-surface='site'] {
+  --bg: #efede8;
+  --text: #161514;
+  /* 4.8:1 on the paper. Carries captions, labels and every second line. */
+  --dim: #6b6760;
+  --line: rgba(22, 21, 20, 0.16);
+  --line-strong: rgba(22, 21, 20, 0.48);
+  /* Used twice on the whole site: the dot beside the chosen project and the
+     badge that follows the pointer. Anywhere else it stops meaning anything. */
+  --accent: #ff4a1c;
+
+  --pad: clamp(18px, 2.4vw, 40px);
+  --gutter: var(--pad);
+  --col-gap: 2vw;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+html[data-surface='site'] body {
+  overflow-x: clip;
+}
+
+/* Above the shape's canvas. The hero has no fill, so the shape shows through
+   it; every section after it is paper and covers the shape as it leaves. */
+html[data-surface='site'] main {
+  position: relative;
+  z-index: 2;
+}
+
+html[data-surface='site'] :focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.s-mono {
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.s-mute {
+  color: var(--dim);
+}
+
+/* Twelve columns, shared by every section so edges line up down the page. */
+.s-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+/* ─── The shape ─────────────────────────────────────────────── */
+
+.s-gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  visibility: hidden;
+  /* Fades up once the first frame is drawn, while the shape grows to size. */
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.s-gl[data-ready='true'] {
+  opacity: 1;
+}
+
+/* The footer is opaque, so the canvas has to come forward for it. */
+.s-gl[data-over='true'] {
+  z-index: 3;
+}
+
+.s-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #161514;
+  display: grid;
+  place-items: center;
+  transform: translate(var(--cx, -200px), var(--cy, -200px)) scale(var(--cs, 0));
+  transition: transform 0.18s ease-out;
+}
+
+/* ─── Nav ───────────────────────────────────────────────────── */
+
+.s-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: center;
+  padding: 18px var(--pad);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 0.5s var(--ease),
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+/* Away from the top it is a bar of its own, so nothing shows through it. */
+.s-nav[data-top='false'] {
+  background: var(--bg);
+  border-bottom-color: var(--line);
+}
+
+.s-nav[data-dark='true'] {
+  background: #161514;
+  color: #efede8;
+  border-bottom-color: rgba(239, 237, 232, 0.2);
+}
+
+/* A page short enough to open on the footer still needs a readable nav. */
+.s-nav[data-top='true'][data-dark='true'] {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.s-nav[data-hidden='true'] {
+  transform: translateY(-101%);
+}
+
+.s-nav-brand {
+  grid-column: 1 / span 3;
+  justify-self: start;
+  display: inline-flex;
+}
+
+.s-nav-links {
+  grid-column: 7 / span 4;
+  display: flex;
+  gap: 26px;
+}
+
+.s-nav-end {
+  grid-column: 11 / span 2;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+
+.s-nav .profile-btn {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.s-nav .profile-btn:hover {
+  opacity: 1;
+}
+
+.s-nav .profile-btn[data-in] {
+  border-color: currentColor;
+}
+
+/* A rule that draws in from the left and leaves to the right. */
+.s-link {
+  position: relative;
+}
+
+.s-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.s-link:hover::after,
+.s-link[aria-current='page']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ─── Display type ──────────────────────────────────────────── */
+
+.s-display {
+  font-weight: 400;
+  font-size: clamp(54px, 11.6vw, 230px);
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+}
+
+/* Each line rises out of its own mask. The padding keeps descenders from
+   being cut by the mask; the negative margin gives the space back. */
+.s-display .l {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.s-display .l > span {
+  display: inline-block;
+  animation: s-rise 1.1s var(--ease) both;
+}
+
+.s-display .l:nth-child(2) > span { animation-delay: 0.09s; }
+.s-display .l:nth-child(3) > span { animation-delay: 0.18s; }
+
+@keyframes s-rise {
+  from { transform: translateY(105%); }
+}
+
+.s-h2 {
+  font-weight: 400;
+  font-size: clamp(40px, 7.2vw, 140px);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+.s-h2 sup {
+  font: 400 clamp(11px, 1vw, 15px) var(--mono);
+  letter-spacing: 0;
+  vertical-align: top;
+  position: relative;
+  top: 0.5em;
+  margin-left: 0.4em;
+}
+
+/* ─── Hero ──────────────────────────────────────────────────── */
+
+.s-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  padding: 0 var(--pad) 22px;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.s-hero h1 {
+  margin-top: auto;
+  padding-top: 70px;
+}
+
+.s-hero h1 .l:nth-child(2) { text-align: right; }
+.s-hero h1 .l:nth-child(3) { padding-left: 12vw; }
+
+.s-hero-slot {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(46vw, 74svh);
+  aspect-ratio: 1;
+  transform: translate(-42%, -50%);
+  pointer-events: none;
+}
+
+.s-hero-foot {
+  align-items: end;
+  margin-top: clamp(20px, 4svh, 54px);
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.s-hero-foot > p {
+  grid-column: 1 / span 4;
+  max-width: 340px;
+}
+
+.s-pick {
+  grid-column: 7 / span 6;
+}
+
+.s-pick-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.s-pick ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.s-pick button {
+  font: inherit;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  transition: color 0.25s;
+}
+
+.s-pick button i {
+  font: 400 10px var(--mono);
+  font-style: normal;
+}
+
+.s-pick button[aria-pressed='true'],
+.s-pick button:hover {
+  color: var(--text);
+}
+
+.s-pick button[aria-pressed='true']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  align-self: center;
+}
+
+/* ─── Work ──────────────────────────────────────────────────── */
+
+.s-work {
+  background: var(--bg);
+  padding: clamp(80px, 12vw, 200px) var(--pad) 6vw;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.s-work-top {
+  align-items: end;
+  margin-bottom: clamp(40px, 6vw, 110px);
+}
+
+.s-work-top > :first-child {
+  grid-column: 1 / span 8;
+}
+
+.s-work-top p {
+  grid-column: 10 / span 3;
+}
+
+/* Uneven on purpose: six placements that repeat, so no two neighbours are the
+   same size and the page never settles into a table. */
+.s-cards {
+  row-gap: clamp(50px, 8vw, 150px);
+}
+
+.s-cards > :nth-child(6n + 1) { grid-column: 1 / span 8; }
+.s-cards > :nth-child(6n + 2) { grid-column: 9 / span 4; align-self: end; }
+.s-cards > :nth-child(6n + 3) { grid-column: 2 / span 4; }
+.s-cards > :nth-child(6n + 4) { grid-column: 6 / span 7; margin-top: 8vw; }
+.s-cards > :nth-child(6n + 5) { grid-column: 1 / span 7; }
+.s-cards > :nth-child(6n + 6) { grid-column: 9 / span 4; align-self: center; }
+
+.s-card {
+  display: block;
+}
+
+.s-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #dcd9d2;
+  transition: clip-path 1.2s var(--ease);
+}
+
+/* Closed until the card reports itself on screen. Only under the surface
+   attribute, which a script sets, so without scripts the work is simply there. */
+html[data-surface='site'] .s-card[data-seen='false'] .s-media {
+  clip-path: inset(100% 0 0 0);
+}
+
+.s-card[data-seen='true'] .s-media {
+  clip-path: inset(0);
+}
+
+/* Taller than its frame, so it has room to drift. */
+.s-media > * {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: top;
+  transform: translateY(var(--py, 0)) scale(1.02);
+  transition: scale 0.9s var(--ease);
+  will-change: transform;
+}
+
+.s-card:hover .s-media > * {
+  scale: 1.035;
+}
+
+.s-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.s-cap b {
+  font-weight: 400;
+  font-size: clamp(17px, 1.5vw, 24px);
+  letter-spacing: -0.02em;
+}
+
+.s-cap b .s-mono {
+  margin-right: 10px;
+}
+
+.s-cap > .s-mono {
+  text-align: right;
+}
+
+.s-card-desc {
+  margin-top: 8px;
+  max-width: 44ch;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+
+/* A site's card: the recording whole, as a window on a field of the project's
+   colour. Never cropped; it leans toward the pointer and drifts with the scroll. */
+.s-media--screen {
+  container-type: inline-size;
+}
+
+.s-media--screen .s-stage {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  perspective: 160cqw;
+}
+
+.s-screen {
+  position: relative;
+  z-index: 1;
+  width: 84cqw;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.9cqw;
+  background: #111;
+  box-shadow: 0 2.4cqw 5cqw -1.2cqw rgba(12, 12, 16, 0.5), 0 0 0 1px rgba(12, 12, 16, 0.12);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.9s var(--ease), scale 1.3s var(--ease) 0.15s;
+}
+
+.s-screen > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.s-card:hover .s-media--screen > * {
+  scale: 1;
+}
+
+/* It comes up from under the frame as it opens. */
+html[data-surface='site'] .s-card[data-seen='false'] .s-screen {
+  transform: translateY(40%);
+}
+
+/* An app's card: phones standing on a field of the app's colour. Sized in
+   container units so the phones keep their proportions at every card width. */
+.s-media--phones {
+  container-type: inline-size;
+}
+
+.s-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5cqw;
+  padding-top: 8cqw;
+}
+
+.s-phone {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 29cqw;
+  aspect-ratio: 944 / 1902;
+  /* One soft shadow, so the phone stands on the colour rather than in it. */
+  filter: drop-shadow(0 2.2cqw 2.6cqw rgba(20, 20, 30, 0.28));
+  transition: transform 1.3s var(--ease) 0.15s;
+}
+
+.s-phone ~ .s-phone {
+  margin-top: 7cqw;
+  transition-delay: 0.27s;
+}
+
+/* Clipped to the bezel's exact interior, island included. */
+.s-phone-screen {
+  position: absolute;
+  overflow: hidden;
+  background: #0f0f0f;
+  mask: url(/work/phone/iphone-screen-mask.png) center / 100% 100% no-repeat;
+  -webkit-mask: url(/work/phone/iphone-screen-mask.png) center / 100% 100% no-repeat;
+}
+
+.s-phone-screen > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.s-phone-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The ground the phones stand on: three pools in tones of one colour, each on
+   its own slow loop. Light moving across a backdrop, not a gradient of hues. */
+.s-fluid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.s-fluid i {
+  position: absolute;
+  width: 95cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.s-fluid i:nth-child(1) {
+  left: -35cqw;
+  top: -45cqw;
+  background: radial-gradient(closest-side, var(--f1), transparent);
+  animation: s-pool-a 17s ease-in-out infinite alternate;
+}
+
+.s-fluid i:nth-child(2) {
+  right: -40cqw;
+  top: -10cqw;
+  background: radial-gradient(closest-side, var(--f2), transparent);
+  animation: s-pool-b 23s ease-in-out infinite alternate;
+}
+
+.s-fluid i:nth-child(3) {
+  left: 10cqw;
+  bottom: -70cqw;
+  background: radial-gradient(closest-side, var(--f3), transparent);
+  animation: s-pool-c 19s ease-in-out infinite alternate;
+}
+
+@keyframes s-pool-a {
+  to { transform: translate(38cqw, 22cqw) scale(1.25); }
+}
+
+@keyframes s-pool-b {
+  to { transform: translate(-42cqw, 18cqw) scale(0.8); }
+}
+
+@keyframes s-pool-c {
+  to { transform: translate(-22cqw, -34cqw) scale(1.3); }
+}
+
+/* They come up from under the frame as it opens. */
+html[data-surface='site'] .s-card[data-seen='false'] .s-phone {
+  transform: translateY(45%);
+}
+
+/* The sixth cell on the home page: the way through to the rest. */
+.s-more {
+  font-size: clamp(26px, 3.2vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.s-more em,
+.s-footer-ask em {
+  font-style: normal;
+  display: inline-block;
+  transition: transform 0.5s var(--ease);
+}
+
+.s-more:hover em,
+.s-footer-ask a:hover em {
+  transform: translate(0.08em, -0.08em);
+}
+
+/* ─── Statement and the list under it ───────────────────────── */
+
+.s-say {
+  background: var(--bg);
+  padding: clamp(70px, 10vw, 180px) var(--pad);
+  row-gap: 5vw;
+  font-size: 15px;
+  line-height: 1.4;
+  scroll-margin-top: 0;
+}
+
+.s-say > .s-mono {
+  grid-column: 1 / span 2;
+  padding-top: 0.9em;
+}
+
+.s-say-big {
+  grid-column: 3 / span 10;
+  font-size: clamp(26px, 4.3vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+}
+
+.s-say-big span {
+  color: #8d8982;
+}
+
+/* Hairline rows: number, name, the one thing worth knowing about it. */
+.s-rows {
+  grid-column: 3 / span 10;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.s-rows li {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.s-rows .s-mono {
+  grid-column: 1;
+}
+
+.s-rows h3 {
+  grid-column: 2 / span 4;
+  font-weight: 400;
+  font-size: clamp(19px, 1.9vw, 32px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.s-rows p,
+.s-rows a {
+  grid-column: 6 / span 5;
+  color: var(--dim);
+}
+
+.s-rows a {
+  justify-self: start;
+}
+
+/* ─── Inner pages ───────────────────────────────────────────── */
+
+/* A page's opening: the same display type as the home page, a size down. */
+.s-head {
+  padding: clamp(120px, 15vw, 260px) var(--pad) clamp(36px, 5vw, 90px);
+  row-gap: clamp(20px, 3vw, 44px);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.s-head .s-display {
+  grid-column: 1 / -1;
+  font-size: clamp(50px, 9.6vw, 190px);
+}
+
+.s-head p {
+  grid-column: 9 / span 4;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+
+.s-work--page {
+  padding-top: 0;
+}
+
+/* Pages still set in the older classes sit on the paper as they are; these
+   only clear the fixed nav and bring their headings up to the new scale. */
+html[data-surface='site'] .page-head,
+html[data-surface='site'] .cs-head {
+  padding-top: clamp(120px, 15vw, 230px);
+}
+
+html[data-surface='site'] .h1 {
+  font-size: clamp(2.6rem, 7.4vw, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.052em;
+  max-width: 16ch;
+}
+
+html[data-surface='site'] .h2 {
+  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+
+.s-footer {
+  position: relative;
+  z-index: 2;
+  background: #161514;
+  color: #efede8;
+  padding: 0 var(--pad) 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.s-footer[data-asking='true'] {
+  min-height: 100svh;
+}
+
+.s-footer-slot {
+  position: absolute;
+  right: 4vw;
+  top: 12%;
+  width: min(38vw, 60svh);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.s-footer-k {
+  margin-top: 110px;
+  color: #8d8982;
+}
+
+.s-footer-ask {
+  margin-top: auto;
+  font-weight: 400;
+  font-size: clamp(54px, 11.6vw, 230px);
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+}
+
+.s-footer-ask a {
+  display: inline-block;
+}
+
+.s-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: clamp(20px, 4svh, 54px);
+  padding-top: 14px;
+  border-top: 1px solid rgba(239, 237, 232, 0.2);
+}
+
+.s-footer[data-asking='false'] .s-footer-bar {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 22px;
+}
+
+.s-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.s-footer-links a {
+  transition: opacity 0.25s;
+}
+
+.s-footer-links a:hover {
+  opacity: 0.6;
+}
+
+.s-footer-internal {
+  display: inline-flex;
+  opacity: 0.45;
+}
+
+/* ─── Small screens ─────────────────────────────────────────── */
+
+@media (max-width: 800px) {
+  .s-nav-brand { grid-column: 1 / span 5; }
+  .s-nav-links { grid-column: 6 / span 3; justify-content: flex-end; }
+  .s-nav-links a:not(:first-child) { display: none; }
+  .s-nav-end { grid-column: 9 / span 4; }
+  .s-nav .profile-btn { display: none; }
+
+  .s-display,
+  .s-footer-ask { font-size: 16.6vw; }
+  .s-head .s-display { font-size: 15vw; }
+  .s-hero h1 .l:nth-child(3) { padding-left: 0; }
+  .s-hero-slot { width: 86vw; top: 36%; transform: translate(-50%, -50%); }
+  .s-hero-foot > p { grid-column: 1 / -1; margin-bottom: 18px; }
+  .s-pick { grid-column: 1 / -1; }
+
+  .s-work-top > :first-child,
+  .s-work-top p,
+  .s-head p { grid-column: 1 / -1; }
+  .s-work-top p { margin-top: 16px; max-width: 320px; }
+  .s-head p { max-width: 340px; }
+
+  .s-cards > :nth-child(n) { grid-column: 1 / -1; margin-top: 0; align-self: auto; }
+  .s-cards > :nth-child(even) { grid-column: 3 / -1; }
+  .s-cap { flex-direction: column; gap: 4px; }
+  .s-cap > .s-mono { text-align: left; }
+
+  .s-say > .s-mono,
+  .s-say-big,
+  .s-rows { grid-column: 1 / -1; }
+  .s-rows li { grid-template-columns: 2.4rem minmax(0, 1fr); row-gap: 4px; }
+  .s-rows h3 { grid-column: 2; }
+  .s-rows p,
+  .s-rows a { grid-column: 2; }
+
+  .s-footer-slot { width: 70vw; right: -10vw; top: 10%; }
+  .s-cursor { display: none; }
+}
+
+@media (hover: none) {
+  .s-cursor { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-display .l > span { animation: none; }
+  .s-media { transition: none; }
+  .s-media > * { transform: none; transition: none; }
+  .s-phone { transition: none; }
+  .s-screen { transition: none; transform: none; }
+  .s-fluid i { animation: none; }
+  .s-nav { transition: none; }
+}
+
+/* The older pages' lede was spaced for a smaller heading. */
+html[data-surface='site'] .page-head .lede {
+  margin-top: clamp(1.4rem, 2.4vw, 2.6rem);
+}
+
+/* ─── Page openings with a label and a note ─────────────────── */
+
+.s-head .s-head-k {
+  grid-column: 1 / -1;
+  margin-bottom: calc(clamp(20px, 3vw, 44px) * -0.5);
+}
+
+.s-head-note {
+  grid-column: 9 / span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.s-head .s-head-note p {
+  grid-column: auto;
+}
+
+.s-head-note .s-link {
+  color: var(--text);
+}
+
+/* ─── Section furniture shared by the inner pages ───────────── */
+
+.s-say-big h2 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.s-say--tight {
+  padding-block: clamp(40px, 5vw, 90px);
+}
+
+.s-say--next {
+  padding-top: 0;
+}
+
+.s-say > .s-wide {
+  grid-column: 3 / span 10;
+}
+
+.s-note {
+  max-width: 52ch;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+
+.s-note .s-link {
+  color: var(--text);
+}
+
+/* The one number on the page, at the size of a headline. */
+.s-say-big .s-price {
+  font-weight: 400;
+  font-size: clamp(80px, 17vw, 330px);
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  margin: 0 0 0.16em -0.05em;
+}
+
+.s-rows--names h3 {
+  grid-column: 2 / span 9;
+}
+
+/* Term and detail rather than number, name and note. */
+.s-rows--facts > div {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.s-rows--facts dt {
+  grid-column: 1 / span 2;
+}
+
+.s-rows--facts dd {
+  grid-column: 3 / span 7;
+  font-size: clamp(17px, 1.5vw, 24px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* A full-width picture between sections. */
+.s-shot {
+  padding: 0 var(--pad);
+}
+
+.s-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A row of phones on a field of the project's colour, each with its note. */
+.s-field {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4cqw;
+  position: relative;
+  overflow: hidden;
+  padding: 6cqw 6cqw 4cqw;
+  background: #d9d5f0;
+  color: #161514;
+}
+
+.s-field figure {
+  position: relative;
+  z-index: 1;
+}
+
+.s-field .s-phone {
+  width: 100%;
+  margin-top: 0;
+  filter: drop-shadow(0 1.4cqw 1.8cqw rgba(20, 20, 30, 0.24));
+}
+
+.s-field figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.s-field figcaption b {
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.s-field figcaption span {
+  opacity: 0.66;
+}
+
+/* ─── The enquiry form ──────────────────────────────────────── */
+
+.s-ask {
+  padding: clamp(30px, 4vw, 70px) var(--pad) clamp(80px, 11vw, 190px);
+  row-gap: 48px;
+  font-size: 15px;
+  line-height: 1.4;
+  scroll-margin-top: 40px;
+}
+
+.s-ask-side {
+  grid-column: 1 / span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 400px;
+}
+
+.s-ask-side .s-link {
+  color: var(--text);
+}
+
+.s-ask-title {
+  font-weight: 400;
+  font-size: clamp(30px, 3.6vw, 68px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  margin-bottom: 6px;
+}
+
+.s-ask-mail {
+  margin-top: 10px;
+  font-size: clamp(22px, 2.3vw, 40px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.s-ask-mail em {
+  font-style: normal;
+  display: inline-block;
+  transition: transform 0.5s var(--ease);
+}
+
+.s-ask-mail:hover em {
+  transform: translate(0.08em, -0.08em);
+}
+
+.s-form {
+  grid-column: 6 / span 7;
+}
+
+/* Each field is a hairline row: its label in the margin, the answer set large. */
+.s-form .field {
+  display: grid;
+  grid-template-columns: 2fr 5fr;
+  column-gap: var(--col-gap);
+  align-items: baseline;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.3s;
+}
+
+.s-form .field:focus-within {
+  border-top-color: var(--text);
+}
+
+.s-form .field label {
+  margin: 0;
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.s-form .field input,
+.s-form .field textarea,
+.s-form .field select {
+  border-bottom: 0;
+  padding: 0;
+  font-size: clamp(20px, 2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.s-form .field textarea {
+  min-height: 4.6em;
+  line-height: 1.15;
+}
+
+.s-form .field ::placeholder {
+  color: #a39f97;
+  opacity: 1;
+}
+
+/* The row's rule is the focus mark, so the ring would only double it. */
+html[data-surface='site'] .s-form .field :focus-visible {
+  outline: none;
+}
+
+.s-form .block--primary {
+  width: 100%;
+  justify-content: space-between;
+  padding: 22px 24px;
+  font-size: clamp(20px, 2vw, 34px);
+  letter-spacing: -0.035em;
+}
+
+.s-form .form-note {
+  margin-top: 14px;
+}
+
+/* The address is set beside the form on these pages. */
+.s-form .contact-direct {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .s-head-note,
+  .s-say > .s-wide,
+  .s-ask-side,
+  .s-form { grid-column: 1 / -1; }
+  .s-head-note { max-width: 340px; }
+  .s-rows--names h3 { grid-column: 2; }
+  .s-rows--facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .s-rows--facts dt,
+  .s-rows--facts dd { grid-column: 1; }
+  .s-field { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8cqw 6cqw; padding: 8cqw; }
+  .s-form .field { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+}
+
+/* ─── Privacy and Terms ─────────────────────────────────────── */
+
+/* Each clause is a hairline row: its heading in the margin, the text beside it. */
+.s-legal {
+  padding: 0 var(--pad) clamp(80px, 11vw, 190px);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.s-legal h2,
+.s-legal p {
+  padding: 20px 0 22px;
+}
+
+.s-legal h2 {
+  grid-column: 3 / span 3;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  font-size: clamp(19px, 1.9vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.s-legal p {
+  grid-column: 6 / span 6;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+
+.s-legal h2 + p {
+  border-top: 1px solid var(--line);
+}
+
+.s-legal p + p {
+  padding-top: 0;
+}
+
+.s-legal .s-link {
+  color: var(--text);
+}
+
+.s-legal .s-link::after {
+  transform: scaleX(1);
+  opacity: 0.4;
+}
+
+@media (max-width: 800px) {
+  .s-legal h2,
+  .s-legal p { grid-column: 1 / -1; }
+  .s-legal h2 { padding-bottom: 6px; }
+  .s-legal h2 + p { border-top: 0; padding-top: 0; }
+}
+
+/* ─── Tools and documents ───────────────────────────────────── */
+
+/* The studio, the estimator, and the proposal and questionnaire a client
+   opens. Same paper, nav and type as the site, at working size: these are
+   read and operated, not presented. */
+html[data-tool] main {
+  padding-top: 60px;
+}
+
+html[data-tool] .page-head {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+html[data-tool] .h1 {
+  font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  max-width: none;
+}
+
+html[data-tool] .h2 {
+  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+html[data-tool] .page-head .lede {
+  margin-top: 1.1rem;
+}
+
+/* Labels take the site's small mono: section names, column heads, stages. */
+html[data-tool] .eyebrow,
+html[data-tool] .tbl th,
+html[data-tool] .pill-stage,
+html[data-tool] .studio-nav-links,
+html[data-tool] .field label {
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html[data-tool] .pill-stage {
+  padding: 0.3rem 0.5rem;
+}
+
+html[data-tool] .studio-nav {
+  padding-block: 0.8rem;
+}
+
+html[data-tool] .studio-nav-links a {
+  position: relative;
+}
+
+/* The same dot that marks the chosen project marks the section you are in. */
+html[data-tool] .studio-nav-links a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+html[data-tool] .tbl-link {
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+
+html[data-tool] .stat-value {
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+/* Studio sign-in: the one action, at the size of a statement. */
+.s-signin-go {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: clamp(22px, 2.3vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 4px;
+  transition: opacity 0.3s;
+}
+
+.s-signin-go:hover {
+  opacity: 0.6;
+}
+
+.s-signin-note {
+  margin-top: 14px;
+  color: var(--dim);
+}
+
+.s-signin-note[data-kind='error'] {
+  color: #b3261e;
+}
+
+.s-signin {
+  grid-column: 7 / span 6;
+}
+
+@media (max-width: 800px) {
+  .s-signin { grid-column: 1 / -1; }
+}
+
+/* The sign-in screen is a full-height hero, so it gives back the tool pages' top offset. */
+html[data-tool] main > .s-hero {
+  height: calc(100svh - 60px);
+}

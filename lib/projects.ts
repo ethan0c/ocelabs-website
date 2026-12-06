@@ -4,8 +4,8 @@ import path from 'node:path';
 
 /*
  * The portfolio, shared by the Work page and the home page so the two can't
- * drift. Order matters: the first project is the shot in the home hero, and
- * the three after it make the strip under the services.
+ * drift. FEATURED (below) picks which ones are shown with their picture, and in
+ * what order; the rest are listed by name under them on Work.
  *
  * Checks the filesystem for shots and clips, so server components only.
  */
@@ -20,9 +20,19 @@ export type Project = {
   href: string;
   /** File in /public/work. Rendered only if it actually exists. */
   shot: string;
+  /** For a site: the ground its recording sits on, as a window shown whole.
+   *  The base first, then three close tones of it, as for `phones`. */
+  ground?: string[];
   /** A page of our own about the project. The card links here instead of to `href`. */
   study?: string;
+  /** For an app: screens shown in phones, in place of `shot`, over a moving
+   *  ground in the app's colour: the base first, then three close tones of it
+   *  that drift across, so the field has depth without a second hue. Files in /public/work; a recording needs a poster. */
+  phones?: { colors: string[]; screens: { src: string; poster?: string }[] };
 };
+
+/** Semli's lavender, in three close tones: lighter, deeper, and the base. */
+export const SEMLI_SKY = ['#d9d5f0', '#efedfa', '#bfb9e6', '#e4e0f5'];
 
 export const projects: Project[] = [
   {
@@ -31,15 +41,17 @@ export const projects: Project[] = [
     client: 'Marketing consultancy, New York',
     kind: 'Brand website',
     href: 'https://adapalm.com',
-    shot: 'adapalm.png',
+    shot: 'adapalm.jpg',
+    ground: ['#d9d3c7', '#e8e3d9', '#c8c0b1', '#e0dace'],
   },
   {
     name: 'AxDflicks',
     desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
     client: 'Photo studio',
     kind: 'Website',
-    href: 'https://ethan0c.github.io/axdflicks/',
-    shot: 'axdflicks.png',
+    href: 'https://axdflicks.com',
+    shot: 'axdflicks.jpg',
+    ground: ['#c3271b', '#d63b2d', '#a92016', '#cc3024'],
   },
   {
     name: 'Helthy',
@@ -48,6 +60,13 @@ export const projects: Project[] = [
     kind: 'App design and website',
     href: 'https://helthy.app',
     shot: 'helthy.png',
+    phones: {
+      colors: ['#121311', '#23281a', '#34421a', '#1b1d19'],
+      screens: [
+        { src: 'helthy/food-log.mp4', poster: 'helthy/food-log.jpg' },
+        { src: 'helthy/workout-log.mp4', poster: 'helthy/workout-log.jpg' },
+      ],
+    },
   },
   {
     name: 'Semli',
@@ -56,6 +75,10 @@ export const projects: Project[] = [
     kind: 'App, website and brand',
     href: 'https://semli.app',
     shot: 'semli/site-card.png',
+    phones: {
+      colors: SEMLI_SKY,
+      screens: [{ src: 'semli/app-today.png' }, { src: 'semli/app-plan.png' }],
+    },
     study: '/work/semli',
   },
   {
@@ -65,6 +88,7 @@ export const projects: Project[] = [
     kind: 'Website and logo',
     href: 'https://temegsengineering.com/',
     shot: 'temegs.png',
+    ground: ['#101c35', '#1d3259', '#284779', '#162543'],
   },
   {
     name: 'JobScout',
@@ -83,6 +107,14 @@ export const projects: Project[] = [
     shot: 'concepta.png',
   },
 ];
+
+/** Shown with a picture, in this order. Each needs a shape in lib/shapes.ts. */
+const FEATURED = ['AxDflicks', 'Ada Palm', 'Semli', 'Helthy', 'Temegs Engineering'];
+
+export const featured = FEATURED.map((name) => projects.find((p) => p.name === name)).filter(
+  (p): p is Project => Boolean(p),
+);
+export const listed = projects.filter((p) => !FEATURED.includes(p.name));
 
 /**
  * Bare host as the caption — more informative than a repeated "Visit →".

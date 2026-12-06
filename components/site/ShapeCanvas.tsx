@@ -1,0 +1,277 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import * as THREE from 'three';
+import { gsap } from 'gsap';
+import { SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
+
+/*
+ * One sphere, pushed around by noise in the vertex shader. Each project sets
+ * how deep, how busy, how twisted and what colour; moving between two
+ * projects just eases the numbers, so the form morphs rather than swaps.
+ */
+const NOISE = /* glsl */ `
+vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+float snoise(vec3 v){ const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy)); vec3 x0 = v - i + dot(i, C.xxx); vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g; vec3 i1 = min(g.xyz, l.zxy); vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx; vec3 x2 = x0 - i2 + C.yyy; vec3 x3 = x0 - D.yyy; i = mod(i, 289.0);
+  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 1.0/7.0; vec3 ns = n_ * D.wyz - D.xzx; vec4 j = p - 49.0 * floor(p * ns.z * ns.z); vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ * ns.x + ns.yyyy; vec4 y = y_ * ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y); vec4 b0 = vec4(x.xy, y.xy); vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0)*2.0 + 1.0; vec4 s1 = floor(b1)*2.0 + 1.0; vec4 sh = -step(h, vec4(0.0)); vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy; vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x); vec3 p1 = vec3(a0.zw, h.y); vec3 p2 = vec3(a1.xy, h.z); vec3 p3 = vec3(a1.zw, h.w);
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3))); p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); m = m * m;
+  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3))); }`;
+
+const VERT = /* glsl */ `
+uniform float uTime, uFreq, uAmp, uTwist, uSteps; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
+float disp(vec3 p){ float n = snoise(p * uFreq + vec3(0., uTime * .13, uTime * .07)); n += .22 * snoise(p * uFreq * 2.1 - vec3(uTime * .09)); n /= 1.22;
+  float q = floor(n * uSteps + .5) / max(uSteps, 1.); n = mix(n, q, step(.5, uSteps)); return n * uAmp; }
+vec3 warp(vec3 p){ float d = disp(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
+void main(){ vec3 n = normalize(position); vec3 t = normalize(cross(n, vec3(.0, 1., .0) + vec3(.013, 0., .007))); vec3 b = cross(n, t); float e = .012;
+  // The surface moves, so its normals are measured from two neighbours.
+  vec3 p0 = warp(n), p1 = warp(normalize(n + t * e)), p2 = warp(normalize(n + b * e)); vec3 nn = normalize(cross(p1 - p0, p2 - p0)); if (dot(nn, p0) < 0.) nn = -nn;
+  vD = disp(n) / max(uAmp, .001); vO = p0; vec4 mv = modelViewMatrix * vec4(p0, 1.); vN = normalize(normalMatrix * nn); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+
+const FRAG = /* glsl */ `
+uniform vec3 uA, uB, uC; uniform float uStripe, uSN, uSW, uGloss, uRim; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
+void main(){ vec3 N = normalize(vN), V = normalize(vV); float fres = pow(1. - max(dot(N, V), 0.), 2.6);
+  float g = clamp(N.y * .5 + .5 + vD * .45, 0., 1.); vec3 col = mix(uA, uB, smoothstep(.15, .85, g));
+  float st = 1. - smoothstep(uSW * .5, uSW * .5 + .03, abs(fract(vO.y * uSN * .5 + vD * .25) - .5)); col = mix(col, uC, st * uStripe);
+  vec3 L = normalize(vec3(.5, .8, .65)); float diff = max(dot(N, L), 0.); float back = max(dot(N, normalize(vec3(-.7, -.3, .4))), 0.);
+  col *= .5 + .62 * diff + .16 * back; col = mix(col, uC, fres * uRim);
+  vec3 R = reflect(-V, N); float env = smoothstep(-.25, 1., R.y); col += (env * env * .16 + pow(max(R.y, 0.), 14.) * .3 + pow(max(dot(R, normalize(vec3(-.8, .1, .5))), 0.), 22.) * .22) * uGloss;
+  vec3 Hh = normalize(L + V); col += pow(max(dot(N, Hh), 0.), 60.) * .55 * uGloss + pow(max(dot(N, Hh), 0.), 8.) * .08 * uGloss;
+  gl_FragColor = vec4(col, 1.);
+  #include <colorspace_fragment>
+}`;
+
+const EASED = [
+  ['freq', 'uFreq'],
+  ['amp', 'uAmp'],
+  ['twist', 'uTwist'],
+  ['stripe', 'uStripe'],
+  ['sN', 'uSN'],
+  ['sW', 'uSW'],
+  ['gloss', 'uGloss'],
+  ['rim', 'uRim'],
+] as const;
+
+/**
+ * A single fixed canvas for the whole public site. It draws the shape into
+ * whichever `[data-shape-slot]` is on screen, so the hero and the footer
+ * share one WebGL context and the shape appears to travel between them.
+ * A slot marked `data-shape-slot="over"` sits on an opaque section, so the
+ * canvas lifts above the page for it.
+ */
+export default function ShapeCanvas() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
+
+  // Each page starts on the studio's own shape.
+  useEffect(() => {
+    setShape(0);
+  }, [pathname]);
+
+  useEffect(() => {
+    // Builds the scene and returns its teardown. Kept out of the page's first
+    // moments (see the scheduling below it): making the mesh and compiling
+    // the shader are the two things here heavy enough to drop frames.
+    const start = () => {
+    const canvas = ref.current;
+    if (!canvas) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch {
+      // No WebGL: the page is complete without the shape.
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const small = window.matchMedia('(max-width: 800px)').matches;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const first = SHAPES[getShape()];
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uFreq: { value: first.freq },
+        uAmp: { value: first.amp },
+        uTwist: { value: first.twist },
+        uSteps: { value: first.steps },
+        uStripe: { value: first.stripe },
+        uSN: { value: first.sN },
+        uSW: { value: first.sW },
+        uGloss: { value: first.gloss },
+        uRim: { value: first.rim },
+        uA: { value: new THREE.Color(first.a) },
+        uB: { value: new THREE.Color(first.b) },
+        uC: { value: new THREE.Color(first.c) },
+      },
+      vertexShader: NOISE + VERT,
+      fragmentShader: FRAG,
+    });
+    const U = material.uniforms;
+    const geometry = new THREE.IcosahedronGeometry(1, small ? 32 : 52);
+    const blob = new THREE.Mesh(geometry, material);
+    const scene = new THREE.Scene();
+    scene.add(blob);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+    camera.position.z = 6;
+
+    // Compile off the frame loop where the browser can; nothing is drawn, and
+    // the canvas stays hidden, until the program is ready.
+    let compiled = false;
+    const done = () => {
+      compiled = true;
+    };
+    renderer.compileAsync(scene, camera).then(done, done);
+
+    let target = first;
+    const to = { a: new THREE.Color(first.a), b: new THREE.Color(first.b), c: new THREE.Color(first.c) };
+    let spin = 0;
+    let rot = 0;
+    let auto = true;
+    // 0 to 1 over the first second or so: the shape grows in rather than popping.
+    let intro = still ? 1 : 0;
+
+    const offShape = onShape((i, byHand) => {
+      target = SHAPES[i];
+      to.a.set(target.a);
+      to.b.set(target.b);
+      to.c.set(target.c);
+      // Terracing is a step, not a slope, so it switches with the turn.
+      U.uSteps.value = target.steps;
+      spin += 1.2;
+      if (byHand) auto = false;
+    });
+
+    // Until someone picks a project, the hero walks through them all.
+    const cycle = still
+      ? 0
+      : window.setInterval(() => {
+          if (auto && !document.hidden && window.scrollY < window.innerHeight * 0.5 && document.querySelector('[data-shape-slot="hero"]')) {
+            setShape(getShape() + 1);
+          }
+        }, 3200);
+
+    let mx = 0;
+    let my = 0;
+    let px = 0;
+    let py = 0;
+    const onMove = (e: PointerEvent) => {
+      mx = (e.clientX / window.innerWidth) * 2 - 1;
+      my = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+
+    const resize = () => {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Stepped from GSAP's ticker, like Lenis, so the site keeps one frame loop.
+    const frame = (_time: number, deltaMs: number) => {
+      if (!compiled) return;
+      const dt = Math.min(deltaMs / 1000, 0.05);
+      const k = 1 - Math.exp(-dt * 3.2);
+
+      let rect: DOMRect | null = null;
+      let over = false;
+      for (const el of document.querySelectorAll<HTMLElement>('[data-shape-slot]')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) {
+          rect = r;
+          over = el.dataset.shapeSlot === 'over';
+          break;
+        }
+      }
+
+      canvas.style.visibility = rect ? 'visible' : 'hidden';
+      canvas.dataset.over = String(over);
+      if (!rect) return;
+
+      // World units per CSS pixel at the shape's depth.
+      const u = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / window.innerHeight;
+      px += (mx - px) * k;
+      py += (my - py) * k;
+      blob.position.set(
+        (rect.left + rect.width / 2 - window.innerWidth / 2) * u + px * 0.12,
+        -(rect.top + rect.height / 2 - window.innerHeight / 2) * u - py * 0.08,
+        0,
+      );
+      intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
+      blob.scale.setScalar(rect.height * u * 0.5 * 0.72 * (0.82 + 0.18 * intro));
+
+      for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * k;
+      U.uA.value.lerp(to.a, k);
+      U.uB.value.lerp(to.b, k);
+      U.uC.value.lerp(to.c, k);
+
+      if (!still) U.uTime.value += dt;
+      rot += (spin - rot) * k * 0.6;
+      blob.rotation.set(py * 0.35 + 0.15, rot + U.uTime.value * 0.12 + px * 0.5 - (1 - intro) * 1.4, 0);
+      renderer.render(scene, camera);
+      canvas.dataset.ready = 'true';
+    };
+    gsap.ticker.add(frame);
+
+    return () => {
+      gsap.ticker.remove(frame);
+      window.clearInterval(cycle);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('resize', resize);
+      offShape();
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+    };
+    };
+
+    // Started only once the page has loaded, the browser has a spare moment
+    // and a slot is on screen or about to be. So the headline's entrance never
+    // competes with it, and a page whose only slot is the footer pays nothing
+    // until the visitor is nearly there.
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    let watch = 0;
+
+    const near = () => {
+      for (const el of document.querySelectorAll('[data-shape-slot]')) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > -200 && r.top < window.innerHeight + 900) return true;
+      }
+      return false;
+    };
+    const run = () => {
+      if (cancelled || stop) return;
+      stop = start();
+    };
+    const begin = () => {
+      watch = window.setInterval(() => {
+        if (!near()) return;
+        window.clearInterval(watch);
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1200 });
+        else window.setTimeout(run, 200);
+      }, 250);
+    };
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(watch);
+      window.removeEventListener('load', begin);
+      stop?.();
+    };
+  }, []);
+
+  return <canvas ref={ref} className="s-gl" aria-hidden="true" />;
+}
