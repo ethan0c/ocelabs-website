@@ -52,9 +52,9 @@ export const projects: Project[] = [
   {
     name: 'AxDflicks',
     pigment: '#c3271b',
-    desc: 'A site for a photo studio run by two college students. It opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
+    desc: 'A new logo, brand and site for a photo studio run by two college students. The site opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
     client: 'Photo studio',
-    kind: 'Website',
+    kind: 'Website and brand',
     href: 'https://axdflicks.com',
     shot: 'axdflicks.jpg',
     ground: ['#c3271b', '#d63b2d', '#a92016', '#cc3024'],
@@ -62,9 +62,9 @@ export const projects: Project[] = [
   {
     name: 'Helthy',
     pigment: '#8dbb24',
-    desc: 'An AI fitness and nutrition app. We designed the app itself, and the site that introduces it.',
+    desc: 'An AI fitness and nutrition app. We designed the logo and brand, the app itself, and the site that introduces it.',
     client: 'Fitness and nutrition app',
-    kind: 'App design and website',
+    kind: 'App design, website and brand',
     href: 'https://helthy.app',
     shot: 'helthy.png',
     phones: {
