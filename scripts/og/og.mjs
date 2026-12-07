@@ -24,6 +24,13 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const OUT = new URL('../../public/og/', import.meta.url).pathname;
 const W = 1200;
 const H = 630;
+/**
+ * Laid out half as large again and shot at 4/3 pixel density (so still 2400 x
+ * 1260): the tray then stands at the height it is designed for, with its
+ * scenes at their proper scale, rather than squeezed into a small card.
+ */
+const K = 1.5;
+const px = (n) => `${n * K}px`;
 
 /** Semli's Today tells the time: the card shows it at 9:41 on a Monday morning, like their screenshots. */
 const SEMLI_MORNING = new Date(2026, 9, 19, 9, 41).getTime();
@@ -133,29 +140,29 @@ function css(card) {
     nextjs-portal { display: none !important; }
     #og, #og * { visibility: visible !important; }
     #og {
-      position: fixed; inset: 0; z-index: 9;
-      padding: 40px 48px;
+      position: fixed; inset: 0; z-index: 1; /* under main (z-index 2), where the shelf lives */
+      padding: ${px(40)} ${px(48)};
       background: ${dark ? '#161514' : '#efede8'};
       color: ${dark ? '#efede8' : '#161514'};
       font-family: var(--font-sans), sans-serif;
     }
-    #og header { display: flex; justify-content: space-between; align-items: center; height: 26px; }
-    #og header img { height: 24px; width: auto; }
+    #og header { display: flex; justify-content: space-between; align-items: center; height: ${px(26)}; }
+    #og header img { height: ${px(24)}; width: auto; }
     #og header span {
-      font: 400 13px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+      font: 400 ${px(13)}/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
       color: ${dark ? 'rgba(239,237,232,0.6)' : '#6b6760'};
     }
     #og h1 {
-      margin: ${card.big ? 120 : 30}px 0 0;
+      margin: ${px(card.big ? 120 : 30)} 0 0;
       font-weight: 400;
-      font-size: ${card.big ? 92 : 58}px;
+      font-size: ${px(card.big ? 92 : 58)};
       line-height: ${card.big ? 0.9 : 0.98};
       letter-spacing: -0.055em;
     }
     #og h1 span { display: block; }
     #og p {
-      position: absolute; right: 48px; bottom: 44px; margin: 0;
-      font: 400 17px/1.3 var(--font-sans), sans-serif; color: #6b6760;
+      position: absolute; right: ${px(48)}; bottom: ${px(44)}; margin: 0;
+      font: 400 ${px(17)}/1.3 var(--font-sans), sans-serif; color: #6b6760;
     }
     ${
       card.open
@@ -163,9 +170,9 @@ function css(card) {
     .s-shelf, .s-shelf * { visibility: visible !important; }
     .s-shelf {
       position: fixed !important; z-index: 10;
-      left: 48px; right: 48px; top: ${top}px; bottom: 40px;
+      left: ${px(48)}; right: ${px(48)}; top: ${px(top)}; bottom: ${px(40)};
       height: auto !important; min-height: 0 !important; margin: 0 !important;
-      border: 0 !important; border-radius: 10px; overflow: hidden;
+      border: 0 !important; border-radius: ${px(10)}; overflow: hidden;
     }
     .s-shelf .s-cursor, .s-badge { display: none !important; }`
         : ''
@@ -188,7 +195,7 @@ async function render(name, card, onStart) {
   try {
     await cmd('Runtime.enable');
     await cmd('Page.enable');
-    await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+    await cmd('Emulation.setDeviceMetricsOverride', { width: W * K, height: H * K, deviceScaleFactor: 2 / K, mobile: false });
     if (card.now) {
       await cmd('Page.addScriptToEvaluateOnNewDocument', {
         source: `(() => {
