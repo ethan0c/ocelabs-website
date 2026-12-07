@@ -35,6 +35,14 @@ export const SHAPES: Shape[] = [
   { name: 'Temegs Engineering', a: '#1d3259', b: '#9fb0c8', c: '#e5383b', freq: 1.25, amp: 0.34, twist: 0, steps: 4, stripe: 0, sN: 0, sW: 0.1, gloss: 0.7, rim: 0.35 },
 ];
 
+/**
+ * The shape beside "Start a project": unpainted. Every shape above takes on
+ * a project's colours and character; a project that hasn't started yet has
+ * none, so it is plain white, smooth and calm. Not in SHAPES, so the hero
+ * never cycles to it.
+ */
+export const BLANK: Shape = { name: 'Your project', a: '#e4e4e4', b: '#ffffff', c: '#ffffff', freq: 0.8, amp: 0.28, twist: 0.8, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 0.8, rim: 0.12 };
+
 /** Index of a project's shape, or 0 (the studio's own) when it has none. */
 export function shapeOf(name: string) {
   const i = SHAPES.findIndex((s) => s.name === name);

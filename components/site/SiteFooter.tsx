@@ -19,7 +19,8 @@ export default function SiteFooter() {
     <footer className="s-footer" data-asking={asking}>
       {asking && (
         <>
-          <div className="s-footer-slot" data-shape-slot="over" />
+          {/* A new project hasn't been painted yet: the shape here is always the blank one. */}
+          <div className="s-footer-slot" data-shape-slot="over" data-shape-blank="" />
           <p className="s-mono s-footer-k">(Next)</p>
           <h2 className="s-footer-ask">
             <Link href="/contact" data-in="lines" data-lean="14">

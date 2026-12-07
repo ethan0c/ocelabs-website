@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
-import { SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
+import { BLANK, SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
 
 /*
  * One sphere, pushed around by noise in the vertex shader. Each project sets
@@ -71,7 +71,9 @@ const EASED = [
  * whichever `[data-shape-slot]` is on screen, so the hero and the footer
  * share one WebGL context and the shape appears to travel between them.
  * A slot marked `data-shape-slot="over"` sits on an opaque section, so the
- * canvas lifts above the page for it.
+ * canvas lifts above the page for it. A slot marked `data-shape-blank` shows
+ * the unpainted shape (BLANK) whatever project is current, and morphs back
+ * when it leaves the screen.
  */
 declare global {
   interface Window {
@@ -176,6 +178,7 @@ export default function ShapeCanvas() {
 
     let target = first;
     const to = { a: new THREE.Color(first.a), b: new THREE.Color(first.b), c: new THREE.Color(first.c) };
+    const plain = { a: new THREE.Color(BLANK.a), b: new THREE.Color(BLANK.b), c: new THREE.Color(BLANK.c) };
     let spin = 0;
     let rot = 0;
     // Scrolling: the blob rolls with the page like a ball under a hand, and
@@ -290,11 +293,13 @@ export default function ShapeCanvas() {
 
       let rect: DOMRect | null = null;
       let over = false;
+      let blank = false;
       for (const el of document.querySelectorAll<HTMLElement>('[data-shape-slot]')) {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) {
           rect = r;
           over = el.dataset.shapeSlot === 'over';
+          blank = 'shapeBlank' in el.dataset;
           break;
         }
       }
@@ -349,11 +354,13 @@ export default function ShapeCanvas() {
         camera.setViewOffset(W, H, x, y, side, side);
       }
 
-      for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * km;
-      U.uTerrace.value += ((target.steps > 0 ? 1 : 0) - U.uTerrace.value) * km;
-      U.uA.value.lerp(to.a, km);
-      U.uB.value.lerp(to.b, km);
-      U.uC.value.lerp(to.c, km);
+      const goal = blank ? BLANK : target;
+      const ink = blank ? plain : to;
+      for (const [key, uniform] of EASED) U[uniform].value += (goal[key] - U[uniform].value) * km;
+      U.uTerrace.value += ((goal.steps > 0 ? 1 : 0) - U.uTerrace.value) * km;
+      U.uA.value.lerp(ink.a, km);
+      U.uB.value.lerp(ink.b, km);
+      U.uC.value.lerp(ink.c, km);
 
       if (!still) U.uTime.value += dt;
       rot += (spin - rot) * k * 0.6;
