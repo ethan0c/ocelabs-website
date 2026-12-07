@@ -13,6 +13,8 @@ export default function TabLink({ href, current, children }: { href: string; cur
   return (
     <Link href={href} aria-current={current ? 'page' : undefined} scroll={false}>
       {children}
+      {/* One mark, named for view transitions, so it slides to the new tab instead of jumping. */}
+      {current && <span className="tab-mark" aria-hidden="true" />}
       <Bar />
     </Link>
   );

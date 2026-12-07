@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
+import Reveal from '@/components/studio/Reveal';
 import { act, previewAction } from './actions';
 
 /*
@@ -166,13 +167,14 @@ export default function EmailDraft({
 
   const ui = (
     <div ref={anchor} className="draft">
-      {stage.kind === 'closed' && (
+      <Reveal show={stage.kind === 'closed'}>
         <button type="button" className={`btn${quiet ? '' : ' btn--primary'}`} onClick={open} disabled={writing}>
           {writing ? 'Writing…' : write}
         </button>
-      )}
+      </Reveal>
 
-      {stage.kind === 'open' && (
+      <Reveal show={stage.kind === 'open'}>
+        {stage.kind === 'open' && (
         <div className="draft-box" role="group" aria-label="Email draft">
           <div className="draft-head">
             <span className="qt-label">To</span>
@@ -199,11 +201,11 @@ export default function EmailDraft({
             aria-label="Email"
             spellCheck
           />
-          {missing && (
+          <Reveal show={Boolean(missing)}>
             <p className="form-note" data-kind="error" role="alert">
               Keep this link in the email: {missing}
             </p>
-          )}
+          </Reveal>
           <div className="draft-bar">
             <button type="button" className="btn btn--primary" onClick={go} disabled={Boolean(missing || empty) || sending}>
               {gmail ? send : `${send} (logs it; Gmail isn't connected)`}
@@ -220,9 +222,11 @@ export default function EmailDraft({
             </button>
           </div>
         </div>
-      )}
+        )}
+      </Reveal>
 
-      {stage.kind === 'counting' && (
+      <Reveal show={stage.kind === 'counting'}>
+        {stage.kind === 'counting' && (
         <p className="draft-count" role="status">
           {sending ? 'Sending…' : `Sending in ${stage.left}…`}
           {!sending && (
@@ -231,19 +235,22 @@ export default function EmailDraft({
             </button>
           )}
         </p>
-      )}
+        )}
+      </Reveal>
 
-      {stage.kind === 'done' && (
+      <Reveal show={stage.kind === 'done'}>
+        {stage.kind === 'done' && (
         <p className="form-note act-note" data-kind="ok" role="status">
           {stage.message}
         </p>
-      )}
+        )}
+      </Reveal>
 
-      {error && (
+      <Reveal show={Boolean(error)}>
         <p className="form-note act-note" data-kind="error" role="alert">
           {error}
         </p>
-      )}
+      </Reveal>
     </div>
   );
 

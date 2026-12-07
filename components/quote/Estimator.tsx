@@ -36,6 +36,7 @@ import { createInvoice, type InvoiceResult } from '@/app/pricing/stripe';
 import { addLeadNote, priceBriefAction, saveQuoteDraft } from '@/app/pricing/actions';
 import CountUp from '@/components/studio/CountUp';
 import { Bone } from '@/components/studio/Motion';
+import Reveal, { RevealList, collapseThen } from '@/components/studio/Reveal';
 
 /*
  * The estimator, in a lead's Quote tab (saves to the lead as you go) or on
@@ -153,14 +154,16 @@ export default function Estimator(props: Props) {
               );
             })}
           </div>
-          {dropped.length > 0 && (
+          <Reveal show={dropped.length > 0}>
+            {dropped.length > 0 && (
             <p className="qt-note" role="status">
               {PACKAGES[input.kind].label} doesn&rsquo;t offer {dropped.join(', ')}, so {dropped.length > 1 ? 'they came' : 'it came'} off.{' '}
               <button type="button" className="ulink ulink--muted qt-inline" onClick={() => setDropped([])}>
                 OK
               </button>
             </p>
-          )}
+            )}
+          </Reveal>
         </section>
 
         <Scope input={input} set={set} />
@@ -176,7 +179,9 @@ export default function Estimator(props: Props) {
               {termsOpen ? 'Done' : 'Change'}
             </button>
           </div>
-          {termsOpen && <Terms input={input} set={set} close={() => setTermsOpen(false)} />}
+          <Reveal show={termsOpen}>
+            <Terms input={input} set={set} close={() => setTermsOpen(false)} />
+          </Reveal>
         </section>
 
         {/* What the client reads */}
@@ -238,20 +243,16 @@ export default function Estimator(props: Props) {
         <MoneyBar est={est} />
         <PaymentsBar est={est} />
 
-        {est.thirdParty.length > 0 && (
+        <Reveal show={est.thirdParty.length > 0}>
           <p className="qt-note">
             <span className="qt-label">They pay for</span> {est.thirdParty.join('; ')}
           </p>
-        )}
+        </Reveal>
         <p className="qt-note">Content due {CONTENT_DEADLINE_DAYS} days after kickoff.</p>
 
-        {est.warnings.length > 0 && (
-          <ul className="est-warnings" role="status">
-            {est.warnings.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-        )}
+        <Reveal show={est.warnings.length > 0}>
+          <RevealList className="est-warnings" items={est.warnings.map((w) => ({ key: w, node: w }))} />
+        </Reveal>
 
         <div className="qt-actions">
           {lead ? (
@@ -372,7 +373,8 @@ function Brief({
         <span className="qt-hint">
           Drafts the package and add-ons below. Nothing changes until you apply it. ⌘↵
         </span>
-        {undo && (
+        <Reveal inline show={Boolean(undo)}>
+          {undo && (
           <button
             type="button"
             className="ulink ulink--muted qt-inline"
@@ -383,15 +385,16 @@ function Brief({
           >
             Undo apply
           </button>
-        )}
+          )}
+        </Reveal>
       </div>
-      {error && (
+      <Reveal show={Boolean(error)}>
         <p className="form-note" data-kind="error" role="alert">
           {error}
         </p>
-      )}
+      </Reveal>
 
-      {pricing && (
+      <Reveal show={pricing}>
         <div className="qt-suggest qt-suggest--wait" role="status" aria-label="Writing a suggested quote">
           <div className="qt-suggest-head">
             <p className="qt-label">Suggested</p>
@@ -407,9 +410,10 @@ function Brief({
           ))}
           <p className="qt-hint">Reading the description against the price book. About ten to twenty seconds.</p>
         </div>
-      )}
+      </Reveal>
 
-      {draft && !pricing && (
+      <Reveal show={Boolean(draft) && !pricing}>
+        {draft && (
         <div className="qt-suggest" role="region" aria-label="Suggested quote">
           <div className="qt-suggest-head">
             <p className="qt-label">Suggested</p>
@@ -472,7 +476,8 @@ function Brief({
             </button>
           </div>
         </div>
-      )}
+        )}
+      </Reveal>
     </section>
   );
 }
@@ -501,7 +506,7 @@ function Scope({ input, set }: { input: QuoteInput; set: SetFn }) {
   return (
     <section className="qt-block" aria-labelledby="qt-scope">
       <h2 className="qt-label" id="qt-scope">Scope</h2>
-      {pkg.pages > 0 && (
+      <Reveal show={pkg.pages > 0}>
         <div className="qt-row">
           <span className="est-row-main">
             <span className="est-row-label">Pages</span>
@@ -511,7 +516,7 @@ function Scope({ input, set }: { input: QuoteInput; set: SetFn }) {
           </span>
           <Stepper value={input.pages} min={1} onChange={(n) => set('pages', n)} label="pages" />
         </div>
-      )}
+      </Reveal>
       <div className="qt-row">
         <span className="est-row-main">
           <span className="est-row-label">Sites or apps</span>
@@ -519,7 +524,7 @@ function Scope({ input, set }: { input: QuoteInput; set: SetFn }) {
         </span>
         <Stepper value={input.projects} min={1} onChange={(n) => set('projects', n)} label="sites or apps" />
       </div>
-      {input.kind === 'mobile' && (
+      <Reveal show={input.kind === 'mobile'}>
         <div className="qt-row">
           <span className="est-row-main">
             <span className="est-row-label">Payments after the deposit</span>
@@ -527,7 +532,7 @@ function Scope({ input, set }: { input: QuoteInput; set: SetFn }) {
           </span>
           <Stepper value={input.milestones} min={MOBILE_MIN_MILESTONES} max={MOBILE_MAX_MILESTONES} onChange={(n) => set('milestones', n)} label="milestones" />
         </div>
-      )}
+      </Reveal>
     </section>
   );
 }
@@ -556,12 +561,15 @@ function Addons({ input, set }: { input: QuoteInput; set: SetFn }) {
         Add-ons <span className="qt-label-aside">{on.length ? `${on.length} on` : 'None yet'}</span>
       </h2>
 
-      {on.map((a) => {
-        const n = input.qty[a.id] ?? 0;
+      {/* Every add-on that could be on has a place, so one being added opens where it belongs and one removed folds away. */}
+      {ADDONS.filter((a) => !a.includedIn?.includes(kind)).map((a) => {
+        const live = !a.not?.includes(kind) && (input.qty[a.id] ?? 0) > 0;
+        const n = Math.max(1, input.qty[a.id] ?? 0);
         const build = buildOf(a, input);
         const price = addonPrice(a, build);
         return (
-          <div key={a.id} className="qt-row qt-on">
+          <Reveal key={a.id} show={live}>
+          <div className="qt-row qt-on">
             <span className="est-row-main">
               <span className="est-row-label">{a.label}</span>
               <span className="est-row-note">
@@ -592,14 +600,15 @@ function Addons({ input, set }: { input: QuoteInput; set: SetFn }) {
               </button>
             </span>
           </div>
+          </Reveal>
         );
       })}
 
-      {included.length > 0 && (
+      <Reveal show={included.length > 0}>
         <p className="qt-note">
           <span className="qt-label">Included</span> {included.map((a) => a.label).join(' · ')}
         </p>
-      )}
+      </Reveal>
 
       <div className="qt-find">
         <input
@@ -634,9 +643,13 @@ function Addons({ input, set }: { input: QuoteInput; set: SetFn }) {
                 <span className="qt-hint">{count ? `${count} on · ` : ''}{items.length} more</span>
               </summary>
               <div className="qt-list">
-                {items.map((a) => (
-                  <AddRow key={a.id} a={a} kind={kind} onAdd={() => add(a)} />
-                ))}
+                {offered
+                  .filter((a) => a.group === g && !a.includedIn?.includes(kind))
+                  .map((a) => (
+                    <Reveal key={a.id} show={!(input.qty[a.id] ?? 0)}>
+                      <AddRow a={a} kind={kind} onAdd={() => add(a)} />
+                    </Reveal>
+                  ))}
               </div>
             </details>
           );
@@ -667,13 +680,16 @@ function AddRow({ a, kind, onAdd }: { a: Addon; kind: Kind; onAdd: () => void })
 function Lines({ input, set }: { input: QuoteInput; set: SetFn }) {
   const setExtra = (i: number, patch: Partial<QuoteInput['extras'][number]>) =>
     set('extras', input.extras.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  // The line just added opens in; the rest were there already.
+  const [fresh, setFresh] = useState(-1);
   return (
     <section className="qt-block" aria-labelledby="qt-lines">
       <h2 className="qt-label" id="qt-lines">
         Your own lines <span className="qt-label-aside">Priced by hand, shown as written</span>
       </h2>
       {input.extras.map((x, i) => (
-        <div key={i} className="qt-row qt-line">
+        <Reveal key={i} show appear={i === fresh}>
+        <div className="qt-row qt-line">
           <input
             type="text"
             value={x.label}
@@ -695,13 +711,31 @@ function Lines({ input, set }: { input: QuoteInput; set: SetFn }) {
                 aria-label="Line price in dollars"
               />
             </span>
-            <button type="button" className="qt-x" onClick={() => set('extras', input.extras.filter((_, j) => j !== i))} aria-label="Remove line">
+            <button
+              type="button"
+              className="qt-x"
+              onClick={(e) =>
+                collapseThen(e.currentTarget.closest<HTMLElement>('.reveal'), () => {
+                  setFresh(-1);
+                  set('extras', input.extras.filter((_, j) => j !== i));
+                })
+              }
+              aria-label="Remove line"
+            >
               ×
             </button>
           </span>
         </div>
+        </Reveal>
       ))}
-      <button type="button" className="btn btn--sm est-add" onClick={() => set('extras', [...input.extras, { label: '', amount: 0 }])}>
+      <button
+        type="button"
+        className="btn btn--sm est-add"
+        onClick={() => {
+          setFresh(input.extras.length);
+          set('extras', [...input.extras, { label: '', amount: 0 }]);
+        }}
+      >
         Add a line
       </button>
     </section>
@@ -829,7 +863,7 @@ function Terms({ input, set, close }: { input: QuoteInput; set: SetFn; close: ()
             <span className="est-row-price">{r.id === 'custom' ? 'Your price' : r.monthly ? `${usd.format(r.monthly)}/mo` : '—'}</span>
           </label>
         ))}
-        {input.retainer === 'custom' && (
+        <Reveal show={input.retainer === 'custom'}>
           <div className="est-row est-row--input" data-on>
             <span className="est-row-main">
               <span className="est-row-label">Custom retainer</span>
@@ -849,7 +883,7 @@ function Terms({ input, set, close }: { input: QuoteInput; set: SetFn; close: ()
               /mo
             </span>
           </div>
-        )}
+        </Reveal>
       </fieldset>
     </div>
   );
@@ -877,24 +911,37 @@ function MoneyBar({ est }: { est: Est }) {
           );
         })}
       </div>
-      <ul className="qt-legend">
-        {parts.map((p) => (
-          <li key={p.key}>
-            <span className="qt-swatch" style={{ background: PART_COLOR[p.key] }} aria-hidden="true" />
-            <span>{p.label}</span>
-            <span className="qt-legend-num">{usd.format(p.amount)}</span>
-          </li>
-        ))}
-        {est.discountAmt > 0 && (
-          <li className="qt-legend-off">
-            <span className="qt-swatch" aria-hidden="true" />
-            <span>
-              Discount {est.pct}%{est.capped ? ' (capped)' : ''}
-            </span>
-            <span className="qt-legend-num">−{usd.format(est.discountAmt)}</span>
-          </li>
-        )}
-      </ul>
+      <RevealList
+        className="qt-legend"
+        items={[
+          ...parts.map((p) => ({
+            key: p.key,
+            node: (
+              <span className="qt-legend-row">
+                <span className="qt-swatch" style={{ background: PART_COLOR[p.key] }} aria-hidden="true" />
+                <span>{p.label}</span>
+                <span className="qt-legend-num">{usd.format(p.amount)}</span>
+              </span>
+            ),
+          })),
+          ...(est.discountAmt > 0
+            ? [
+                {
+                  key: 'discount',
+                  node: (
+                    <span className="qt-legend-row qt-legend-off">
+                      <span className="qt-swatch" aria-hidden="true" />
+                      <span>
+                        Discount {est.pct}%{est.capped ? ' (capped)' : ''}
+                      </span>
+                      <span className="qt-legend-num">−{usd.format(est.discountAmt)}</span>
+                    </span>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
     </figure>
   );
 }
@@ -910,20 +957,25 @@ function PaymentsBar({ est }: { est: Est }) {
           <span key={i} className="qt-seg-fill" data-i={Math.min(i, 3)} style={{ flexGrow: p.amount }} />
         ))}
       </div>
-      <ol className="qt-pays">
-        {est.payments.map((p, i) => (
-          <li key={i}>
-            <span className="qt-swatch" data-i={Math.min(i, 3)} aria-hidden="true" />
-            <span className="est-row-main">
-              <span>
-                {p.label} <span className="qt-hint">{p.pct}%</span>
+      <RevealList
+        as="ol"
+        className="qt-pays"
+        items={est.payments.map((p, i) => ({
+          key: String(i),
+          node: (
+            <span className="qt-pay-row">
+              <span className="qt-swatch" data-i={Math.min(i, 3)} aria-hidden="true" />
+              <span className="est-row-main">
+                <span>
+                  {p.label} <span className="qt-hint">{p.pct}%</span>
+                </span>
+                <span className="est-row-note">{p.trigger}</span>
               </span>
-              <span className="est-row-note">{p.trigger}</span>
+              <span className="qt-legend-num">{usd.format(p.amount)}</span>
             </span>
-            <span className="qt-legend-num">{usd.format(p.amount)}</span>
-          </li>
-        ))}
-      </ol>
+          ),
+        }))}
+      />
     </figure>
   );
 }

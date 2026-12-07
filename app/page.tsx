@@ -6,9 +6,9 @@ import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
 import { share } from '@/lib/share';
 import Arrow from '@/components/site/Arrow';
-import { FIRST_LOOK_DAYS } from '@/lib/pricing';
+import { FIRST_LOOK_DAYS, STARTER_WARRANTY_DAYS, WARRANTY_DAYS } from '@/lib/pricing';
 
-const title = 'OCE Labs — Websites and apps with a look of their own';
+const title = 'OCE Labs — Brands, websites, and apps from idea to launch';
 const description =
   'We design brands and build websites and apps for founders and small businesses. From the first sketch to launch, you work directly with the people making it.';
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/' },
-  ...share(title, description, 'home', 'Websites with a look and feel of their own: the OCE Labs work tray, open on AxDflicks'),
+  ...share(title, description, 'home', 'The OCE Labs work tray, open on AxDflicks'),
 };
 
 /*
@@ -30,7 +30,7 @@ const steps = [
   { name: 'Setup', desc: 'We set up the forms, booking, business email, and visitor stats your project needs.' },
   { name: 'Search', desc: 'We help Google find your site and submit it when it goes live.' },
   { name: 'Launch', desc: 'We agree on a launch date together. Most projects go live the day you approve them.' },
-  { name: 'After launch', desc: 'We fix anything we missed for 30 days. If you want ongoing help, we can do that too.' },
+  { name: 'After launch', desc: `We fix anything we missed for ${WARRANTY_DAYS} days on custom projects and ${STARTER_WARRANTY_DAYS} days on Starter. Monthly support is optional.` },
 ];
 
 /* What clients said, in their own words (spelling fixed, one word starred out, nothing reworded). */

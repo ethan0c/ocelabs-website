@@ -2467,8 +2467,8 @@ a {
   color: var(--text);
 }
 
-.lead-tabs a[aria-current='page']::after {
-  content: '';
+.lead-tabs .tab-mark {
+  view-transition-name: lead-tab-mark;
   position: absolute;
   left: 0;
   right: 0;
@@ -3301,8 +3301,8 @@ a {
   padding: 0;
 }
 
-.qt-legend li,
-.qt-pays li {
+.qt-legend-row,
+.qt-pay-row {
   display: grid;
   grid-template-columns: 0.65rem minmax(0, 1fr) auto;
   gap: 0.6rem;
@@ -3311,7 +3311,7 @@ a {
   font-size: 0.8125rem;
 }
 
-.qt-pays li {
+.qt-pay-row {
   padding: 0.45rem 0;
   border-bottom: 1px solid var(--line);
 }
@@ -3995,4 +3995,145 @@ html[data-tool] .studio .stat-value {
 .studio .today,
 .studio .today-empty {
   margin-bottom: 2.5rem;
+}
+
+/* ─── Open and close ─────────────────────────────────────────── */
+/*
+ * Reveal (components/studio/Reveal.tsx): a block that comes and goes eases
+ * its height between nothing and its natural size while it fades and settles
+ * 4px. <details> get the same motion from DetailsMotion. One curve for all.
+ */
+.reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.34s var(--ease, ease);
+}
+
+.reveal:not([data-open]) {
+  grid-template-rows: 0fr;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal > .reveal-in {
+  min-height: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.26s ease,
+    translate 0.34s var(--ease, ease);
+}
+
+.reveal[data-settled] > .reveal-in {
+  overflow: visible;
+}
+
+.reveal:not([data-open]) > .reveal-in {
+  opacity: 0;
+  translate: 0 -4px;
+  transition-duration: 0.18s, 0.26s;
+}
+
+@starting-style {
+  .reveal[data-appear][data-open] {
+    grid-template-rows: 0fr;
+  }
+
+  .reveal[data-appear][data-open] > .reveal-in {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Inline: a button or note beside others fades, without moving the line. */
+.reveal--inline {
+  display: inline-block;
+  transition: opacity 0.22s ease;
+}
+
+.reveal--inline > .reveal-in {
+  overflow: visible;
+  translate: none;
+  transition: none;
+}
+
+.reveal--inline:not([data-open]) {
+  opacity: 0;
+}
+
+.reveal--inline:not([data-open]) > .reveal-in {
+  opacity: 1;
+  translate: none;
+}
+
+@starting-style {
+  .reveal--inline[data-appear][data-open] {
+    opacity: 0;
+  }
+
+  .reveal--inline[data-appear][data-open] > .reveal-in {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* A list of reveals: the wrapper is the <li>. */
+li.reveal {
+  list-style: none;
+}
+
+/* What changes state eases too: selections, segments, markers. */
+.qt-pkg {
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.qt-pkg .qt-pkg-name,
+.qt-pkg .qt-pkg-price {
+  transition: color 0.22s ease;
+}
+
+.qt-seg button,
+.seg-links a,
+.qt-x,
+.qt-add,
+.qt-add-plus,
+.pipe-row,
+.today-lead,
+.lead-tabs a {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.qt-group > summary::before,
+.now-more > summary,
+.chart-table summary,
+.qt-why summary {
+  transition: color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Near-instant, not none, so the close still finishes and the block leaves. */
+  .reveal,
+  .reveal > .reveal-in,
+  .reveal--inline {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The current tab's mark slides to the next tab while the content crossfades. */
+::view-transition-group(lead-tab-mark) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--ease, ease);
+}
+
+/* Money bar: a new part grows in from nothing; the others make room. */
+@starting-style {
+  .qt-seg-fill {
+    flex-grow: 0 !important;
+  }
 }

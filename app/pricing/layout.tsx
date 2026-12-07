@@ -1,5 +1,6 @@
 import StudioNav from '@/components/StudioNav';
 import { devAuth, requireSession } from '@/lib/auth';
+import DetailsMotion from '@/components/studio/DetailsMotion';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,7 @@ export default async function PricingLayout({ children }: { children: React.Reac
     <div className="studio">
       <StudioNav email={session.email} dev={devAuth()} />
       {children}
+      <DetailsMotion />
     </div>
   );
 }
