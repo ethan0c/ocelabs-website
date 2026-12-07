@@ -45,7 +45,7 @@ const spines: Spine[] = [
   {
     href: "/contact",
     label: "Start a project",
-    no: "↗",
+    no: "04",
     c: "#ff4a1c",
     t: "#161514",
   },

@@ -235,26 +235,19 @@ html[data-surface='site'] main > :first-child {
   white-space: nowrap;
 }
 
-/* The page you're on: a dot under its number. */
-.s-rail-spine[aria-current='page'] .n::after {
-  content: '';
-  display: block;
-  width: 5px;
-  height: 5px;
-  margin: 9px auto 0;
-  border-radius: 50%;
-  background: currentColor;
+/* The page you're on: its spine stands pulled out of the shelf, like an
+   open folder, its name a weight heavier. */
+.s-rail-spine[aria-current='page'] {
+  width: calc(var(--spine) + 16px);
+}
+
+.s-rail-spine[aria-current='page'] .t {
+  font-weight: 500;
 }
 
 @keyframes s-cell-in {
   from {
     transform: translateY(101%);
-  }
-}
-
-@keyframes s-dot-in {
-  from {
-    transform: scale(0);
   }
 }
 
@@ -432,7 +425,8 @@ html[data-intro] .s-intro {
   background: #161514;
   color: #efede8;
   pointer-events: none;
-  clip-path: inset(0 0 0 0);
+  will-change: transform;
+  /* On the compositor, so it stays smooth while the page under it loads. */
   animation: s-intro-lift 0.8s cubic-bezier(0.65, 0, 0.25, 1) 0.85s forwards;
 }
 
@@ -442,7 +436,7 @@ html[data-intro] .s-intro .s-mark-bands {
 
 @keyframes s-intro-lift {
   to {
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(-100%);
   }
 }
 
@@ -502,7 +496,7 @@ html[data-intro] .s-intro .s-mark-bands {
 /* The turn home: the intro's ink, with the mark at its centre. */
 .s-turn[data-mark] {
   display: grid;
-  place-items: center;
+  place-content: center;
 }
 
 .s-turn-no {
@@ -2011,7 +2005,6 @@ html[data-surface='site'] .h2 {
   .s-rail-spine:active { filter: brightness(1.12); }
   .s-rail-spine .t { transition: transform 0.25s var(--ease); }
   .s-rail-spine:active .t { transform: translateY(-3px); }
-  .s-rail-spine[aria-current='page'] .n::after { animation: s-dot-in 0.5s var(--ease) 0.9s backwards; }
   .s-rail .t {
     writing-mode: horizontal-tb;
     transform: none;
@@ -2019,10 +2012,10 @@ html[data-surface='site'] .h2 {
     letter-spacing: -0.01em;
   }
   .s-rail .n { font-size: 10px; }
-  .s-rail-spine[aria-current='page'] .n::after {
-    display: inline-block;
-    margin: 0 0 1px 6px;
-    vertical-align: middle;
+  /* On a phone the page you're on stands up out of the strip. */
+  .s-rail-spine[aria-current='page'] {
+    width: auto;
+    margin-top: -10px;
   }
   .s-rail-end,
   .s-rail-scrim { display: none; }
@@ -2065,7 +2058,6 @@ html[data-surface='site'] .h2 {
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
   .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-end, .s-rail-home, .s-rail-menu .n { transition: none; animation: none; }
-  .s-rail-spine .n::after { animation: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
   .s-mark-bands path { animation: none; }
