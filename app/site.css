@@ -148,6 +148,23 @@ html[data-surface='site'] :focus-visible {
   grid-column: 1 / span 3;
   justify-self: start;
   display: inline-flex;
+  /* Full name at the top of the page; the mark alone once the bar comes back
+     further down. The lettering is clipped away and fades as it goes. */
+  width: var(--lockup);
+  overflow: hidden;
+  transition: width 0.5s var(--ease);
+}
+
+.s-nav-brand .logo-word {
+  transition: opacity 0.3s;
+}
+
+.s-nav[data-top='false'] .s-nav-brand {
+  width: var(--mark);
+}
+
+.s-nav[data-top='false'] .s-nav-brand .logo-word {
+  opacity: 0;
 }
 
 .s-nav-links {
@@ -1562,6 +1579,7 @@ html[data-surface='site'] .h2 {
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
   .s-nav { transition: none; }
+  .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
 }
 
 /* The older pages' lede was spaced for a smaller heading. */

@@ -45,6 +45,13 @@ export default function SiteFooter() {
               <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
             </svg>
           </Link>
+          {/* Studio sign-in, for the two of us; the nav shows nothing until we're signed in. */}
+          <Link href="/studio/sign-in" className="s-footer-internal" rel="nofollow" aria-label="Internal: studio sign-in" title="Studio">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="4" />
+              <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+            </svg>
+          </Link>
         </span>
       </div>
     </footer>

@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 /*
- * Top-right profile button. Signed out: a hairline person glyph that goes
- * to the studio sign-in. Signed in: the account's initial, going to the
- * studio. The check is a fetch after mount so the public pages stay static.
+ * Top-right studio button, for the two of us only. Signed in: the account's
+ * initial, going to the studio. Signed out: nothing, so a visitor is never
+ * left wondering whether the site wants them to have an account; the sign-in
+ * is a quiet icon in the footer bar. The check is a fetch after mount so the
+ * public pages stay static.
  */
 export default function ProfileButton() {
   const [email, setEmail] = useState<string | null>(null);
@@ -32,12 +34,5 @@ export default function ProfileButton() {
     );
   }
 
-  return (
-    <Link href="/studio/sign-in" className="profile-btn" aria-label="Sign in" title="Sign in">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-        <circle cx="12" cy="8.5" r="4" />
-        <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
-      </svg>
-    </Link>
-  );
+  return null;
 }

@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import Logo from '@/components/Logo';
+import { LOCKUP_WIDTH, LOGO_SIZE } from '@/lib/logo';
 import ProfileButton from '@/components/ProfileButton';
+
+/** The logo's height in the nav, in px. */
+const LOGO = 22;
 
 const links = [
   { href: '/work', label: 'Work' },
@@ -17,6 +21,11 @@ const links = [
  * that it gets out of the way: gone while reading down, back on its own
  * solid bar when the visitor scrolls up, so it never lies across content.
  * The bar takes the footer's colours once the footer is under it.
+ *
+ * The name shows in full at the top of every page, where everyone sees it.
+ * When the bar comes back further down, the visitor has already read it, so
+ * the bar carries the mark alone: tidier, and the mark comes to stand for
+ * the name.
  *
  * State goes straight onto the element: a scroll handler that set React
  * state would re-render the nav on every frame of a scroll.
@@ -64,8 +73,15 @@ export default function SiteNav() {
 
   return (
     <nav ref={ref} className="s-nav" aria-label="Main" data-top="true" data-hidden="false" data-dark="false">
-      <Link href="/" className="s-nav-brand" aria-label="OCE Labs, home">
-        <Logo size={22} />
+      <Link
+        href="/"
+        className="s-nav-brand"
+        aria-label="OCE Labs, home"
+        style={
+          { '--lockup': `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`, '--mark': `${LOGO}px` } as React.CSSProperties
+        }
+      >
+        <Logo size={LOGO} />
       </Link>
 
       <div className="s-nav-links">

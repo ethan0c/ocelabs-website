@@ -65,7 +65,7 @@ export default function Logo({
           </defs>
         )}
         <path d={MARK_PATH} />
-        {!glyphOnly && <path d={WORDMARK_PATH} />}
+        {!glyphOnly && <path className="logo-word" d={WORDMARK_PATH} />}
       </svg>
     </span>
   );
