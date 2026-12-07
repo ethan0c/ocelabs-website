@@ -227,26 +227,32 @@ export default function ShapeCanvas() {
     let press = 0;
     let pressV = 0;
 
-    // The canvas's size in CSS pixels. On a phone the toolbar comes and goes
-    // as the page scrolls, changing the window's height each time; resizing
-    // the canvas for that would reallocate it mid-scroll. So it keeps the
-    // tallest height seen at this width and only resizes for a real change.
+    // The camera sees the whole screen (W x H, CSS pixels), but the canvas is
+    // only a box around the shape, which it follows: the camera renders just
+    // that window of its view (setViewOffset), so the shape looks exactly as
+    // it would on a full-screen canvas while a fraction of the pixels are
+    // drawn and blended over the page. The box sits on whole pixels.
     let W = 0;
     let H = 0;
+    let side = 0;
+    let bx = NaN;
+    let by = NaN;
     const resize = () => {
       // The page's width, not the window's: a scrollbar would otherwise squeeze the drawing.
-      const w = document.documentElement.clientWidth;
-      const h = window.innerHeight;
-      if (w === W && h <= H) return;
-      H = w === W ? Math.max(h, H) : h;
-      W = w;
-      canvas.style.height = `${H}px`;
-      renderer.setSize(W, H, false);
+      W = document.documentElement.clientWidth;
+      H = window.innerHeight;
       camera.aspect = W / H;
-      camera.updateProjectionMatrix();
+      bx = NaN;
     };
     window.addEventListener('resize', resize);
     resize();
+    const size = (s: number) => {
+      side = s;
+      renderer.setSize(s, s);
+      bx = NaN;
+    };
+    let shown = false;
+    let wasOver = false;
 
     // Stepped from GSAP's ticker, like Lenis, so the site keeps one frame loop.
     const frame = (_time: number, deltaMs: number) => {
@@ -265,8 +271,14 @@ export default function ShapeCanvas() {
         }
       }
 
-      canvas.style.visibility = rect ? 'visible' : 'hidden';
-      canvas.dataset.over = String(over);
+      if (shown !== !!rect) {
+        shown = !!rect;
+        canvas.style.visibility = shown ? 'visible' : 'hidden';
+      }
+      if (over !== wasOver) {
+        wasOver = over;
+        canvas.dataset.over = String(over);
+      }
       if (!rect) return;
 
       // World units per CSS pixel at the shape's depth.
@@ -280,7 +292,21 @@ export default function ShapeCanvas() {
       );
       // Under the intro's ink it waits, so it grows in as the ink lifts.
       if (!holding()) intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
-      blob.scale.setScalar(rect.height * u * 0.5 * 0.72 * (0.82 + 0.18 * intro));
+      const radius = rect.height * 0.5 * 0.72;
+      blob.scale.setScalar(radius * u * (0.82 + 0.18 * intro));
+
+      // The box: room for the deepest bulge (about 1.5 radii) and some more,
+      // in steps of 16px so it is resized only when the slot really changes.
+      const need = Math.ceil((radius * 2 * 1.7) / 16) * 16;
+      if (need !== side) size(need);
+      const x = Math.round(rect.left + rect.width / 2 + (px * 0.12) / u - side / 2);
+      const y = Math.round(rect.top + rect.height / 2 + (py * 0.08) / u - side / 2);
+      if (x !== bx || y !== by) {
+        bx = x;
+        by = y;
+        canvas.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        camera.setViewOffset(W, H, x, y, side, side);
+      }
 
       for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * k;
       U.uA.value.lerp(to.a, k);
@@ -294,7 +320,7 @@ export default function ShapeCanvas() {
       let onIt = false;
       if (!still && cx >= 0) {
         blob.updateMatrixWorld();
-        ndc.set((cx / W) * 2 - 1, -((cy / H) * 2 - 1));
+        ndc.set(((cx - bx) / side) * 2 - 1, -(((cy - by) / side) * 2 - 1));
         ray.setFromCamera(ndc, camera);
         ball.set(blob.position, blob.scale.x);
         if (ray.ray.intersectSphere(ball, hit)) {
@@ -326,7 +352,7 @@ export default function ShapeCanvas() {
             if (median > 24) {
               ratio = Math.max(1, ratio - 0.5);
               renderer.setPixelRatio(ratio);
-              renderer.setSize(W, H, false);
+              size(side);
               slow.skip = 30;
             } else slow.done = true;
           }

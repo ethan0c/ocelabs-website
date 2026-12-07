@@ -60,11 +60,11 @@ html[data-surface='site'] :focus-visible {
 
 /* ─── The shape ─────────────────────────────────────────────── */
 
+/* A box around the shape, sized and moved by ShapeCanvas. */
 .s-gl {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
   z-index: 1;
   pointer-events: none;
   visibility: hidden;
