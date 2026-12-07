@@ -159,6 +159,83 @@ html[data-surface='site'] :focus-visible {
   transition: opacity 0.3s;
 }
 
+/* Held down, it sinks a little: the hint that holding does something. A
+   long press on a phone shouldn't open the link menu instead. */
+.s-nav-brand {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.s-nav-brand svg {
+  transition: transform 0.45s var(--ease);
+}
+
+.s-nav-brand:active svg {
+  transform: scale(0.94);
+}
+
+/* The mark in 3D, full screen on the footer's near-black. */
+.s-logo3d {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #161514;
+  color: #efede8;
+  animation: s-logo3d-in 0.4s var(--ease) both;
+}
+
+.s-logo3d::backdrop {
+  background: #161514;
+}
+
+.s-logo3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.s-logo3d canvas:active {
+  cursor: grabbing;
+}
+
+.s-logo3d-hint {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.s-logo3d-close {
+  position: absolute;
+  top: 18px;
+  right: var(--pad);
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@keyframes s-logo3d-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .s-nav[data-top='false'] .s-nav-brand {
   width: var(--mark);
 }
@@ -1579,7 +1656,8 @@ html[data-surface='site'] .h2 {
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
   .s-nav { transition: none; }
-  .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
+  .s-nav-brand, .s-nav-brand .logo-word, .s-nav-brand svg { transition: none; }
+  .s-logo3d { animation: none; }
 }
 
 /* The older pages' lede was spaced for a smaller heading. */
