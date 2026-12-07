@@ -286,7 +286,8 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
       <div className="form-note" id="form-note" data-kind={note?.kind} role="status" aria-live="polite">
         {note && (
           <p key={note.n} className="form-note-in">
-            {note.fallback && <span className="form-note-k">We couldn’t send that.</span>} {note.text}
+            {note.fallback && <span className="form-note-k">We couldn’t send that. </span>}
+            {note.text}
             {note.fallback && (
               <>
                 {' '}
