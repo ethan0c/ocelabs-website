@@ -99,7 +99,8 @@ docs/
   client-workflow.txt   the process, with what is automatic per stage
   client-onboarding.txt the questionnaire and how-we-work text, as a document
   pricing-guide.txt     how to quote: the rules, what to ask, common requests
-public/brand/           logo PNG set, the social card, and the Google Workspace images
+public/brand/           logo PNG set and the Google Workspace images
+public/og/              the share cards, shot from the site by scripts/og/og.mjs (npm run og)
 public/work/            a still and a hover clip per project
 public/fonts/           Geist TTFs for the PDF
 drizzle/                generated migration SQL
@@ -116,7 +117,7 @@ npm run dev
 
 Then sign in at `/studio`, and on Settings connect Gmail as hello@. The Settings page lists the URLs to give Stripe and Cal.com for their webhooks.
 
-Scripts: `dev`, `build`, `start`, `lint`, `test`, `db:push`, `db:studio`.
+Scripts: `dev`, `build`, `start`, `lint`, `test`, `db:push`, `db:studio`, `og` (remakes the share cards; needs the site running).
 
 ## Deploying
 

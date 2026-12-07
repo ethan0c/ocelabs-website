@@ -152,13 +152,6 @@ a {
   border-bottom-color: var(--line);
 }
 
-.nav-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
 .wordmark {
   /* Flat, full-contrast: at nav size the metal sweep only reads as grey, so
      the mark was the quietest thing on the page. Metal stays for large uses. */
@@ -183,27 +176,9 @@ a {
 [data-theme='light'] .logo-metal .ms-3 { stop-color: #1f1f1f; }
 [data-theme='light'] .logo-metal .ms-4 { stop-color: #454545; }
 
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-}
-
 .nav-links {
   display: flex;
   gap: 1.75rem;
-}
-
-.nav-link {
-  font-size: 0.9375rem;
-  color: var(--dim);
-  padding-block: 0.25rem;
-  transition: color 0.25s ease;
-}
-
-.nav-link:hover,
-.nav-link[aria-current='page'] {
-  color: var(--text);
 }
 
 /* Profile: a ring when signed in. */
@@ -236,47 +211,6 @@ a {
 
 /* ─── Mobile menu ───────────────────────────────────────────── */
 
-/* Hidden on desktop; the inline nav-links serve that width. */
-.menu-btn {
-  display: none;
-  position: relative;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.menu-bar {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1.05rem;
-  height: 1px;
-  background: currentColor;
-  /* Transform-only animation so the bars never trigger layout. */
-  transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: transform;
-}
-
-.menu-bar:nth-child(1) {
-  transform: translate(-50%, -50%) translateY(-3px);
-}
-
-.menu-bar:nth-child(2) {
-  transform: translate(-50%, -50%) translateY(3px);
-}
-
-.menu-bar:nth-child(1)[data-open='true'] {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.menu-bar:nth-child(2)[data-open='true'] {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-
 .sheet {
   position: fixed;
   inset: var(--nav-h) 0 0;
@@ -294,32 +228,6 @@ a {
     opacity: 1;
     transform: none;
   }
-}
-
-.sheet-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: 2.5rem;
-}
-
-.sheet-link {
-  font-size: clamp(2rem, 11vw, 3rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  padding-block: 0.35rem;
-}
-
-.sheet-link--dim {
-  font-size: 0.9375rem;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--dim);
-  margin-top: 2rem;
-}
-
-.sheet-link[aria-current='page'] {
-  color: var(--dim);
 }
 
 /* ─── Type ──────────────────────────────────────────────────── */
@@ -363,53 +271,6 @@ a {
   gap: 4rem;
   align-items: center;
   padding-block: 4rem;
-}
-
-.hero-title {
-  margin-bottom: 1.75rem;
-  max-width: 14ch;
-}
-
-.hero-links {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-}
-
-.hero-proof {
-  margin-top: 2.25rem;
-  font-size: 0.875rem;
-  color: var(--dim);
-  max-width: 34rem;
-  text-wrap: pretty;
-}
-
-/* A shot with a two-part caption, linked to the Work page. The hero uses one;
-   the strip under the services uses three. Reuses .work-shot for the frame;
-   the caption mirrors the Work page rows. */
-.work-tile {
-  display: block;
-  min-width: 0;
-}
-
-.work-tile .work-shot {
-  margin-bottom: 0.9rem;
-}
-
-.work-tile-cap {
-  display: flex;
-  /* Wraps rather than overflows when a name and a client line won't share a
-     narrow tile; the second line reads as a sub-caption. */
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.15rem 1rem;
-  font-size: 0.8125rem;
-  color: var(--dim);
-}
-
-.work-tile-cap span:first-child {
-  color: var(--text);
 }
 
 @media (max-width: 56rem) {
@@ -471,224 +332,6 @@ a {
  * gradient, hence the pseudo-element. Reserved for section boundaries only:
  * putting it on every rule would make it texture instead of hierarchy.
  */
-/* Section head: eyebrow, h2, optional lede. Left-set, capped measure. */
-.sec-head {
-  margin-bottom: 2.5rem;
-}
-
-.sec-head .h2 {
-  margin-top: 0.9rem;
-  max-width: 22ch;
-  text-wrap: balance;
-}
-
-.sec-head--tight {
-  margin-bottom: 0;
-}
-
-.sec-lede {
-  margin-top: 1rem;
-  color: var(--dim);
-  max-width: 34rem;
-  text-wrap: pretty;
-}
-
-/* The chain of deliverables. Same hairline rows as before, with a rule on top. */
-.steps {
-  position: relative;
-  padding-block: 4.5rem 3.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.steps .cap-row {
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  gap: 0;
-  padding-block: 1.35rem;
-}
-
-.steps .cap-name {
-  font-weight: 400;
-  font-size: 1.125rem;
-}
-
-.steps .cap-desc {
-  max-width: 44rem;
-  text-wrap: pretty;
-}
-
-/* The chain as a grid of cells rather than a column of rows: a number, a name
-   and one line each, so the whole offer reads in a glance. The number is set
-   large and does the job an icon would, in type. The hairline on top of each
-   cell does the work the row dividers did. Four across, two on a tablet, one
-   on a phone. */
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2.5rem 2rem;
-}
-
-.step {
-  border-top: 1px solid var(--line);
-  padding-top: 1.25rem;
-}
-
-.step-num {
-  display: block;
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--dim);
-  margin-bottom: 1.75rem;
-  /* Lining figures of equal width, so the numbers sit at one height across
-     the row and 01 is as wide as 07. */
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.step .cap-name {
-  font-size: 1.0625rem;
-}
-
-.step .cap-desc {
-  margin-top: 0.3rem;
-  max-width: 30ch;
-}
-
-@media (max-width: 56rem) {
-  .steps-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 1.5rem;
-  }
-}
-
-@media (max-width: 40rem) {
-  .steps-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-}
-
-/* Three shots under the services; the full list is on Work. */
-.home-work {
-  padding-block: 4.5rem 3.5rem;
-  border-top: 1px solid var(--line);
-}
-
-/* Section head with a link at the far end, level with the heading's baseline. */
-.sec-head--row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-}
-
-.home-work-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
-}
-
-/* Same point the Work grid collapses: three 16:10 shots get too small before
-   the 40rem breakpoint. */
-@media (max-width: 52rem) {
-  .home-work-grid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
-  .sec-head--row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-}
-
-/* What we make: head on the left, the four nouns as a hairline list on the right. */
-.makes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
-}
-
-.makes-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.makes-list li {
-  padding-block: 0.9rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 1.125rem;
-}
-
-.makes-list li:first-child {
-  border-top: 1px solid var(--line);
-}
-
-@media (max-width: 56rem) {
-  .makes {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-}
-
-.capabilities {
-  position: relative;
-  padding-block: 3.5rem;
-}
-
-.capabilities::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  background: var(--metal);
-  /* Fades at both ends so the rule reads as milled stock, not a full-bleed
-     band with hard cut edges against the gutter. */
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.cap-row {
-  display: grid;
-  grid-template-columns: 1.5rem 1fr;
-  gap: 1.25rem;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--line);
-  align-items: baseline;
-}
-
-.cap-row:last-child {
-  border-bottom: 0;
-}
-
-.cap-num {
-  font-size: 0.6875rem;
-  color: var(--dim);
-  letter-spacing: 0.1em;
-}
-
-.cap-name {
-  font-size: 1.0625rem;
-}
-
-.cap-desc {
-  color: var(--dim);
-  font-size: 0.9375rem;
-  margin-top: 0.15rem;
-}
-
-/* One line after the list that says the list is the whole job, not the
-   parts. Indented to the text column so it reads as a footnote to the rows. */
-.cap-note {
-  margin-top: 3rem;
-  color: var(--dim);
-  font-size: 0.9375rem;
-  max-width: 40ch;
-  text-wrap: pretty;
-}
 
 /* ─── Page headers (Work, Contact) ──────────────────────────── */
 
@@ -705,263 +348,7 @@ a {
   margin-top: 1.1rem;
 }
 
-/* ─── Work ──────────────────────────────────────────────────── */
-
-/* Two-up grid. The old stack gave every project identical full-width weight,
-   which read as a table with pictures rather than a portfolio. */
-.work-grid {
-  padding-bottom: 6rem;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  /* Row gap carries the separation the old hairline borders provided. */
-  gap: 4rem 2.5rem;
-}
-
-.work-item {
-  display: block;
-}
-
-.work-shot {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-  border: 1px solid var(--line);
-  margin-bottom: 1.5rem;
-}
-
-.work-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
-  transition: transform 0.7s cubic-bezier(0.2, 0, 0.2, 1);
-}
-
-.work-item:hover .work-shot img {
-  transform: scale(1.02);
-}
-
-/* Loop sits over the still and fades in once it is actually playing, so a
-   slow-loading video never shows a black frame. */
-.work-clip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  pointer-events: none;
-}
-
-.work-shot[data-playing='true'] .work-clip {
-  opacity: 1;
-}
-
-/* Quiet cue that there is motion to be had.
-   Keyed off data-has-clip, not :has(.work-clip) — the <video> only mounts after
-   the first hover, so :has() alone would leave the dot missing until then. */
-.work-shot[data-has-clip='true']::after {
-  content: '';
-  position: absolute;
-  right: 0.9rem;
-  bottom: 0.9rem;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  /* Fixed white on a dark scrim rather than var(--text): the dot sits over
-     screenshot pixels, not the page background, so a theme-following colour
-     disappeared against dark shots and washed out on light ones. */
-  background: #fff;
-  box-shadow: 0 0 0 0.28rem rgba(0, 0, 0, 0.35);
-  opacity: 0.85;
-  transition: opacity 0.3s ease;
-}
-
-.work-shot[data-playing='true']::after {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .work-clip {
-    display: none;
-  }
-}
-
-/* Placeholder shown until a real screenshot exists. */
-.work-shot--empty {
-  display: grid;
-  place-items: center;
-}
-
-.work-shot--empty span {
-  font-size: 0.9375rem;
-  color: var(--dim);
-}
-
-/* Index number sits in a fixed column so names align across cells, echoing
-   the .cap-row treatment on the home page. */
-.work-head {
-  display: grid;
-  grid-template-columns: 1.5rem 1fr auto;
-  gap: 0.75rem;
-  align-items: baseline;
-}
-
-.work-num {
-  font-size: 0.6875rem;
-  color: var(--dim);
-  letter-spacing: 0.1em;
-}
-
-.work-name {
-  font-size: 1.125rem;
-  letter-spacing: -0.015em;
-}
-
-/* Same small dim type as the index, pushed to the row's far end. */
-.work-kind {
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-  white-space: nowrap;
-}
-
-.work-desc,
-.work-domain {
-  /* Align with the name, clearing the index column. */
-  margin-left: 2.25rem;
-}
-
-.work-desc {
-  color: var(--dim);
-  font-size: 0.9375rem;
-  margin-top: 0.3rem;
-  max-width: 38ch;
-}
-
-/* Replaces a per-row "Visit →" — the domain says where you're going. */
-.work-domain {
-  display: inline-block;
-  margin-top: 0.7rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-  border-bottom: 1px solid transparent;
-  padding-bottom: 0.1rem;
-  transition: color 0.25s ease, border-color 0.25s ease;
-}
-
-.work-item:hover .work-domain {
-  color: var(--text);
-  border-bottom-color: var(--line-strong);
-}
-
-/* The CTA occupying the grid's odd cell. Sized to its own content and pinned to
-   the bottom of the row, so it sits level with the neighbouring caption instead
-   of stretching the full shot height and opening a void mid-page. */
-.work-cell--cta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
-  align-self: end;
-  padding-bottom: 0.35rem;
-}
-
-.work-cta-lede {
-  font-size: 1.125rem;
-  letter-spacing: -0.015em;
-  max-width: 18ch;
-}
-
 /* ─── Case study ────────────────────────────────────────────── */
-
-/* Facts under the lede: a hairline row per pair, term dim, detail in the
-   text colour. Same measure as the lede. */
-.cs-meta {
-  margin-top: 2.5rem;
-  max-width: 44rem;
-}
-
-.cs-meta div {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 0.8rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
-}
-
-.cs-meta div:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.cs-meta dt {
-  color: var(--dim);
-}
-
-.cs-meta dd {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-/* Each direction: the shot full width, then number and name on the left,
-   what it does on the right. The shot carries the weight, so the text under
-   it stays at the Work page's caption sizes. */
-.cs-dirs {
-  padding-bottom: 2rem;
-}
-
-.cs-dir {
-  padding-block: 1.5rem 3rem;
-}
-
-.cs-dir .work-shot {
-  margin-bottom: 1.25rem;
-}
-
-.cs-dir-text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 2rem;
-  align-items: start;
-}
-
-.cs-dir-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
-.cs-dir-name {
-  font-size: 1.125rem;
-  letter-spacing: -0.015em;
-}
-
-.cs-dir-open {
-  display: block;
-  width: fit-content;
-  margin-top: 0.6rem;
-  font-size: 0.8125rem;
-}
-
-.cs-dir-desc {
-  color: var(--dim);
-  font-size: 0.9375rem;
-  max-width: 44rem;
-  text-wrap: pretty;
-}
-
-/* Marks and type: hairline tiles. The wordmarks keep the page they were cut
-   from behind them, so each reads in its own setting. */
-.cs-marks {
-  padding-block: 4.5rem 3.5rem;
-  border-top: 1px solid var(--line);
-}
 
 .cs-row {
   display: grid;
@@ -1003,16 +390,6 @@ a {
   width: 62%;
 }
 
-/* Phone screens: four across, tall, so the row reads as one strip. */
-.cs-row--phones {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-/* Four narrow columns: name above note, so every caption breaks the same way. */
-.cs-row--phones .cs-cap {
-  flex-direction: column;
-}
-
 /* An app icon shows with the corners the phone gives it. */
 .cs-icon {
   border-radius: 22.5%;
@@ -1032,43 +409,15 @@ a {
   color: var(--text);
 }
 
-.cs-end {
-  padding-bottom: 6rem;
-}
-
-.cs-end .hero-links {
-  margin-top: 0;
-}
-
 @media (max-width: 56rem) {
-  .cs-meta div {
-    grid-template-columns: 6rem minmax(0, 1fr);
-  }
-
-  .cs-dir-text {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
 
   .cs-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
-
-  .cs-row--phones {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* ─── Contact ───────────────────────────────────────────────── */
-
-.contact-wrap {
-  padding-bottom: 6rem;
-  max-width: 32rem;
-  /* .shell centres by default; with no page cap that would float the form
-     mid-viewport, away from the left-set heading above it. */
-  margin-inline: 0;
-}
 
 .field {
   margin-bottom: 2rem;
@@ -1163,30 +512,6 @@ a {
   transition: background-color 9999s ease-in-out 0s;
 }
 
-.send {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9375rem;
-  padding: 0 0 0.3rem;
-  cursor: pointer;
-  transition: opacity 0.25s ease, gap 0.3s ease;
-}
-
-.send:hover:not(:disabled) {
-  gap: 0.9rem;
-}
-
-.send:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 /*
  * Public-page buttons. Hard-edged: a filled block for the one action that
  * matters, a hairline block for the one beside it. No radius, no shadow —
@@ -1274,13 +599,6 @@ a {
   border-bottom-color: var(--text);
 }
 
-/* Pointer to the Starter tier under the contact page's lede. */
-.contact-starter {
-  margin-top: 1.5rem;
-  color: var(--dim);
-  font-size: 0.9375rem;
-}
-
 /* ─── Footer ────────────────────────────────────────────────── */
 
 /* The page's other true section boundary, so it takes the milled edge too. */
@@ -1298,16 +616,6 @@ a {
   background: var(--metal);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  font-size: 0.8125rem;
-  color: var(--dim);
-  flex-wrap: wrap;
 }
 
 .footer-links {
@@ -1399,29 +707,11 @@ a {
 }
 
 /* Hint the compositor only on elements that actually animate on interaction. */
-.work-shot img,
 .ulink::after {
   will-change: transform;
 }
 
 /* ─── Responsive ────────────────────────────────────────────── */
-
-/* Two 16:10 shots side by side get too small to read before the main 40rem
-   breakpoint, so the grid collapses on its own terms. */
-@media (max-width: 52rem) {
-  .work-grid {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-  }
-
-  /* With one column there is no odd cell to fill, so the CTA becomes a normal
-     row and needs its own separation instead of bottom-alignment. */
-  .work-cell--cta {
-    justify-content: flex-start;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-  }
-}
 
 @media (max-width: 40rem) {
   :root {
@@ -1429,34 +719,13 @@ a {
     --nav-h: 3.5rem;
   }
 
-  .nav-right {
-    gap: 0.75rem;
-  }
-
   /* Inline links give way to the sheet. */
   .nav-links {
     display: none;
   }
 
-  .menu-btn {
-    display: block;
-  }
-
   .hero {
     padding-block: 3rem 3rem;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.9rem;
-  }
-}
-
-/* Hover effects are meaningless on touch and cause sticky states. */
-@media (hover: none) {
-  .work-item:hover .work-shot img {
-    transform: none;
   }
 }
 
@@ -1470,7 +739,6 @@ a {
     stop-color: currentColor;
   }
 
-  .capabilities::before,
   .footer::before {
     background: var(--line-strong);
     mask-image: none;
@@ -1498,25 +766,11 @@ a {
 
 /* ─── Pricing (internal) ────────────────────────────────────── */
 
-.pin-form {
-  max-width: 14rem;
-  margin-top: 2.5rem;
-}
-
 .est-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 2rem;
-}
-
-.est-lock {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  margin-top: 0.4rem;
 }
 
 .est {
