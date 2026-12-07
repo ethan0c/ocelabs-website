@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { SHAPES, getShape, onShape, setShape, openWork } from '@/lib/shapes';
+import Arrow from './Arrow';
 
 /** The hero's project list. Pointing at a name turns the shape into that project; clicking it opens that project in the work tray below. */
 export default function ShapePicker() {
@@ -33,6 +34,8 @@ export default function ShapePicker() {
               >
                 <i>{String(j + 1).padStart(2, '0')}</i>
                 {s.name}
+                {/* It opens the project in the tray below: an arrow says so before the pointer gets there. */}
+                <Arrow to="s" />
               </button>
             </li>
           );

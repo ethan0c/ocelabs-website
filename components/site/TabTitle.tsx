@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { isTool } from '@/lib/surface';
 
 /** What the tab says while the visitor is on another tab. Contact gets its own, since they were about to write. */
-const AWAY = 'Still thinking it over? · OCE Labs';
+const AWAY = 'Still deciding? · OCE Labs';
 const AWAY_CONTACT = 'Ready when you are · OCE Labs';
 
 /**

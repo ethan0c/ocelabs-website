@@ -35,7 +35,7 @@ export default function ContactPage() {
         <p className="s-mute">
           Need a site for your local business?{' '}
           <Link href="/starter" className="s-link">
-            Take a look at Starter <Arrow to="e" />
+            Check out Starter <Arrow to="e" />
           </Link>
         </p>
       </Ask>

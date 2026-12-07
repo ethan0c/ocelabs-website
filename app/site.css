@@ -3265,9 +3265,9 @@ html[data-surface='site'] [data-lean][data-leaning] {
 }
 
 /* ─── Hover ─────────────────────────────────────────────────────
-   Pointing at something answers: a row's name steps in and its number
-   turns pink, its rule darkens; a project's name steps aside; a quote's
-   speaker lights up. Transform only, so nothing reflows. */
+   Only what can be clicked answers the pointer: a project's name steps
+   aside, a link set large steps forward, a row with a link steps in.
+   Transform only, so nothing reflows. */
 
 .s-rows h3,
 .s-rows--quotes blockquote {
@@ -3283,24 +3283,17 @@ html[data-surface='site'] [data-lean][data-leaning] {
 }
 
 @media (hover: hover) {
-  .s-rows li:hover h3 {
+  /* Only a row that holds a link answers the pointer; the rest are read, not clicked. */
+  .s-rows li:has(a):hover h3 {
     transform: translateX(calc(var(--u) * 0.7));
   }
 
-  .s-rows li:hover > .s-mono {
+  .s-rows li:has(a):hover > .s-mono {
     color: var(--accent);
   }
 
-  .s-rows > li:hover::after {
+  .s-rows > li:has(a):hover::after {
     background-color: var(--line-strong);
-  }
-
-  .s-rows--quotes li:hover blockquote {
-    transform: translateX(calc(var(--u) * 0.5));
-  }
-
-  .s-rows--quotes li:hover > p.s-mono {
-    color: var(--accent);
   }
 
   .s-pick button:hover {
@@ -3443,4 +3436,96 @@ html[data-tool] .studio-nav-links {
 
 .studio .pipe-title .qt-label {
   margin: 0;
+}
+
+/* ─── Clickable at a glance ─────────────────────────────────────
+   Anything you can click says so before the pointer reaches it: a link
+   in text is underlined, a link set large carries an arrow, a choice shows
+   its ring, a button is a filled or outlined shape. Hover then answers
+   (the underline draws to full ink, the arrow moves), and only things you
+   can click move under the pointer. */
+
+/* Text links: a faint underline at rest; the existing full-ink rule draws over it on hover. */
+.s-link::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.32;
+}
+
+/* The hero's projects: each name carries the arrow down to its place in the tray. */
+.s-pick .s-arr {
+  font-size: 0.5em;
+  align-self: center;
+  margin-left: 0.15em;
+  color: var(--dim);
+  transition: color 0.3s ease;
+}
+
+.s-pick button:hover .s-arr,
+.s-pick button[aria-pressed='true'] .s-arr {
+  color: var(--text);
+}
+
+/* A choice in a form shows its ring before it is picked; picked, the ring fills pink. */
+.s-form .pick-opt::before {
+  width: 0.3em;
+  height: 0.3em;
+  margin-left: 0;
+  transform: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.s-form .pick-opt:has(input:checked)::before {
+  margin-left: 0;
+  transform: none;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* The pointer agrees: a hand on everything that does something, nothing else. */
+:where(button:not(:disabled), summary, [role='radio'], [role='tab'], select, label:has(> input:is([type='checkbox'], [type='radio']))) {
+  cursor: pointer;
+}
+
+:where(button:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+}
+
+/* ─── Studio bar: the name and the studio's menu on one line ────
+   On a wide screen the studio's menu is a bar that stays at the top, with
+   room kept at its left for the name, so the two never overlap however far
+   down the page is. The name stays whole there (it doesn't move onto the
+   Menu spine as it does on the site), so the bar always reads as one piece. */
+@media (min-width: 801px) {
+  html[data-tool] main:has(.studio-nav) {
+    padding-top: 0;
+  }
+
+  html[data-tool] .studio-nav {
+    position: sticky;
+    top: 0;
+    z-index: 19;
+    min-height: 58px;
+    padding-block: 0.5rem;
+    /* The name: 22px tall, so about 130px wide, set at the page's edge. */
+    padding-left: calc(var(--pad) + 130px + 2.5rem);
+    background: var(--bg);
+  }
+
+  html[data-tool] .s-nav[data-fold='true'] .s-nav-plate {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  html[data-tool] .s-rail-home {
+    display: none;
+  }
 }
