@@ -49,8 +49,8 @@ const CARDS = {
     tone: 'dark',
     label: 'Work',
     lines: ['Every project gets', 'its own look and feel.'],
-    open: 'Temegs Engineering',
-    wait: 5000,
+    open: 'Ada Palm',
+    wait: 7000,
   },
   semli: {
     page: '/work',
@@ -58,7 +58,7 @@ const CARDS = {
     label: 'Case study',
     lines: ['Semli. Classes, shifts and', 'deadlines in one planner.'],
     open: 'Semli',
-    wait: 2500,
+    wait: 4000,
     now: SEMLI_MORNING,
   },
   starter: {
@@ -230,6 +230,8 @@ async function render(name, card, onStart) {
       await ev(`(() => {
         const spine = [...document.querySelectorAll('.s-spine')].find((s) => s.querySelector('.t')?.textContent === ${JSON.stringify(card.open)});
         if (!spine) throw new Error('no spine named ${card.open}');
+        // Its pictures are lazy, and the page never scrolled to them.
+        for (const img of spine.querySelectorAll('img')) img.loading = 'eager';
         spine.querySelector('button').click();
         return true;
       })()`);
