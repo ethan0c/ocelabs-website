@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/work/semli' },
-  ...share(title, description, 'semli', 'Four screens of the Semli iPhone app'),
+  ...share(title, description, 'semli', 'Semli on the OCE Labs work tray: two screens of the iPhone app over lavender clouds'),
 };
 
 const SITE_SEMLI = 'https://semli.app';

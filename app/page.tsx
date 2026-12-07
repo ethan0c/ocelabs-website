@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/' },
-  ...share(title, description, 'home', 'OCE Labs. The whole thing, not just the website.'),
+  ...share(title, description, 'home', 'Websites with a look and feel of their own: the OCE Labs work tray, open on AxDflicks'),
 };
 
 /*

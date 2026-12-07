@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 
 /**
  * What a link to a page shows when it is pasted into a chat or a post: the
- * large card. There are two designs, both in /public/og at 1200x630:
- *
- *  - light, for the studio's own pages: the page's headline over the shape
- *  - dark, for work: the project's name beside its shape
+ * large card, in /public/og at 1200x630: the page's headline over the work
+ * tray with one project open, light for the studio's pages and dark for work.
+ * They are shot from the site itself by scripts/og/og.mjs (npm run og).
  *
  * A page's openGraph replaces the layout's rather than merging with it, so
  * everything a card needs is set here each time.

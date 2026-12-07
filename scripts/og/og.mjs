@@ -201,7 +201,12 @@ async function render(name, card, onStart) {
   try {
     await cmd('Runtime.enable');
     await cmd('Page.enable');
-    await cmd('Emulation.setDeviceMetricsOverride', { width: W * K, height: H * K, deviceScaleFactor: 2 / K, mobile: false });
+    await cmd('Emulation.setDeviceMetricsOverride', {
+      width: W * K,
+      height: H * K,
+      deviceScaleFactor: 2 / K,
+      mobile: false,
+    });
     if (card.now) {
       await cmd('Page.addScriptToEvaluateOnNewDocument', {
         source: `(() => {
@@ -239,15 +244,34 @@ async function render(name, card, onStart) {
         const spine = [...document.querySelectorAll('.s-spine')].find((s) => s.querySelector('.t')?.textContent === ${JSON.stringify(card.open)});
         if (!spine) throw new Error('no spine named ${card.open}');
         spine.querySelector('button').click();
+        // Lazy pictures don't always notice the move into the card; ask for them outright.
+        for (const img of spine.querySelectorAll('img[loading="lazy"]')) {
+          const set = img.srcset;
+          img.loading = 'eager';
+          img.srcset = '';
+          img.srcset = set;
+        }
         return true;
       })()`);
       await sleep(card.wait);
     }
-    await ev(`Promise.all([...document.querySelectorAll('#og img, .s-spine[data-open="true"] img')].map((i) => i.decode().catch(() => {})))`);
-    await sleep(300);
-    const missing = await ev(
-      `[...document.querySelectorAll('.s-spine[data-open="true"] img')].filter((i) => !i.naturalWidth).map((i) => [i.currentSrc || i.src, i.loading, i.complete, i.sizes, getComputedStyle(i).display, Math.round(i.getBoundingClientRect().width)].join(" "))`,
+    await ev(
+      `Promise.all([...document.querySelectorAll('#og img, .s-spine[data-open="true"] img')].map((i) => i.decode().catch(() => {})))`,
     );
+    await sleep(300);
+    // The dev server's image optimiser can stall on a size it hasn't made yet: anything still missing
+    // is swapped for its original file, which is what the optimiser would have resized anyway.
+    const missing = await ev(`(async () => {
+      const late = [...document.querySelectorAll('.s-spine[data-open="true"] img')].filter((i) => !i.naturalWidth);
+      for (const img of late) {
+        const original = new URL(img.currentSrc || img.src).searchParams.get('url');
+        if (!original) continue;
+        img.srcset = '';
+        img.src = original;
+      }
+      await Promise.all(late.map((i) => i.decode().catch(() => {})));
+      return late.filter((i) => !i.naturalWidth).map((i) => i.src);
+    })()`);
     if (missing?.length) console.warn(`${name}: pictures that did not load:`, missing);
 
     const shot = await cmd('Page.captureScreenshot', { format: 'png' });

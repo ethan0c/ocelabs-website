@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/work' },
-  ...share(title, description, 'work', 'Two projects from the OCE Labs work page'),
+  ...share(title, description, 'work', 'Every project gets its own look and feel: the OCE Labs work tray, open on Ada Palm'),
 };
 
 export default function WorkPage() {
