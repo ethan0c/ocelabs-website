@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist_Mono, Instrument_Sans } from 'next/font/google';
+import { DM_Mono, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 import './site.css';
 import SmoothScroll from '@/components/SmoothScroll';
@@ -26,8 +26,9 @@ const sans = Instrument_Sans({
   display: 'swap',
 });
 
-/* The public site's small labels: numbers, kinds, the footer line. */
-const geistMono = Geist_Mono({
+/* Labels and numbering only, site and studio alike. DM Mono's rounder,
+   softer letters sit closer to Instrument Sans than a technical mono. */
+const mono = DM_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   weight: ['400'],
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       data-theme="light"
       data-surface="site"
-      className={`${sans.variable} ${geistMono.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -295,9 +295,12 @@ export async function leadByQuestionnaireToken(t: string) {
   return db.query.leads.findFirst({ where: eq(leads.questionnaireToken, t) });
 }
 
+/** A refusal worded for the client: safe to show them as it is. Any other error stays on our side. */
+export class ClientError extends Error {}
+
 export async function submitQuestionnaire(t: string, answers: Questionnaire) {
   const lead = await leadByQuestionnaireToken(t);
-  if (!lead) throw new Error('This link is not valid.');
+  if (!lead) throw new ClientError('This link is not valid.');
   await update(lead.id, {
     // Their answers replace our pre-fill; our call notes stay.
     questionnaire: { ...privatePart(lead.questionnaire), ...answers },
@@ -440,10 +443,10 @@ export function proposalDoc(p: Proposal) {
 
 export async function signProposal(t: string, s: { name: string; email: string; ip: string; ua: string }) {
   const p = await proposalByToken(t);
-  if (!p) throw new Error('This proposal link is not valid.');
-  if (p.status === 'signed') throw new Error('This proposal has already been signed.');
-  if (p.status === 'void') throw new Error('This proposal has been replaced. Check your email for the current one.');
-  if (p.expiresAt.getTime() < Date.now()) throw new Error('This proposal has expired. Reply to our email and we will re-quote.');
+  if (!p) throw new ClientError('This proposal link is not valid.');
+  if (p.status === 'signed') throw new ClientError('This proposal has already been signed.');
+  if (p.status === 'void') throw new ClientError('This proposal has been replaced. Check your email for the current one.');
+  if (p.expiresAt.getTime() < Date.now()) throw new ClientError('This proposal has expired. Reply to our email and we will re-quote.');
   const lead = await getLead(p.leadId);
   if (!lead) throw new Error('No such lead.');
 
@@ -457,7 +460,7 @@ export async function signProposal(t: string, s: { name: string; email: string; 
     .set({ status: 'signed', signedAt, signerName: s.name, signerEmail: s.email, signerIp: s.ip, signerUa: s.ua, docHash })
     .where(and(eq(proposals.id, p.id), ne(proposals.status, 'signed')))
     .returning();
-  if (!signed) throw new Error('This proposal has already been signed.');
+  if (!signed) throw new ClientError('This proposal has already been signed.');
   await log(lead.id, 'proposal:signed', { signerName: s.name, signerEmail: s.email, ip: s.ip, docHash });
 
   const pdf = await renderProposalPdf(doc, {
