@@ -265,19 +265,108 @@ html[data-surface='site'] main > :first-child {
   }
 }
 
-.s-rail-menu {
+/* The Menu spine, and the mark that comes to sit at its top: one piece, so
+   they slide in and out together. */
+.s-rail-end {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  --c: #161514;
-  --t: #efede8;
+  width: var(--spine);
   transform: translateX(101%);
   transition: transform 0.7s var(--slide);
 }
 
-.s-nav[data-collapsed='true'] .s-rail-menu {
+.s-nav[data-collapsed='true'] .s-rail-end {
   transform: none;
+}
+
+.s-rail-menu {
+  position: absolute;
+  inset: 0;
+  --c: #161514;
+  --t: #efede8;
+}
+
+/* The mark at the top of the Menu spine, once the name has gone: it drops
+   in as the name leaves, and the Menu glyph steps out of its way. */
+.s-rail-home {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: var(--spine);
+  height: 62px;
+  display: grid;
+  place-items: center;
+  color: #efede8;
+  touch-action: manipulation;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s,
+    transform 0.6s var(--ease);
+}
+
+.s-rail-home svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.45s var(--ease);
+}
+
+.s-rail-home:hover svg {
+  transform: scale(1.08);
+}
+
+.s-rail-menu .n {
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
+}
+
+.s-nav[data-collapsed='true'][data-fold='true'] .s-rail-home {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.18s;
+}
+
+.s-nav[data-collapsed='true'][data-fold='true'] .s-rail-menu .n {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Off a phone, the name stays whole at the top and simply leaves as the
+   mark arrives on the spine. */
+@media (min-width: 801px) {
+  .s-nav[data-top='false'] .s-nav-brand {
+    width: var(--lockup);
+  }
+
+  .s-nav[data-top='false'] .s-nav-brand .logo-word {
+    opacity: 1;
+  }
+
+  .s-nav[data-hidden='true'] .s-nav-plate {
+    transform: none;
+  }
+
+  .s-nav-plate {
+    transition:
+      transform 0.6s var(--ease),
+      opacity 0.35s,
+      background-color 0.3s,
+      color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .s-nav[data-fold='true'] .s-nav-plate {
+    opacity: 0;
+    transform: translate(-8px, calc(-100% - 12px));
+    pointer-events: none;
+  }
 }
 
 /* Over the footer, the same black, so it keeps an edge. */
@@ -1851,7 +1940,7 @@ html[data-surface='site'] .h2 {
     margin: 0 0 1px 6px;
     vertical-align: middle;
   }
-  .s-rail-menu,
+  .s-rail-end,
   .s-rail-scrim { display: none; }
   .s-footer { padding-bottom: calc(22px + 58px + env(safe-area-inset-bottom)); }
   /* The opening screen keeps its foot clear of the strip. */
@@ -1891,7 +1980,7 @@ html[data-surface='site'] .h2 {
   .s-display .l > span { animation: none; }
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
-  .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-menu { transition: none; animation: none; }
+  .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-end, .s-rail-home, .s-rail-menu .n { transition: none; animation: none; }
   .s-rail-spine .n::after { animation: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
@@ -2129,6 +2218,77 @@ html[data-surface='site'] .page-head .lede {
 .s-form .field textarea {
   min-height: 4.6em;
   line-height: 1.15;
+}
+
+/* A choice set out in full, like the projects on the opening screen: the
+   options in the dim, the chosen one in ink with the dot beside it. */
+.s-form .field-k {
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.s-form .pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.75em;
+  font-size: clamp(20px, calc(var(--u) * 2), 34px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.s-form .field .pick-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: #a39f97;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.s-form .pick-opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.s-form .pick-opt::before {
+  content: '';
+  flex: none;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: -0.5em;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition:
+    transform 0.4s var(--ease),
+    margin 0.4s var(--ease);
+}
+
+.s-form .pick-opt:hover,
+.s-form .pick-opt:has(input:checked) {
+  color: var(--text);
+}
+
+.s-form .pick-opt:has(input:checked)::before {
+  margin-left: 0;
+  transform: scale(1);
+}
+
+/* Keyboard focus moves along the options with the arrow keys; it shows as an underline. */
+.s-form .pick-opt:has(input:focus-visible) span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
 }
 
 .s-form .field ::placeholder {

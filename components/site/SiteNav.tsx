@@ -1,48 +1,65 @@
-'use client';
+"use client";
 
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Logo from '@/components/Logo';
-import { scrollTo } from '@/components/SmoothScroll';
-import { LOCKUP_WIDTH, LOGO_SIZE } from '@/lib/logo';
-import { isTool } from '@/lib/surface';
-import ProfileButton from '@/components/ProfileButton';
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import Logo from "@/components/Logo";
+import { scrollTo } from "@/components/SmoothScroll";
+import { LOCKUP_WIDTH, LOGO_SIZE, MARK_PATH } from "@/lib/logo";
+import { isTool } from "@/lib/surface";
+import ProfileButton from "@/components/ProfileButton";
 
 /** The logo's height, in px. */
 const LOGO = 22;
 /** How long after a click on the logo a second one counts as a double tap, in ms. */
 const DOUBLE = 280;
 /** Wide enough for the full rail of spines, and a phone: the same widths as in site.css. */
-const WIDE = '(min-width: 1100px)';
-const PHONE = '(max-width: 800px)';
+const WIDE = "(min-width: 1100px)";
+const PHONE = "(max-width: 800px)";
 /** The least time between the rail folding and unfolding, so it never flickers, in ms. */
 const SETTLE = 450;
 /** The page turn: the spine opening over the screen, and pulling back off the new page, in ms. */
 const OPEN_MS = 560;
 const CLOSE_MS = 640;
-const TURN_EASE = 'cubic-bezier(0.65, 0, 0.25, 1)';
+const TURN_EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 
 // three.js and the icon's 3D view load only when someone asks for them.
-const load3D = () => import('./Logo3D');
+const load3D = () => import("./Logo3D");
 const Logo3D = dynamic(load3D, { ssr: false });
 
 type Spine = { href: string; label: string; no: string; c: string; t: string };
 
 /** The pages, as spines: each its own colour, like the work tray's folders. */
 const spines: Spine[] = [
-  { href: '/work', label: 'Work', no: '01', c: '#161514', t: '#efede8' },
-  { href: '/#studio', label: 'Studio', no: '02', c: '#2a2826', t: '#efede8' },
-  { href: '/starter', label: 'Starter', no: '03', c: '#d9d5cc', t: '#161514' },
-  { href: '/contact', label: 'Start a project', no: '↗', c: '#ff4a1c', t: '#161514' },
+  { href: "/work", label: "Work", no: "01", c: "#161514", t: "#efede8" },
+  { href: "/#studio", label: "Studio", no: "02", c: "#2a2826", t: "#efede8" },
+  { href: "/starter", label: "Starter", no: "03", c: "#d9d5cc", t: "#161514" },
+  {
+    href: "/contact",
+    label: "Start a project",
+    no: "↗",
+    c: "#ff4a1c",
+    t: "#161514",
+  },
 ];
 
 /** A page turn in progress: the spine it started from, and where that sat on screen. */
 type Turn = Spine & { from: DOMRect; down: boolean };
 
 const plainClick = (e: React.MouseEvent) =>
-  !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+  !e.defaultPrevented &&
+  e.button === 0 &&
+  !e.metaKey &&
+  !e.ctrlKey &&
+  !e.shiftKey &&
+  !e.altKey;
 
 /**
  * The nav is two things: the name, top left, and the pages as a rail of
@@ -67,9 +84,11 @@ const plainClick = (e: React.MouseEvent) =>
  * the way it came, into the rail, or down into the strip on a phone. A
  * spine for the page you're already on just scrolls there.
  *
- * The name shows in full at the top of every page. Further down it goes
- * while reading and comes back on scrolling up, as the mark alone on a
- * small plate of paper. A click on it goes home; a double tap (or double
+ * The name shows in full at the top of every page. Once the rail folds,
+ * the name goes and the mark takes the top of the Menu spine, so below the
+ * top the brand and the nav are one object and nothing sits over the page.
+ * On a phone, with no spine, the name instead goes while reading and comes
+ * back on scrolling up, as the mark alone on a small plate of paper. A click on it goes home; a double tap (or double
  * click) opens the icon in 3D (Logo3D) instead, so a single click waits a
  * moment to see whether a second is coming. Keyboard and new-tab clicks go
  * straight through as ordinary links.
@@ -104,7 +123,12 @@ export default function SiteNav() {
   const setOpen = (on: boolean) => setOpenOn(on ? pathname : null);
 
   // For the scroll handler, which outlives renders.
-  const live = useRef({ fold: false, foldAt: -Infinity, open: false, turning: false });
+  const live = useRef({
+    fold: false,
+    foldAt: -Infinity,
+    open: false,
+    turning: false,
+  });
   useEffect(() => {
     live.current.open = open;
     live.current.turning = turn !== null;
@@ -143,7 +167,7 @@ export default function SiteNav() {
     const vh = window.innerHeight;
     const y = window.scrollY;
     let p = false;
-    for (const el of document.querySelectorAll('.s-shelf, .s-footer')) {
+    for (const el of document.querySelectorAll(".s-shelf, .s-footer")) {
       if (el.getBoundingClientRect().top + y < vh) p = true;
     }
     setPinned(p);
@@ -157,11 +181,11 @@ export default function SiteNav() {
       setPhone(p.matches);
     };
     sync();
-    w.addEventListener('change', sync);
-    p.addEventListener('change', sync);
+    w.addEventListener("change", sync);
+    p.addEventListener("change", sync);
     return () => {
-      w.removeEventListener('change', sync);
-      p.removeEventListener('change', sync);
+      w.removeEventListener("change", sync);
+      p.removeEventListener("change", sync);
     };
   }, []);
 
@@ -176,12 +200,16 @@ export default function SiteNav() {
       const y = window.scrollY;
       const top = y < 12;
       // A few pixels of slack, so a trackpad's jitter doesn't flip it.
-      if (top || y < last - 4) nav.dataset.hidden = 'false';
-      else if (y > last + 4) nav.dataset.hidden = 'true';
+      if (top || y < last - 4) nav.dataset.hidden = "false";
+      else if (y > last + 4) nav.dataset.hidden = "true";
       nav.dataset.top = String(top);
-      const footer = document.querySelector('.s-footer');
-      const h = plate.current ? plate.current.offsetTop + plate.current.offsetHeight / 2 : 40;
-      nav.dataset.dark = String(Boolean(footer && footer.getBoundingClientRect().top <= h));
+      const footer = document.querySelector(".s-footer");
+      const h = plate.current
+        ? plate.current.offsetTop + plate.current.offsetHeight / 2
+        : 40;
+      nav.dataset.dark = String(
+        Boolean(footer && footer.getBoundingClientRect().top <= h),
+      );
       last = y;
       measure();
     };
@@ -192,20 +220,20 @@ export default function SiteNav() {
     };
     // Keyboard users get it back the moment focus lands in it.
     const onFocus = () => {
-      nav.dataset.hidden = 'false';
+      nav.dataset.hidden = "false";
     };
     // Pages grow as their pictures load, which can move the footer off the first screen.
     const grow = new ResizeObserver(() => pin());
     grow.observe(document.body);
 
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    nav.addEventListener('focusin', onFocus);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    nav.addEventListener("focusin", onFocus);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      nav.removeEventListener('focusin', onFocus);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      nav.removeEventListener("focusin", onFocus);
       grow.disconnect();
       window.clearTimeout(settle.current);
     };
@@ -215,7 +243,7 @@ export default function SiteNav() {
   useEffect(() => {
     const nav = ref.current;
     if (nav) {
-      nav.dataset.hidden = 'false';
+      nav.dataset.hidden = "false";
       nav.dataset.top = String(window.scrollY < 12);
     }
     const id = requestAnimationFrame(() => {
@@ -237,13 +265,17 @@ export default function SiteNav() {
       scrollTo(url.hash || 0);
       return;
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setOpen(false);
       return;
     }
     e.preventDefault();
     router.prefetch(s.href);
-    setTurn({ ...s, from: e.currentTarget.getBoundingClientRect(), down: phone });
+    setTurn({
+      ...s,
+      from: e.currentTarget.getBoundingClientRect(),
+      down: phone,
+    });
   };
 
   const left = useRef<string | null>(null);
@@ -257,16 +289,23 @@ export default function SiteNav() {
     window.clearTimeout(safety.current);
     left.current = null;
     if (!el || !nav) return setTurn(null);
-    nav.dataset.instant = 'true';
+    nav.dataset.instant = "true";
     pin();
     measure(true);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         delete nav.dataset.instant;
-        const down = el.dataset.down === 'true';
+        const down = el.dataset.down === "true";
         el.animate(
-          [{ clipPath: 'inset(0px 0px 0px 0px)' }, { clipPath: down ? 'inset(100% 0px 0px 0px)' : 'inset(0px 0px 0px 100%)' }],
-          { duration: CLOSE_MS, easing: TURN_EASE, fill: 'forwards' },
+          [
+            { clipPath: "inset(0px 0px 0px 0px)" },
+            {
+              clipPath: down
+                ? "inset(100% 0px 0px 0px)"
+                : "inset(0px 0px 0px 100%)",
+            },
+          ],
+          { duration: CLOSE_MS, easing: TURN_EASE, fill: "forwards" },
         ).finished.then(
           () => setTurn(null),
           () => setTurn(null),
@@ -283,19 +322,25 @@ export default function SiteNav() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const from = `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px)`;
-    const a = el.animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px)' }], {
-      duration: OPEN_MS,
-      easing: TURN_EASE,
-      fill: 'forwards',
-    });
+    const a = el.animate(
+      [{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px)" }],
+      {
+        duration: OPEN_MS,
+        easing: TURN_EASE,
+        fill: "forwards",
+      },
+    );
     let gone = false;
-    a.finished.then(() => {
-      if (gone) return;
-      left.current = window.location.pathname;
-      router.push(turn.href);
-      // If the page never changes (an error, a redirect back), uncover anyway.
-      safety.current = window.setTimeout(() => uncover(), 4000);
-    }, () => {});
+    a.finished.then(
+      () => {
+        if (gone) return;
+        left.current = window.location.pathname;
+        router.push(turn.href);
+        // If the page never changes (an error, a redirect back), uncover anyway.
+        safety.current = window.setTimeout(() => uncover(), 4000);
+      },
+      () => {},
+    );
     return () => {
       gone = true;
     };
@@ -325,7 +370,7 @@ export default function SiteNav() {
     }
     first.current = window.setTimeout(() => {
       first.current = 0;
-      router.push('/');
+      router.push("/");
     }, DOUBLE);
   };
 
@@ -333,9 +378,9 @@ export default function SiteNav() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
@@ -347,6 +392,7 @@ export default function SiteNav() {
       data-hidden="false"
       data-dark="false"
       data-collapsed={collapsed}
+      data-fold={fold}
       data-open={open}
     >
       <div className="s-nav-plate" ref={plate}>
@@ -356,7 +402,10 @@ export default function SiteNav() {
           aria-label="OCE Labs, home"
           onClick={onBrandClick}
           style={
-            { '--lockup': `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`, '--mark': `${LOGO}px` } as React.CSSProperties
+            {
+              "--lockup": `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`,
+              "--mark": `${LOGO}px`,
+            } as React.CSSProperties
           }
         >
           <Logo size={LOGO} />
@@ -365,17 +414,27 @@ export default function SiteNav() {
       </div>
       {mark3D && <Logo3D onClose={() => setMark3D(false)} />}
 
-      <div className="s-rail-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
+      <div
+        className="s-rail-scrim"
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+      />
       <div className="s-rail">
-        <div className="s-rail-spines" id="s-rail-spines" inert={collapsed && !open}>
+        <div
+          className="s-rail-spines"
+          id="s-rail-spines"
+          inert={collapsed && !open}
+        >
           {spines.map((s, i) => (
             <Link
               key={s.href}
               href={s.href}
               className="s-rail-spine"
-              aria-current={s.href === pathname ? 'page' : undefined}
+              aria-current={s.href === pathname ? "page" : undefined}
               onClick={goTo(s)}
-              style={{ '--c': s.c, '--t': s.t, '--i': i } as React.CSSProperties}
+              style={
+                { "--c": s.c, "--t": s.t, "--i": i } as React.CSSProperties
+              }
             >
               <span className="n s-mono" aria-hidden="true">
                 {s.no}
@@ -384,19 +443,34 @@ export default function SiteNav() {
             </Link>
           ))}
         </div>
-        <button
-          type="button"
-          className="s-rail-menu"
-          aria-expanded={open}
-          aria-controls="s-rail-spines"
-          inert={!collapsed}
-          onClick={() => setOpen(!open)}
-        >
-          <span className="n s-mono" aria-hidden="true">
-            {open ? '×' : '≡'}
-          </span>
-          <span className="t">{open ? 'Close' : 'Menu'}</span>
-        </button>
+        <div className="s-rail-end">
+          {/* Scrolled down, the name hands over to the mark at the top of the
+            Menu spine: the same home link, and the same double tap. */}
+          <Link
+            href="/"
+            className="s-rail-home"
+            aria-label="OCE Labs, home"
+            inert={!(collapsed && fold)}
+            onClick={onBrandClick}
+          >
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d={MARK_PATH} fill="currentColor" />
+            </svg>
+          </Link>
+          <button
+            type="button"
+            className="s-rail-menu"
+            aria-expanded={open}
+            aria-controls="s-rail-spines"
+            inert={!collapsed}
+            onClick={() => setOpen(!open)}
+          >
+            <span className="n s-mono" aria-hidden="true">
+              {open ? "×" : "≡"}
+            </span>
+            <span className="t">{open ? "Close" : "Menu"}</span>
+          </button>
+        </div>
       </div>
 
       {turn && (
@@ -405,7 +479,7 @@ export default function SiteNav() {
           className="s-turn"
           aria-hidden="true"
           data-down={turn.down}
-          style={{ '--c': turn.c, '--t': turn.t } as React.CSSProperties}
+          style={{ "--c": turn.c, "--t": turn.t } as React.CSSProperties}
         >
           <span className="s-turn-no s-mono">{turn.no}</span>
           <span className="s-turn-label">{turn.label}</span>

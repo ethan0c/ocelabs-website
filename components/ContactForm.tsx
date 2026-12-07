@@ -126,21 +126,20 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
         />
       </div>
 
-      <div className="field">
-        <label htmlFor="budget">Budget</label>
-        <span className="select-wrap">
-          <select
-            id="budget"
-            name="budget"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-          >
-            {budgets.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
+      {/* The ranges side by side, one tap each, rather than hidden in a
+          dropdown: seeing them together frames the price. Native radios, so
+          arrow keys, screen readers and phones work as for any choice. */}
+      <div className="field field--pick" role="radiogroup" aria-labelledby="budget-k">
+        <span className="field-k" id="budget-k">
+          Budget
+        </span>
+        <span className="pick">
+          {budgets.map((b) => (
+            <label key={b} className="pick-opt">
+              <input type="radio" name="budget" value={b} checked={budget === b} onChange={() => setBudget(b)} />
+              <span>{b}</span>
+            </label>
+          ))}
         </span>
       </div>
 
