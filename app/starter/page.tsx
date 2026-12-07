@@ -88,7 +88,10 @@ export default function StarterPage() {
       <section className="s-grid s-say">
         <p className="s-mono s-mute">(What you get)</p>
         <Reveal className="s-say-big">
-          <h2 className="s-price">{usd.format(pkg.base)}</h2>
+          <h2 className="s-price">
+            {usd.format(pkg.base)}
+            <sup className="fig-note">(USD)</sup>
+          </h2>
           <p>
             That includes your site, one round of changes, and fixes for {STARTER_WARRANTY_DAYS} days after launch.{' '}
             <span>You pay half when you sign and half when the site is ready to go live.</span>

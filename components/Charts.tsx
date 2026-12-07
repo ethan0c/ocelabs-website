@@ -156,7 +156,11 @@ export function WinMeter({ won, lost }: { won: number; lost: number }) {
       </figcaption>
       {closed ? (
         <>
-          <p className="meter-figure">{Math.round(rate * 100)}%</p>
+          <p className="meter-figure">
+            {Math.round(rate * 100)}%<sup className="fig-note">
+              ({won} of {closed})
+            </sup>
+          </p>
           <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rate * 100)} aria-label="Win rate">
             {won > 0 && <span className="meter-won" style={{ flexGrow: won }} />}
             {lost > 0 && <span className="meter-lost" style={{ flexGrow: lost }} />}

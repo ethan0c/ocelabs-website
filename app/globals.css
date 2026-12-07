@@ -3972,21 +3972,6 @@ html[data-tool] .studio .rise {
   font-size: 1rem;
 }
 
-.studio .qt-total {
-  font-size: 2.25rem;
-}
-
-.studio .pipe-count {
-  font-size: 1.375rem;
-}
-
-html[data-tool] .studio .stat-value {
-  font-size: 2rem;
-}
-
-.studio .meter-figure {
-  font-size: 2rem;
-}
 
 .studio .dash-charts {
   margin: 2.5rem 0;
@@ -4192,24 +4177,7 @@ html[data-tool] .studio .lead-title .h2 {
 }
 
 /* Figures: big and tight, like the price on Starter. */
-.studio .qt-total {
-  font-size: clamp(44px, calc(var(--u) * 4), 72px);
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-}
-
-html[data-tool] .studio .stat-value,
-.studio .meter-figure {
-  font-size: clamp(40px, calc(var(--u) * 3.6), 64px);
-  line-height: 0.95;
-  letter-spacing: -0.055em;
-}
-
-.studio .pipe-count {
-  font-size: clamp(30px, calc(var(--u) * 2.6), 44px);
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
+/* Figure sizes live in "Figures" at the end of this file. */
 
 /* Hairlines, not boxes. */
 .studio .card {
@@ -4545,4 +4513,61 @@ html[data-tool] .studio .stat-value,
   .form-note-in {
     animation: none;
   }
+}
+
+
+/* ─── Figures ────────────────────────────────────────────────────────────
+   One style for every big number. The figure is the display sans, its name
+   sits above it as a mono label, and where a unit or a count helps, it rides
+   in the top corner the way "Selected work (05)" does: <sup class="fig-note">.
+   Digits are tabular everywhere, so a total that counts up doesn't shuffle
+   sideways and figures stacked in a column line up. Three sizes only: the
+   page's one number (the Starter price, in site.css), a headline figure in
+   the studio, and a count in the phase strip. */
+.s-price,
+.qt-total,
+.stat-value,
+.meter-figure,
+.pipe-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  line-height: 0.85;
+}
+
+html[data-tool] .studio :is(.qt-total, .stat-value, .meter-figure) {
+  font-size: clamp(40px, calc(var(--u) * 3.6), 64px);
+}
+
+html[data-tool] .studio .stat-value {
+  margin: 0.6rem 0 0.5rem;
+}
+
+html[data-tool] .studio .pipe-count {
+  font-size: clamp(30px, calc(var(--u) * 2.6), 44px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+/* The corner note is a label, so it takes the mono. */
+.fig-note {
+  position: relative;
+  top: 0.55em;
+  margin-left: 0.5em;
+  font: 400 11px/1 var(--mono, var(--font-mono), monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: top;
+  color: var(--dim);
+  font-variant-numeric: normal;
+}
+
+/* Figures that sit in a column or get added up: same digits, lined up. */
+.qt-pay-row,
+.qt-pkg-price,
+.pipe-value,
+.stat-sub,
+.hbars-val,
+.tbl td {
+  font-variant-numeric: tabular-nums;
 }
