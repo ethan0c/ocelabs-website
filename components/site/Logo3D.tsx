@@ -261,7 +261,8 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     let last = performance.now();
     let t = 0;
     const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      // A frame's timestamp can come from before the effect started: never step backwards.
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
       last = now;
       t += dt;
       grow += (1 - grow) * (1 - Math.exp(-dt * 4));
