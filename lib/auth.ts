@@ -65,8 +65,18 @@ export function decodeSession(value: string | undefined): SessionPayload | null 
   }
 }
 
+/**
+ * Local development only: STUDIO_DEV_AUTH=1 in .env.local skips Google and
+ * signs you in as the first allowed address. `next build` sets NODE_ENV to
+ * production, so a deployed site ignores the flag even if it is set there.
+ */
+export function devAuth() {
+  return process.env.NODE_ENV === 'development' && process.env.STUDIO_DEV_AUTH === '1';
+}
+
 /** The signed-in studio user, or null. */
-export async function getSession() {
+export async function getSession(): Promise<SessionPayload | null> {
+  if (devAuth()) return { email: allowedEmails()[0] ?? 'dev@localhost', exp: Date.now() + SESSION_DAYS * 86400_000 };
   const jar = await cookies();
   return decodeSession(jar.get(SESSION_COOKIE)?.value);
 }

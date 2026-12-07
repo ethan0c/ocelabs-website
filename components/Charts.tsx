@@ -1,14 +1,14 @@
+import type { CSSProperties } from 'react';
 import type { Point } from '@/lib/dashboard';
 import { usd } from '@/lib/pricing';
 
 /*
- * The dashboard's charts, drawn as SVG on the server. One series each, in
- * the text colour: the current period in full, the rest lighter. Values sit
- * on the marks that matter (the last and the largest), show on hover for the
- * rest, and are in a table under every chart for anyone who wants them all.
+ * The dashboard's charts, drawn on the server. Square marks, one series
+ * each in ink, the current month in the accent. Faint gridlines at round
+ * numbers; values on the marks that matter and on hover or focus for the
+ * rest; a table under each for anyone who wants every number. Bars grow in
+ * once, staggered, and sit still with reduced motion.
  */
-
-const W = 360;
 
 /** 1,284 → 1.3K, 12,900 → 13K. Chart labels only; the tables print the full number. */
 export function compact(n: number, money = false) {
@@ -18,7 +18,18 @@ export function compact(n: number, money = false) {
 
 const full = (n: number, money?: boolean) => (money ? usd.format(n) : String(n));
 
-function Table({ rows, money }: { rows: Point[]; money?: boolean }) {
+/** A round top for the axis: 1, 2 or 5 times a power of ten, so the gridlines land on plain numbers. */
+export function niceMax(max: number) {
+  if (max <= 0) return 4;
+  const step = max / 2;
+  const pow = 10 ** Math.floor(Math.log10(step));
+  const unit = [1, 2, 2.5, 5, 10].find((m) => m * pow >= step)! * pow;
+  return Math.max(2, Math.ceil(unit) * 2);
+}
+
+const delay = (i: number): CSSProperties => ({ '--i': i } as CSSProperties);
+
+function Table({ rows, money, extra }: { rows: Point[]; money?: boolean; extra?: (r: Point) => string }) {
   return (
     <details className="chart-table">
       <summary>As a table</summary>
@@ -28,6 +39,7 @@ function Table({ rows, money }: { rows: Point[]; money?: boolean }) {
             <tr key={r.key}>
               <th scope="row">{r.label}</th>
               <td>{full(r.value, money)}</td>
+              {extra && <td>{extra(r)}</td>}
             </tr>
           ))}
         </tbody>
@@ -36,47 +48,55 @@ function Table({ rows, money }: { rows: Point[]; money?: boolean }) {
   );
 }
 
-/** A rectangle grown from a baseline with the far end rounded, as a path. */
-function roundedBar(x: number, y: number, w: number, h: number, up: boolean) {
-  const r = Math.min(4, up ? h : w);
-  return up
-    ? `M${x} ${y + h} v${-(h - r)} a${r} ${r} 0 0 1 ${r} ${-r} h${w - 2 * r} a${r} ${r} 0 0 1 ${r} ${r} v${h - r} z`
-    : `M${x} ${y} h${w - r} a${r} ${r} 0 0 1 ${r} ${r} v${h - 2 * r} a${r} ${r} 0 0 1 ${-r} ${r} h${-(w - r)} z`;
-}
-
-/** Columns over time. The last point is the current period and is drawn in full. */
+/** Columns over time. The last point is the current month, in the accent. */
 export function Columns({ title, points, money }: { title: string; points: Point[]; money?: boolean }) {
-  const H = 150;
-  const top = 18;
-  const bottom = 22;
+  // Drawn at about the size it shows, so 10px type stays 10px.
+  const W = 640;
+  const H = 220;
+  const left = 40;
+  const top = 24;
+  const bottom = 24;
+  const plotW = W - left;
   const plotH = H - top - bottom;
   const base = H - bottom;
-  const max = Math.max(1, ...points.map((p) => p.value));
-  const slot = W / points.length;
-  const bw = Math.min(24, slot - 4);
+  const max = niceMax(Math.max(0, ...points.map((p) => p.value)));
+  const slot = plotW / points.length;
+  const bw = Math.min(28, slot - 10);
   const last = points.length - 1;
-  const biggest = points.findIndex((p) => p.value === max);
+  const peak = Math.max(...points.map((p) => p.value));
+  const biggest = points.findIndex((p) => p.value === peak);
+  const total = points.reduce((s, p) => s + p.value, 0);
 
   return (
     <figure className="chart">
-      <figcaption className="eyebrow">{title}</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}, by month`}>
-        <line className="chart-base" x1={0} x2={W} y1={base} y2={base} />
-        {points.map((p, i) => {
-          const x = i * slot + (slot - bw) / 2;
-          const h = (p.value / max) * plotH;
-          const labelled = p.value > 0 && (i === last || i === biggest);
+      <figcaption className="chart-head">
+        <span className="qt-label">{title}</span>
+        <span className="chart-sum">{money ? usd.format(total) : total} in 12 months</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title} by month, ${full(total, money)} in twelve months`}>
+        {[0, 0.5, 1].map((f) => {
+          const y = base - f * plotH;
           return (
-            <g key={p.key}>
-              <title>{`${p.label}: ${full(p.value, money)}`}</title>
+            <g key={f} className="chart-grid">
+              <line x1={left} x2={W} y1={y} y2={y} data-base={f === 0 || undefined} />
+              <text x={left - 6} y={y + 3} textAnchor="end">
+                {compact(max * f, money)}
+              </text>
+            </g>
+          );
+        })}
+        {points.map((p, i) => {
+          const x = left + i * slot + (slot - bw) / 2;
+          const h = (p.value / max) * plotH;
+          const shown = p.value > 0 && (i === last || i === biggest);
+          return (
+            <g key={p.key} className="chart-col" tabIndex={0} aria-label={`${p.label}: ${full(p.value, money)}`}>
               {/* The whole slot is the hover target, not just the bar. */}
-              <rect x={i * slot} y={top} width={slot} height={plotH} fill="transparent" />
-              {h > 0 && <path className="chart-bar" d={roundedBar(x, base - h, bw, h, true)} data-current={i === last || undefined} />}
-              {labelled && (
-                <text className="chart-val" x={x + bw / 2} y={base - h - 5} textAnchor="middle">
-                  {compact(p.value, money)}
-                </text>
-              )}
+              <rect className="chart-hit" x={left + i * slot} y={top - 14} width={slot} height={plotH + 14} />
+              {h > 0 && <rect className="chart-bar" x={x} y={base - h} width={bw} height={h} data-current={i === last || undefined} style={delay(i)} />}
+              <text className="chart-val" data-shown={shown || undefined} x={x + bw / 2} y={Math.max(10, base - h - 6)} textAnchor="middle">
+                {compact(p.value, money)}
+              </text>
               <text className="chart-tick" x={x + bw / 2} y={H - 6} textAnchor="middle">
                 {p.label}
               </text>
@@ -89,41 +109,70 @@ export function Columns({ title, points, money }: { title: string; points: Point
   );
 }
 
-/** Horizontal bars, one per category, in the order given. Every non-zero bar carries its value. */
-export function Bars({ title, rows }: { title: string; rows: Point[] }) {
-  const rowH = 22;
-  const bh = 12;
-  const labelW = 104;
-  const H = rows.length * rowH;
-  const plotW = W - labelW - 36;
+/**
+ * Horizontal bars, one a row, in the order given, with the value printed at
+ * the end and an optional second figure after it (a phase's quoted value).
+ */
+export function HBars({ title, rows, note, empty = 'Nothing yet.' }: { title: string; rows: Point[]; note?: (r: Point) => string; empty?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
-
+  const any = rows.some((r) => r.value > 0);
   return (
     <figure className="chart">
-      <figcaption className="eyebrow">{title}</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
-        <line className="chart-base" x1={labelW} x2={labelW} y1={0} y2={H} />
-        {rows.map((r, i) => {
-          const y = i * rowH + (rowH - bh) / 2;
-          const w = (r.value / max) * plotW;
-          return (
-            <g key={r.key}>
-              <title>{`${r.label}: ${r.value}`}</title>
-              <rect x={0} y={i * rowH} width={W} height={rowH} fill="transparent" />
-              <text className="chart-tick" x={labelW - 8} y={y + bh - 2} textAnchor="end">
-                {r.label}
-              </text>
-              {w > 0 && <path className="chart-bar" d={roundedBar(labelW, y, w, bh, false)} />}
-              {r.value > 0 && (
-                <text className="chart-val" x={labelW + w + 6} y={y + bh - 2}>
-                  {r.value}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-      <Table rows={rows} />
+      <figcaption className="chart-head">
+        <span className="qt-label">{title}</span>
+      </figcaption>
+      {any ? (
+        <ul className="hbars">
+          {rows.map((r, i) => (
+            <li key={r.key} data-zero={!r.value || undefined}>
+              <span className="hbars-label">{r.label}</span>
+              <span className="hbars-track">
+                {r.value > 0 && <span className="hbars-fill" style={{ ...delay(i), width: `${(r.value / max) * 100}%` }} />}
+              </span>
+              <span className="hbars-val">
+                {r.value}
+                {note && r.value > 0 && <span className="hbars-note"> · {note(r)}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="chart-empty">{empty}</p>
+      )}
+      <Table rows={rows} extra={note} />
+    </figure>
+  );
+}
+
+/** One ratio as a meter: won against lost, both counted out loud. */
+export function WinMeter({ won, lost }: { won: number; lost: number }) {
+  const closed = won + lost;
+  const rate = closed ? won / closed : 0;
+  return (
+    <figure className="chart">
+      <figcaption className="chart-head">
+        <span className="qt-label">Win rate</span>
+        <span className="chart-sum">of leads that closed</span>
+      </figcaption>
+      {closed ? (
+        <>
+          <p className="meter-figure">{Math.round(rate * 100)}%</p>
+          <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rate * 100)} aria-label="Win rate">
+            {won > 0 && <span className="meter-won" style={{ flexGrow: won }} />}
+            {lost > 0 && <span className="meter-lost" style={{ flexGrow: lost }} />}
+          </div>
+          <ul className="meter-legend">
+            <li>
+              <span className="meter-key meter-key--won" aria-hidden="true" /> Won <span>{won}</span>
+            </li>
+            <li>
+              <span className="meter-key meter-key--lost" aria-hidden="true" /> Lost <span>{lost}</span>
+            </li>
+          </ul>
+        </>
+      ) : (
+        <p className="chart-empty">Nothing has closed yet.</p>
+      )}
     </figure>
   );
 }

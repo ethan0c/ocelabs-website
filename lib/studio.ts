@@ -5,10 +5,11 @@ import { db, events, leads, payments, proposals, type Lead, type Payment, type P
 import { siteUrl } from '@/lib/auth';
 import * as E from '@/lib/emails';
 import { draftMail, gmailConfigured, sendMail, type Attachment } from '@/lib/gmail';
-import { CONTENT_DEADLINE_DAYS, PROPOSAL_VALID_DAYS, WARRANTY_DAYS, computeQuote, warrantyDays, usd, weeksLabel, type QuoteInput } from '@/lib/pricing';
+import { CONTENT_DEADLINE_DAYS, FIRST_LOOK_DAYS, PROPOSAL_VALID_DAYS, WARRANTY_DAYS, computeQuote, warrantyDays, usd, weeksLabel, type QuoteInput } from '@/lib/pricing';
 import { buildProposal, hasEdits, proposalFileName, quoteWithProposalEdits, type ProposalEdits } from '@/lib/proposal';
 import { renderProposalPdf } from '@/lib/proposal-pdf';
 import { computeDashboard } from '@/lib/dashboard';
+import { addBusinessDays, addDays, dueToday, upcoming, type AutoKind, type FlowProposal } from '@/lib/flow';
 import { gistOf } from '@/lib/summarize';
 import { notifyNewLead, notifyStudio } from '@/lib/notify';
 import { createDraftInvoice, createRetainer, dashboardUrl, endRetainer, finalizeAndSend, findOrCreateCustomer, stripe, stripeLive } from '@/lib/stripe';
@@ -23,23 +24,9 @@ import { createDraftInvoice, createRetainer, dashboardUrl, endRetainer, finalize
 
 const signer = () => process.env.STUDIO_SIGNER || 'The OCE Labs team';
 export const calLink = () => process.env.CAL_LINK || 'https://cal.com/ocelabs/intro';
-const DAY = 86400_000;
-
 export const token = () => randomBytes(18).toString('base64url');
 
-/** n business days after d (Mon–Fri; holidays are not modelled). */
-export function addBusinessDays(d: Date, n: number) {
-  const out = new Date(d);
-  let left = n;
-  while (left > 0) {
-    out.setDate(out.getDate() + 1);
-    const day = out.getDay();
-    if (day !== 0 && day !== 6) left--;
-  }
-  return out;
-}
-
-export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+export { addBusinessDays, addDays };
 
 /* ── Reads ─────────────────────────────────────────────────────────────── */
 
@@ -66,11 +53,6 @@ export async function log(leadId: string, kind: string, detail?: Record<string, 
   await db.insert(events).values({ leadId, kind, detail: detail ?? null });
 }
 
-async function hasEvent(leadId: string, kind: string) {
-  const row = await db.query.events.findFirst({ where: and(eq(events.leadId, leadId), eq(events.kind, kind)) });
-  return Boolean(row);
-}
-
 async function update(id: string, patch: Partial<Lead>) {
   const [row] = await db.update(leads).set(patch).where(eq(leads.id, id)).returning();
   return row;
@@ -86,6 +68,18 @@ export async function setStage(id: string, stage: Stage, nextAction?: string | n
   });
   await log(id, `stage:${stage}`);
   return row;
+}
+
+/** The "Next" line on a lead, edited by hand. Clearing the text clears the date. */
+export async function setNext(id: string, nextAction: string | null, nextActionAt: Date | null) {
+  await update(id, { nextAction: nextAction || null, nextActionAt: nextAction ? nextActionAt : null });
+}
+
+/** Moving a lead by hand from the More menu: what's next stays as it was. */
+export async function overrideStage(id: string, stage: Stage) {
+  const lead = await getLead(id);
+  if (!lead) throw new Error('No such lead.');
+  return setStage(id, stage, lead.nextAction, lead.nextActionAt);
 }
 
 export async function setNotes(id: string, notes: string) {
@@ -160,24 +154,47 @@ export async function createLead(input: {
  * Email A: the reply with the booking link. The "about ___" phrase is written
  * from their message (lib/summarize.ts) unless one is given.
  */
-export async function sendEmailA(id: string, topic?: string) {
-  const lead = await getLead(id);
-  if (!lead) throw new Error('No such lead.');
+/**
+ * An email as one of us edited it before sending. Subject and body both
+ * required; anything the client needs in it (a link) is checked by the caller.
+ */
+export type Override = { subject: string; text: string } | null | undefined;
+
+function edited(built: E.Email, o: Override, mustKeep?: string): E.Email {
+  if (!o) return built;
+  const subject = o.subject.replace(/\s+/g, ' ').trim().slice(0, 200);
+  const text = o.text.replace(/\r\n/g, '\n').trim();
+  if (!subject) throw new Error('The email needs a subject.');
+  if (!text) throw new Error('The email is empty.');
+  if (mustKeep && !text.includes(mustKeep)) throw new Error(`Keep this link in the email: ${mustKeep}`);
+  return { subject, text };
+}
+
+async function mailA(lead: Lead, topic?: string) {
   let t = topic?.trim();
   if (!t) {
     const gist = await gistOf(lead.message);
     t = gist.topic;
-    if (gist.summary) await update(id, { summary: gist.summary });
+    if (gist.summary && !lead.summary) await update(lead.id, { summary: gist.summary });
   }
-  const ok = await send(id, 'A', lead.email, E.emailA({ name: lead.name, topic: t, calLink: calLink(), signer: signer() }));
+  return E.emailA({ name: lead.name, topic: t, calLink: calLink(), signer: signer() });
+}
+
+export async function sendEmailA(id: string, topic?: string, override?: Override) {
+  const lead = await getLead(id);
+  if (!lead) throw new Error('No such lead.');
+  const mail = override ? edited({ subject: "", text: "" }, override) : await mailA(lead, topic);
+  const ok = await send(id, 'A', lead.email, mail);
   await update(id, { nextAction: 'Nudge if no booking', nextActionAt: addBusinessDays(new Date(), 3) });
   return ok;
 }
 
-export async function sendEmailA2(id: string) {
+const mailA2 = (lead: Lead) => E.emailA2({ name: lead.name, calLink: calLink(), signer: signer() });
+
+export async function sendEmailA2(id: string, override?: Override) {
   const lead = await getLead(id);
   if (!lead) throw new Error('No such lead.');
-  const ok = await send(id, 'A2', lead.email, E.emailA2({ name: lead.name, calLink: calLink(), signer: signer() }));
+  const ok = await send(id, 'A2', lead.email, edited(mailA2(lead), override));
   await update(id, { nextAction: 'Close lost if still no reply', nextActionAt: addDays(new Date(), 7) });
   return ok;
 }
@@ -189,16 +206,25 @@ export async function bookCall(id: string, startAt: Date, endAt?: Date | null) {
   await setStage(id, 'call_booked', 'Send the recap (Email B) after the call', endAt ?? startAt);
 }
 
-/** Cal.com webhook: match the attendee to the newest open lead, or create one. */
+/**
+ * Cal.com webhook: match the attendee to their newest open lead at any
+ * stage, or create one. A client further along (booking a check-in) keeps
+ * their stage; the call goes on their lead as what's next.
+ */
 export async function handleCalBooking(email: string, name: string | null, startAt: Date, endAt: Date | null) {
   const e = email.toLowerCase();
   const open = await db
     .select()
     .from(leads)
-    .where(and(eq(leads.email, e), inArray(leads.stage, ['new', 'call_booked'])))
+    .where(and(eq(leads.email, e), isNull(leads.closedAt)))
     .orderBy(desc(leads.createdAt))
     .limit(1);
   let lead = open[0];
+  if (lead && lead.stage !== 'new' && lead.stage !== 'call_booked') {
+    await log(lead.id, 'webhook:cal:booking', { startAt, endAt });
+    await update(lead.id, { callAt: startAt, nextAction: 'Call with them (booked on Cal.com)', nextActionAt: startAt });
+    return lead;
+  }
   const fresh = !lead;
   if (!lead) lead = await createLead({ name, email: e, source: 'cal.com' });
   await log(lead.id, 'webhook:cal:booking', { startAt, endAt });
@@ -246,10 +272,12 @@ export async function saveCallAnswers(id: string, answers: Questionnaire) {
   await update(id, { questionnaire: Object.keys(answers).length ? answers : null });
 }
 
-export async function sendRecap(
-  id: string,
-  o: { bullets: string[]; packageLabel: string; range: string; weeks: string; prefill?: Questionnaire },
-) {
+export type RecapInput = { bullets: string[]; packageLabel: string; range: string; weeks: string; prefill?: Questionnaire };
+
+const mailB = (lead: Lead, o: RecapInput, t: string) =>
+  E.emailB({ ...o, prefilled: Boolean(o.prefill && Object.keys(o.prefill).length), name: lead.name, questionnaireLink: questionnaireLink(t), signer: signer() });
+
+export async function sendRecap(id: string, o: RecapInput, override?: Override) {
   const lead = await getLead(id);
   if (!lead) throw new Error('No such lead.');
   const t = await ensureQuestionnaireToken(id);
@@ -258,12 +286,7 @@ export async function sendRecap(
     const merged = { ...privatePart(lead.questionnaire), ...o.prefill };
     await update(id, { questionnaire: Object.keys(merged).length ? merged : null });
   }
-  const ok = await send(
-    id,
-    'B',
-    lead.email,
-    E.emailB({ ...o, prefilled: Boolean(o.prefill && Object.keys(o.prefill).length), name: lead.name, questionnaireLink: questionnaireLink(t), signer: signer() }),
-  );
+  const ok = await send(id, 'B', lead.email, edited(mailB(lead, o, t), override, questionnaireLink(t)));
   await setStage(id, 'recap_sent', 'Nudge for the questionnaire', addBusinessDays(new Date(), 5));
   return ok;
 }
@@ -297,6 +320,20 @@ export async function saveQuote(id: string, quote: QuoteInput) {
     ...(quote.client ? { company: quote.client } : {}),
   });
   await log(id, 'quote:saved', { total: computeQuote(quote).total });
+}
+
+/**
+ * The estimator inside a lead saves as you go. The quote is written every
+ * time; the log gets one line a sitting, not one a keystroke.
+ */
+export async function autosaveQuote(id: string, quote: QuoteInput) {
+  const row = await update(id, { quote });
+  if (!row) throw new Error('No such lead.');
+  const last = await db.query.events.findFirst({
+    where: and(eq(events.leadId, id), eq(events.kind, 'quote:saved')),
+    orderBy: desc(events.at),
+  });
+  if (!last || Date.now() - last.at.getTime() > 30 * 60_000) await log(id, 'quote:saved', { total: computeQuote(quote).total });
 }
 
 export const proposalLink = (t: string) => `${siteUrl()}/p/${t}`;
@@ -340,6 +377,7 @@ export async function createAndSendProposal(id: string) {
     calLink: calLink(),
     signer: signer(),
     timeline: lead.proposalEdits?.timeline,
+    questionnaireDone: Boolean(lead.questionnaireAt),
   }, lead.proposalEdits?.email);
 
   // One live proposal at a time: anything older still unsigned is voided.
@@ -385,6 +423,12 @@ export async function markProposalViewed(p: Proposal) {
 /** The quote as it was priced when sent. Proposals from before `priced` existed are recomputed. */
 export function proposalQuote(p: Proposal) {
   return p.priced ?? quoteWithProposalEdits(computeQuote(p.quote), p.edits);
+}
+
+/** Money a client paid before signing (an invoice made by hand). Signing then bills only the rest. */
+export async function paidBeforeSigning(leadId: string) {
+  const rows = await db.select({ amount: payments.amount }).from(payments).where(and(eq(payments.leadId, leadId), eq(payments.status, 'paid')));
+  return rows.reduce((sum, r) => sum + r.amount, 0);
 }
 
 /** The document as sent: the frozen quote and the frozen wording edits. */
@@ -639,7 +683,9 @@ export async function checkKickoff(id: string) {
   const deposit = await db.query.payments.findFirst({ where: and(eq(payments.leadId, id), eq(payments.stageIndex, 0)) });
   if (!deposit || deposit.status !== 'paid') return false;
 
-  const q = computeQuote(lead.quote);
+  // The timeline they signed, not whatever the quote says now.
+  const signed = await db.query.proposals.findFirst({ where: and(eq(proposals.leadId, id), eq(proposals.status, 'signed')), orderBy: desc(proposals.createdAt) });
+  const q = signed ? proposalQuote(signed) : computeQuote(lead.quote);
   const kickoff = new Date();
   const days = q.weeks[1] * 7; // the high end: a date in writing should be one we can keep
   const launch = addDays(kickoff, days);
@@ -655,6 +701,7 @@ export async function checkKickoff(id: string) {
       kickoff,
       launch,
       contentDeadline: addDays(kickoff, CONTENT_DEADLINE_DAYS),
+      firstLook: addBusinessDays(kickoff, FIRST_LOOK_DAYS),
       designReview: addDays(kickoff, Math.round(days * 0.35)),
       stagingReview: addDays(kickoff, Math.round(days * 0.85)),
       signer: signer(),
@@ -687,7 +734,23 @@ export async function approveDesign(id: string) {
   if (mid) await sendPayment(lead, mid, lead.quote);
 }
 
-export async function approveStaging(id: string, extras: Array<{ label: string; amount: number }> = []) {
+/** What the final invoice will come to: unsent milestones fold into it, plus change orders. */
+async function finalAmount(id: string, extras: Array<{ label: string; amount: number }>) {
+  const remaining = await db.select().from(payments).where(and(eq(payments.leadId, id), eq(payments.status, 'scheduled')));
+  if (!remaining.length) return 0;
+  return remaining.reduce((s, e) => s + e.amount, 0) + extras.reduce((s, x) => s + x.amount, 0);
+}
+
+const mailG = (lead: Lead, amount: number, extras: Array<{ label: string; amount: number }>) =>
+  E.emailG({ name: lead.name, company: lead.quote?.client || lead.company || 'your site', amount, changeOrders: extras.map((x) => `${x.label}, ${usd.format(x.amount)}`).join('; ') || null, signer: signer() });
+
+/** Whether approving staging sends Email G: not on a signed custom schedule, which invoices phase by phase. */
+export async function stagingSendsEmail(id: string) {
+  const signed = await db.query.proposals.findFirst({ where: and(eq(proposals.leadId, id), eq(proposals.status, 'signed')), orderBy: desc(proposals.createdAt) });
+  return !signed?.edits?.payments?.length;
+}
+
+export async function approveStaging(id: string, extras: Array<{ label: string; amount: number }> = [], override?: Override) {
   const lead = await getLead(id);
   if (!lead || !lead.quote) throw new Error('No quote on this lead.');
   await update(id, { stagingApprovedAt: new Date() });
@@ -715,29 +778,78 @@ export async function approveStaging(id: string, extras: Array<{ label: string; 
     amount = final.amount + earlier.reduce((s, e) => s + e.amount, 0) + extras.reduce((s, x) => s + x.amount, 0);
     await sendPayment(lead, final, lead.quote, [...folded, ...extras]);
   }
-  const company = lead.quote.client || lead.company || 'your site';
-  await send(id, 'G', lead.email, E.emailG({ name: lead.name, company, amount, changeOrders: extras.map((x) => `${x.label}, ${usd.format(x.amount)}`).join('; ') || null, signer: signer() }));
+  await send(id, 'G', lead.email, edited(mailG(lead, amount, extras), override));
   await setStage(id, 'review', 'Go live when the final invoice is paid', null);
 }
 
 /* ── Stages 8–10: launch, handover, day 30 ─────────────────────────────── */
 
-export async function markLaunched(id: string, o: { domain: string; analyticsLink?: string; repoLink?: string; hostingLink?: string; searchConsoleLink?: string }) {
+export type LaunchInput = { domain: string; analyticsLink?: string; repoLink?: string; hostingLink?: string; searchConsoleLink?: string; guideLink?: string };
+
+const fixUntil = (lead: Lead, from: Date) => addDays(from, lead.quote ? warrantyDays(lead.quote.kind) : WARRANTY_DAYS);
+const mailH = (lead: Lead, o: LaunchInput, until: Date) => E.emailH({ ...o, name: lead.name, until, signer: signer() });
+
+export async function markLaunched(id: string, o: LaunchInput, override?: Override) {
   const lead = await getLead(id);
   if (!lead) throw new Error('No such lead.');
   const now = new Date();
-  const until = addDays(now, lead.quote ? warrantyDays(lead.quote.kind) : WARRANTY_DAYS);
+  const until = fixUntil(lead, now);
+  const mail = edited(mailH(lead, o, until), override);
   await update(id, { domain: o.domain, handoverAt: now, launchAt: now });
-  await send(id, 'H', lead.email, E.emailH({ ...o, name: lead.name, until, signer: signer() }));
+  await send(id, 'H', lead.email, mail);
   await setStage(id, 'launched', 'Day-30 email (drafted for you)', until);
+}
+
+/* ── Email drafts ──────────────────────────────────────────────────────── */
+
+export type DraftKind = 'emailA' | 'emailA2' | 'recap' | 'stagingApproved' | 'launched' | 'retainerStart';
+
+/**
+ * The email a studio button would send, written out for one of us to read
+ * and edit first. Nothing is sent or changed here, except that the recap
+ * needs its questionnaire link to exist.
+ */
+export async function previewEmail(
+  id: string,
+  kind: DraftKind,
+  input: { topic?: string; recap?: RecapInput; extras?: Array<{ label: string; amount: number }>; launch?: LaunchInput; monthly?: number; startAt?: Date },
+): Promise<{ to: string; mail: E.Email; mustKeep?: string }> {
+  const lead = await getLead(id);
+  if (!lead) throw new Error('No such lead.');
+  const to = lead.email;
+  switch (kind) {
+    case 'emailA':
+      return { to, mail: await mailA(lead, input.topic) };
+    case 'emailA2':
+      return { to, mail: mailA2(lead) };
+    case 'recap': {
+      if (!input.recap) throw new Error('Fill in the recap first.');
+      const t = await ensureQuestionnaireToken(id);
+      return { to, mail: mailB(lead, input.recap, t), mustKeep: questionnaireLink(t) };
+    }
+    case 'stagingApproved': {
+      const extras = input.extras ?? [];
+      return { to, mail: mailG(lead, await finalAmount(id, extras), extras) };
+    }
+    case 'launched':
+      if (!input.launch?.domain) throw new Error('Enter the live domain.');
+      return { to, mail: mailH(lead, input.launch, fixUntil(lead, new Date())) };
+    case 'retainerStart':
+      if (!(input.monthly && input.monthly > 0)) throw new Error('Enter a monthly price.');
+      if (!input.startAt || Number.isNaN(input.startAt.getTime())) throw new Error('Pick a start date.');
+      return { to, mail: mailJ(lead, input.monthly, input.startAt) };
+  }
 }
 
 /* ── Retainer ──────────────────────────────────────────────────────────── */
 
 /** Monthly subscription in Stripe, invoiced by email; confirmation email to the client. */
-export async function startRetainer(id: string, monthly: number, startAt: Date) {
+const mailJ = (lead: Lead, monthly: number, startAt: Date) => E.emailJ({ name: lead.name, domain: lead.domain, monthly, startAt, signer: signer() });
+
+export async function startRetainer(id: string, monthly: number, startAt: Date, override?: Override) {
   const lead = await getLead(id);
   if (!lead) throw new Error('No such lead.');
+  const mail = edited(mailJ(lead, monthly, startAt), override);
   if (lead.retainerSubId && lead.retainerStatus === 'active') throw new Error('This client already has an active retainer.');
   if (!(monthly > 0)) throw new Error('Enter a monthly price.');
   const customer = await findOrCreateCustomer(lead.email, lead.quote?.client || lead.company || lead.name);
@@ -750,7 +862,7 @@ export async function startRetainer(id: string, monthly: number, startAt: Date) 
   });
   await update(id, { retainerMonthly: Math.round(monthly), retainerSubId: sub.id, retainerStartAt: startAt, retainerStatus: 'active' });
   await log(id, 'retainer:started', { monthly, startAt, subscription: sub.id });
-  await send(id, 'J', lead.email, E.emailJ({ name: lead.name, domain: lead.domain, monthly, startAt, signer: signer() }));
+  await send(id, 'J', lead.email, mail);
   if (!lead.closedAt) await setStage(id, 'closed_won');
   return sub;
 }
@@ -822,79 +934,104 @@ export type CronReport = string[];
 export async function runDaily(now = new Date()): Promise<CronReport> {
   const out: CronReport = [];
   const open = await db.select().from(leads).where(and(isNull(leads.closedAt)));
+  const ids = open.map((l) => l.id);
+  const [evs, props] = ids.length
+    ? await Promise.all([
+        db.select({ leadId: events.leadId, kind: events.kind, at: events.at }).from(events).where(inArray(events.leadId, ids)),
+        db.select().from(proposals).where(and(inArray(proposals.leadId, ids), eq(proposals.status, 'sent'))).orderBy(desc(proposals.createdAt)),
+      ])
+    : [[], []];
 
   for (const lead of open) {
     try {
-      if (lead.stage === 'new') {
-        const aSent = await hasEvent(lead.id, 'email:A');
-        const a2Sent = await hasEvent(lead.id, 'email:A2');
-        if (aSent && !a2Sent && addBusinessDays(lead.createdAt, 3) <= now) {
+      const p = props.find((x) => x.leadId === lead.id) ?? null;
+      const item = dueToday(upcoming(lead, evs.filter((e) => e.leadId === lead.id), p, now), now);
+      if (!item) continue;
+      const company = (p?.quote.client || lead.quote?.client || lead.company || 'your project');
+
+      switch (item.kind) {
+        case 'A2':
           await sendEmailA2(lead.id);
           out.push(`A2 → ${lead.email}`);
-        } else if (a2Sent) {
-          const a2 = await db.query.events.findFirst({ where: and(eq(events.leadId, lead.id), eq(events.kind, 'email:A2')) });
-          if (a2 && addDays(a2.at, 7) <= now) {
-            await closeLead(lead.id, false);
-            out.push(`closed lost (no reply) ${lead.email}`);
-          }
-        }
-      }
-
-      if (lead.stage === 'recap_sent' && !lead.questionnaireAt && lead.questionnaireToken) {
-        const nudged = await hasEvent(lead.id, 'email:Qnudge');
-        const b = await db.query.events.findFirst({ where: and(eq(events.leadId, lead.id), eq(events.kind, 'email:B')) });
-        if (!nudged && b && addBusinessDays(b.at, 5) <= now) {
+          break;
+        case 'closeLost':
+          await closeLead(lead.id, false);
+          out.push(`closed lost (no reply) ${lead.email}`);
+          break;
+        case 'Qnudge':
+          if (!lead.questionnaireToken) break;
           await send(lead.id, 'Qnudge', lead.email, E.emailQuestionnaireNudge({ name: lead.name, questionnaireLink: questionnaireLink(lead.questionnaireToken), signer: signer() }));
           await update(lead.id, { nextAction: 'Questionnaire still out', nextActionAt: addBusinessDays(now, 5) });
           out.push(`questionnaire nudge → ${lead.email}`);
+          break;
+        case 'expire':
+          if (!p) break;
+          await db.update(proposals).set({ status: 'expired' }).where(eq(proposals.id, p.id));
+          await update(lead.id, { nextAction: 'Proposal expired: re-quote or close', nextActionAt: now });
+          await log(lead.id, 'proposal:expired');
+          out.push(`proposal expired ${lead.email}`);
+          break;
+        case 'C12':
+        case 'C5': {
+          if (!p?.sentAt) break;
+          const last = item.kind === 'C12';
+          await send(lead.id, item.kind, lead.email, E.emailCNudge({ name: lead.name, company, proposalLink: proposalLink(p.token), validUntil: p.expiresAt, last, signer: signer() }));
+          await update(lead.id, last ? { nextAction: 'Proposal expires', nextActionAt: p.expiresAt } : { nextAction: 'Nudge, day 12', nextActionAt: addDays(p.sentAt, 12) });
+          out.push(`C day-${last ? 12 : 5} → ${lead.email}`);
+          break;
         }
-      }
-
-      if (lead.stage === 'proposal_sent') {
-        const p = await db.query.proposals.findFirst({
-          where: and(eq(proposals.leadId, lead.id), eq(proposals.status, 'sent')),
-          orderBy: desc(proposals.createdAt),
-        });
-        if (p && p.sentAt) {
-          const age = (now.getTime() - p.sentAt.getTime()) / DAY;
-          if (age >= PROPOSAL_VALID_DAYS) {
-            await db.update(proposals).set({ status: 'expired' }).where(eq(proposals.id, p.id));
-            await update(lead.id, { nextAction: 'Proposal expired: re-quote or close', nextActionAt: now });
-            await log(lead.id, 'proposal:expired');
-            out.push(`proposal expired ${lead.email}`);
-          } else if (age >= 12 && !(await hasEvent(lead.id, 'email:C12'))) {
-            await send(lead.id, 'C12', lead.email, E.emailCNudge({ name: lead.name, company: p.quote.client || lead.company || 'your project', proposalLink: proposalLink(p.token), validUntil: p.expiresAt, last: true, signer: signer() }));
-            await update(lead.id, { nextAction: 'Proposal expires', nextActionAt: p.expiresAt });
-            out.push(`C day-12 → ${lead.email}`);
-          } else if (age >= 5 && !(await hasEvent(lead.id, 'email:C5'))) {
-            await send(lead.id, 'C5', lead.email, E.emailCNudge({ name: lead.name, company: p.quote.client || lead.company || 'your project', proposalLink: proposalLink(p.token), validUntil: p.expiresAt, last: false, signer: signer() }));
-            await update(lead.id, { nextAction: 'Nudge, day 12', nextActionAt: addDays(p.sentAt, 12) });
-            out.push(`C day-5 → ${lead.email}`);
-          }
+        case 'F': {
+          // Friday updates are drafted on Fridays only.
+          if (now.getDay() !== 5 || !item.week) break;
+          await draft(lead.id, `F:${item.week}`, lead.email, E.emailF({ name: lead.name, company, week: item.week, launch: lead.launchAt, signer: signer() }));
+          await update(lead.id, { nextAction: `Send the week ${item.week} update (drafted)`, nextActionAt: now });
+          out.push(`F week ${item.week} drafted for ${lead.email}`);
+          break;
         }
-      }
-
-      if ((lead.stage === 'building' || lead.stage === 'review') && now.getDay() === 5 && lead.kickoffAt) {
-        const week = Math.max(1, Math.ceil((now.getTime() - lead.kickoffAt.getTime()) / (7 * DAY)));
-        const kind = `F:${week}`;
-        if (!(await hasEvent(lead.id, `draft:${kind}`))) {
-          const company = lead.quote?.client || lead.company || 'your project';
-          await draft(lead.id, kind, lead.email, E.emailF({ name: lead.name, company, week, launch: lead.launchAt, signer: signer() }));
-          await update(lead.id, { nextAction: `Send the week ${week} update (drafted)`, nextActionAt: now });
-          out.push(`F week ${week} drafted for ${lead.email}`);
-        }
-      }
-
-      if (lead.stage === 'launched' && lead.handoverAt && addDays(lead.handoverAt, lead.quote ? warrantyDays(lead.quote.kind) : WARRANTY_DAYS) <= now && !(await hasEvent(lead.id, 'draft:I'))) {
-        await draft(lead.id, 'I', lead.email, E.emailI({ name: lead.name, domain: lead.domain || 'the site', monthly: lead.quote ? computeQuote(lead.quote).monthly || null : null, signer: signer() }));
-        await update(lead.id, { nextAction: 'Send the day-30 email (drafted), then close', nextActionAt: now });
-        out.push(`I drafted for ${lead.email}`);
+        case 'I':
+          await draft(lead.id, 'I', lead.email, E.emailI({ name: lead.name, domain: lead.domain || 'the site', days: lead.quote ? warrantyDays(lead.quote.kind) : WARRANTY_DAYS, monthly: lead.quote ? computeQuote(lead.quote).monthly || null : null, signer: signer() }));
+          await update(lead.id, { nextAction: 'Send the fix-period email (drafted), then close', nextActionAt: now });
+          out.push(`I drafted for ${lead.email}`);
+          break;
       }
     } catch (e) {
       out.push(`ERROR ${lead.email}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   return out;
+}
+
+/** Skip, or un-skip, one automatic step on a lead. The job reads the newest of the two. */
+export async function setSkip(id: string, kind: AutoKind, skip: boolean) {
+  await log(id, `${skip ? 'skip' : 'unskip'}:${kind}`);
+}
+
+/**
+ * The studio's home: every lead, and for the open ones what Today needs
+ * (their log and the proposal that's out), loaded in three queries.
+ */
+export async function homeData() {
+  const all = await listLeads();
+  const open = all.filter((l) => !l.closedAt);
+  const ids = open.map((l) => l.id);
+  const [evs, props] = ids.length
+    ? await Promise.all([
+        db.select({ leadId: events.leadId, kind: events.kind, at: events.at }).from(events).where(inArray(events.leadId, ids)),
+        db.select().from(proposals).where(and(inArray(proposals.leadId, ids), eq(proposals.status, 'sent'))).orderBy(desc(proposals.createdAt)),
+      ])
+    : [[], []];
+  const rows = open.map((lead) => ({
+    lead: { ...lead, hasQuote: Boolean(lead.quote) },
+    events: evs.filter((e) => e.leadId === lead.id),
+    proposal: props.find((x) => x.leadId === lead.id) ?? null,
+  }));
+  return { all, rows };
+}
+
+/** The lead's automatic steps, for its page. */
+export function leadUpcoming(lead: Lead, log: Array<{ kind: string; at: Date }>, props: Proposal[], now = new Date()) {
+  const p: FlowProposal = props.find((x) => x.status === 'sent') ?? null;
+  return upcoming(lead, log, p, now);
 }
 
 /* ── Summaries for the studio UI ───────────────────────────────────────── */

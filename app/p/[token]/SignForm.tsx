@@ -8,11 +8,14 @@ export default function SignForm({
   name,
   email,
   client,
+  after,
 }: {
   token: string;
   name: string;
   email: string;
   client: string;
+  /** What happens next, worked out from the payment schedule. */
+  after: string;
 }) {
   const [state, action, pending] = useActionState<SignState, FormData>(sign, {});
 
@@ -21,10 +24,7 @@ export default function SignForm({
       <div className="sign-done">
         <p className="eyebrow">Signed</p>
         <h2 className="h2">Thank you. A signed copy is on its way to your inbox.</h2>
-        <p className="lede">
-          You will also get the deposit invoice in a separate email. The project starts
-          once it clears and your files are in.
-        </p>
+        <p className="lede">{after}</p>
         <a className="block" href={`/p/${token}/pdf`}>
           Download the signed PDF
         </a>

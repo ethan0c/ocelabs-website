@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import Ask from '@/components/site/Ask';
-import { PACKAGES, STARTER_WARRANTY_DAYS, WARRANTY_DAYS, usd, weeksLabel } from '@/lib/pricing';
+import { FIRST_LOOK_DAYS, PACKAGES, STARTER_WARRANTY_DAYS, WARRANTY_DAYS, usd, weeksLabel } from '@/lib/pricing';
 import { share } from '@/lib/share';
 import Arrow from '@/components/site/Arrow';
 
@@ -77,7 +77,7 @@ export default function StarterPage() {
         <div className="s-head-note">
           <p>
             We take a layout we&apos;ve already built and tested, add your words, photos and colours, and launch in{' '}
-             {weeksLabel(pkg.weeks)}.
+             {weeksLabel(pkg.weeks)}. You see a first version within {FIRST_LOOK_DAYS} working days of starting.
           </p>
           <a href="#start" className="s-link">
             Get started <Arrow to="s" />

@@ -113,6 +113,8 @@ export function emailC(o: {
   calLink: string;
   signer: string;
   timeline?: string;
+  /** Whether the questionnaire is back: the opening thanks them for it only if so. */
+  questionnaireDone?: boolean;
 }): Email {
   const { q } = o;
   const pay = q.payments.map((p) => p.pct ? `${p.pct}% ${p.label.toLowerCase()}` : `${usd.format(p.amount)} ${p.label.toLowerCase()}`).join(', ');
@@ -120,7 +122,7 @@ export function emailC(o: {
     subject: `Proposal for ${o.company}`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      `Thank you for completing the questionnaire. It was very helpful. Your proposal is ready:\n\n` +
+      (o.questionnaireDone === false ? `Thank you for your time. Your proposal is ready:\n\n` : `Thank you for completing the questionnaire. It was very helpful. Your proposal is ready:\n\n`) +
       `${o.proposalLink}\n\n` +
       `In summary:\n` +
       bullets([
@@ -230,6 +232,8 @@ export function emailE(o: {
   kickoff: Date;
   launch: Date;
   contentDeadline: Date;
+  /** When they see the first design: FIRST_LOOK_DAYS business days in. */
+  firstLook?: Date;
   designReview: Date;
   stagingReview: Date;
   signer: string;
@@ -240,6 +244,7 @@ export function emailE(o: {
       `Hi ${first(o.name)},\n\n` +
       `We have everything we need, so work officially begins today, ${fmtDate(o.kickoff)}. Here are the key dates:\n\n` +
       bullets([
+        ...(o.firstLook ? [`First design: by ${fmtDate(o.firstLook)}`] : []),
         `Launch: ${fmtDate(o.launch)}`,
         `Content deadline: ${fmtDate(o.contentDeadline)}. Anything received after this date moves the launch back by the same number of days`,
         `Design review: around ${fmtDate(o.designReview)}`,
@@ -289,6 +294,8 @@ export function emailH(o: {
   repoLink?: string | null;
   hostingLink?: string | null;
   searchConsoleLink?: string | null;
+  /** A guide to updating their content, if there is one to link. Nothing is attached. */
+  guideLink?: string | null;
   until: Date;
   signer: string;
 }): Email {
@@ -303,7 +310,7 @@ export function emailH(o: {
         line('The source code, shared with your email address', o.repoLink),
         line('The hosting account, shared with your email address', o.hostingLink),
         line('Google Search Console, with your site submitted to Google', o.searchConsoleLink),
-        'A short guide to updating your content (attached)',
+        ...(o.guideLink ? [line('A short guide to updating your content', o.guideLink)] : []),
       ]) +
       `\n\nIf you notice anything that isn't right before ${fmtDate(o.until)}, we'll fix it at no charge. Just reply to this email.\n\n` +
       `Thank you for working with us.` +
@@ -313,12 +320,14 @@ export function emailH(o: {
 
 /* ── I: day 30 (drafted) ─────────────────────────────────────────────────── */
 
-export function emailI(o: { name?: string | null; domain: string; monthly?: number | null; signer: string }): Email {
+export function emailI(o: { name?: string | null; domain: string; days?: number; monthly?: number | null; signer: string }): Email {
+  // The fix period is 30 days, or 14 on a Starter Site: say which.
+  const span = !o.days || o.days >= 28 ? 'a month' : o.days === 14 ? 'two weeks' : `${o.days} days`;
   return {
-    subject: 'One month in',
+    subject: span === 'a month' ? 'One month in' : `${span[0].toUpperCase()}${span.slice(1)} in`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      `It's been a month since ${o.domain} went live. [One real observation from analytics or Search Console.]\n\n` +
+      `It's been ${span} since ${o.domain} went live. [One real observation from analytics or Search Console.]\n\n` +
       `Your free fix period ends today. If you'd like us to continue looking after the site, including content updates, monitoring, and a quarterly search review, ${o.monthly ? `the retainer is ${usd.format(o.monthly)} a month` : 'the retainer starts at $300 a month'}, and you can cancel at any time. Just reply and I'll set it up.\n\n` +
       `If you've been happy with our work, I'd also be grateful for either of the following:\n` +
       bullets(['A sentence or two we could quote on our website', 'An introduction to anyone you know who needs a website']) +

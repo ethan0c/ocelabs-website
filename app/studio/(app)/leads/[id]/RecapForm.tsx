@@ -1,9 +1,10 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { PACKAGES, weeksLabel, type Kind } from '@/lib/pricing';
 import { QUESTIONS } from '@/app/q/[token]/questions';
-import { act, draftRecapAction, saveCallAction, type ActionState } from './actions';
+import { draftRecapAction, saveCallAction } from './actions';
+import EmailDraft from './EmailDraft';
 
 const ALL = QUESTIONS.flatMap((g) => g.items);
 /** Same keys as CALL_NOTES and RECAP_KEYS in lib/studio.ts, which is server-only. */
@@ -33,8 +34,7 @@ type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: Date } 
  * during the call (saved to the lead as you go), then draft the recap from
  * the notes, check it, and send it with the questionnaire link.
  */
-export default function RecapForm({ id, saved }: { id: string; saved: Record<string, string> }) {
-  const [state, dispatch, pending] = useActionState<ActionState, FormData>(act, {});
+export default function RecapForm({ id, saved, gmail }: { id: string; saved: Record<string, string>; gmail: boolean }) {
   const savedKind = (saved[RECAP.kind] ?? 'website') as Kind;
   const [notes, setNotes] = useState(saved[NOTES_KEY] ?? '');
   const [bullets, setBullets] = useState(RECAP.b.map((k) => saved[k] ?? ''));
@@ -105,12 +105,8 @@ export default function RecapForm({ id, saved }: { id: string; saved: Record<str
       schedule();
     });
 
-  // Dispatched by hand so a failed send doesn't clear the answer boxes.
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    startTransition(() => dispatch(data));
-  };
+  // Sending goes through the draft below; Enter in a field must not submit.
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => e.preventDefault();
 
   return (
     <form ref={form} onSubmit={onSubmit} onInput={schedule} onBlur={() => timer.current && saveNow()} className="recap act">
@@ -203,14 +199,7 @@ export default function RecapForm({ id, saved }: { id: string; saved: Record<str
         </div>
       </fieldset>
 
-      <button type="submit" className="btn btn--primary" disabled={pending}>
-        {pending ? 'Sending…' : 'Send recap with questionnaire'}
-      </button>
-      {(state.ok || state.error) && (
-        <p className="form-note act-note" data-kind={state.error ? 'error' : 'ok'} role="status">
-          {state.error ?? state.ok}
-        </p>
-      )}
+      <EmailDraft id={id} kind="recap" write="Write the recap email" send="Send recap with questionnaire" gmail={gmail} bare />
     </form>
   );
 }

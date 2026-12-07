@@ -6,6 +6,7 @@ import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
 import { share } from '@/lib/share';
 import Arrow from '@/components/site/Arrow';
+import { FIRST_LOOK_DAYS } from '@/lib/pricing';
 
 const title = 'OCE Labs — Websites and apps with a look of their own';
 const description =
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
  */
 const steps = [
   { name: 'Domain and hosting', desc: 'We register the domain in your name and set up the hosting.' },
-  { name: 'Design', desc: 'We work out how it should look and feel together. There are two rounds of feedback.' },
+  { name: 'Design', desc: `You see the first design within ${FIRST_LOOK_DAYS} working days of starting. There are two rounds of feedback.` },
   { name: 'Build', desc: 'We build websites, web apps, and iPhone and Android apps.' },
   { name: 'Setup', desc: 'Forms, booking, business email and visitor stats are ready at launch.' },
   { name: 'Search', desc: 'We make the site easy for Google to find and submit it when it goes live.' },

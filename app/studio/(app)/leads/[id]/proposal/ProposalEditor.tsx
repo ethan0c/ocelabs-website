@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { emailCTemplate, emailCWithEdits } from '@/lib/emails';
 import { usd, type Quote } from '@/lib/pricing';
 import { blockText, quoteWithProposalEdits, type Block, type EditablePayment, type Proposal, type ProposalEdits, type Row } from '@/lib/proposal';
@@ -39,7 +39,7 @@ export default function ProposalEditor({
   generated: Proposal;
   quote: Quote;
   edits: ProposalEdits | null;
-  emailContext: { name: string | null; company: string; signer: string; bookingLink: string; validUntil: string };
+  emailContext: { name: string | null; company: string; signer: string; bookingLink: string; validUntil: string; questionnaireDone: boolean };
 }) {
   const fields = useMemo(() => {
     const out = new Map<string, Field>();
@@ -91,7 +91,8 @@ export default function ProposalEditor({
     q: liveQuote,
     signer: emailContext.signer,
     timeline,
-  }), [emailContext.name, emailContext.company, emailContext.signer, liveQuote, timeline]);
+    questionnaireDone: emailContext.questionnaireDone,
+  }), [emailContext.name, emailContext.company, emailContext.signer, emailContext.questionnaireDone, liveQuote, timeline]);
   const subject = emailSubject ?? defaultEmail.subject;
   const body = emailBody ?? defaultEmail.text;
   const emailReady = Boolean(subject.trim()) && body.includes('{{proposal_link}}');
@@ -104,6 +105,7 @@ export default function ProposalEditor({
     proposalLink: 'https://www.ocelabs.xyz/p/[created-when-sent]',
     validUntil: emailContext.validUntil,
     calLink: emailContext.bookingLink,
+    questionnaireDone: emailContext.questionnaireDone,
   }, { subject, body }) : null;
 
   const changed = (f: Field) => (values[f.id] ?? '').trim() !== f.text.trim();
@@ -116,30 +118,55 @@ export default function ProposalEditor({
     (emailSubject !== null && emailSubject.trim() !== defaultEmail.subject) ||
     (emailBody !== null && emailBody.trim() !== defaultEmail.text);
 
-  const save = () =>
-    start(async () => {
-      const blocks: Record<string, string | null> = {};
-      for (const f of fields.values()) {
-        if (!changed(f)) continue;
-        const t = (values[f.id] ?? '').trim();
-        blocks[f.id] = t ? t : null;
-      }
-      const email = {
-        ...(emailSubject !== null && emailSubject.trim() !== defaultEmail.subject ? { subject: emailSubject } : {}),
-        ...(emailBody !== null && emailBody.trim() !== defaultEmail.text ? { body: emailBody } : {}),
-      };
-      setState(await saveEdits(id, {
-        blocks, extra, timeline,
-        ...(customSchedule ? { payments } : {}),
-        ...(Object.keys(email).length ? { email } : {}),
-      }));
-    });
+  // What would be saved now. Autosave watches it; Save sends it.
+  const collect = () => {
+    const blocks: Record<string, string | null> = {};
+    for (const f of fields.values()) {
+      if (!changed(f)) continue;
+      const t = (values[f.id] ?? '').trim();
+      blocks[f.id] = t ? t : null;
+    }
+    const email = {
+      ...(emailSubject !== null && emailSubject.trim() !== defaultEmail.subject ? { subject: emailSubject } : {}),
+      ...(emailBody !== null && emailBody.trim() !== defaultEmail.text ? { body: emailBody } : {}),
+    };
+    return {
+      blocks, extra, timeline,
+      ...(customSchedule ? { payments } : {}),
+      ...(Object.keys(email).length ? { email } : {}),
+    };
+  };
+  const payload = JSON.stringify(collect());
+  const ready = scheduleValid && emailReady;
+
+  // Saves a moment after typing stops, once the schedule adds up and the email keeps its link.
+  const [savedPayload, setSavedPayload] = useState(payload);
+  const [saving, setSaving] = useState(false);
+  const unsaved = payload !== savedPayload;
+  useEffect(() => {
+    if (!unsaved || !ready) return;
+    const t = setTimeout(async () => {
+      setSaving(true);
+      const r = await saveEdits(id, JSON.parse(payload));
+      setSaving(false);
+      if (!r.error) setSavedPayload(payload);
+      setState(r.error ? r : { ok: 'Saved' });
+    }, 900);
+    return () => clearTimeout(t);
+  }, [payload, unsaved, ready, id]);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
 
   const reset = () => {
     if (!window.confirm('Drop every change and go back to the generated wording?')) return;
     start(async () => {
       const r = await clearEdits(id);
       if (!r.error) {
+        setSavedPayload(JSON.stringify({ blocks: {}, extra: {}, timeline: generated.timeline }));
         const v: Record<string, string> = {};
         for (const f of fields.values()) v[f.id] = f.text;
         setValues(v);
@@ -158,21 +185,32 @@ export default function ProposalEditor({
 
   return (
     <div className="ped">
-      <div className="ped-bar">
-        <button type="button" className="btn btn--primary" onClick={save} disabled={pending || !dirty || !scheduleValid || !emailReady}>
-          {pending ? 'Working…' : 'Save wording'}
-        </button>
-        <button type="button" className="btn" onClick={reset} disabled={pending}>
+      <div className="ped-bar ped-bar--top">
+        <span className="qt-save" data-kind={state.error ? 'error' : saving ? 'saving' : undefined} role="status">
+          {!ready
+            ? 'Not saved until the schedule adds up and the email keeps its link'
+            : saving
+              ? 'Saving…'
+              : unsaved
+                ? 'Unsaved changes'
+                : state.error ?? (dirty ? 'Edits saved' : 'Generated wording, unchanged')}
+        </span>
+        <button type="button" className="ulink ulink--muted qt-inline" onClick={reset} disabled={pending || !dirty}>
           Reset all to generated
         </button>
-        {(state.ok || state.error) && (
-          <p className="form-note act-note" data-kind={state.error ? 'error' : 'ok'} role="status">
-            {state.error ?? state.ok}
-          </p>
-        )}
+        <nav className="ped-jump" aria-label="Sections">
+          <a href="#ped-header">Header</a>
+          <a href="#ped-payments">Payments</a>
+          <a href="#ped-email">Email</a>
+          {generated.sections.map((sec) => (
+            <a key={sec.key} href={`#ped-${sec.key}`}>
+              {sec.n}. {sec.title}
+            </a>
+          ))}
+        </nav>
       </div>
 
-      <section className="studio-sec">
+      <section className="studio-sec" id="ped-header">
         <h2 className="eyebrow">Header</h2>
         <div className="field ped-field" data-changed={timeline.trim() !== generated.timeline || undefined}>
           <label htmlFor="ped-timeline">Timeline, as shown at the top{timeline.trim() !== generated.timeline ? ' · edited' : ''}</label>
@@ -188,7 +226,7 @@ export default function ProposalEditor({
         </div>
       </section>
 
-      <section className="studio-sec">
+      <section className="studio-sec" id="ped-payments">
         <h2 className="eyebrow">Payment schedule</h2>
         <p className="tbl-sub">These amounts appear in the agreement and become the Stripe invoice schedule after signing. Total: {usd.format(quote.total)}.</p>
         <label className="field field--inline">
@@ -214,7 +252,7 @@ export default function ProposalEditor({
         )}
       </section>
 
-      <section className="studio-sec">
+      <section className="studio-sec" id="ped-email">
         <h2 className="eyebrow">Proposal email (Email C)</h2>
         <p className="tbl-sub">Edit the subject and body sent with the proposal. Keep <code>{'{{proposal_link}}'}</code> in the body. <code>{'{{valid_until}}'}</code> and <code>{'{{booking_link}}'}</code> are filled when the email is sent.</p>
         <div className="field"><label htmlFor="ped-email-subject">Subject</label><input id="ped-email-subject" value={subject} onChange={(e) => setEmailSubject(e.target.value)} /></div>
@@ -225,7 +263,7 @@ export default function ProposalEditor({
       </section>
 
       {generated.sections.map((sec) => (
-        <section key={sec.key} className="studio-sec">
+        <section key={sec.key} className="studio-sec" id={`ped-${sec.key}`}>
           <h2 className="eyebrow">
             {sec.n}. {sec.title}
           </h2>
@@ -298,12 +336,7 @@ export default function ProposalEditor({
         </section>
       ))}
 
-      <div className="ped-bar">
-        <button type="button" className="btn btn--primary" onClick={save} disabled={pending || !dirty || !scheduleValid || !emailReady}>
-          {pending ? 'Working…' : 'Save wording'}
-        </button>
-        <p className="tbl-sub">{HELP}</p>
-      </div>
+      <p className="tbl-sub">{HELP} Saves as you go.</p>
     </div>
   );
 }

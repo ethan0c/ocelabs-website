@@ -18,7 +18,7 @@ async function run(id: string, fn: () => Promise<string>): Promise<EditState> {
   try {
     const ok = await fn();
     revalidatePath(`/studio/leads/${id}`);
-    revalidatePath(`/studio/leads/${id}/proposal`);
+    
     return { ok };
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'Could not save.' };

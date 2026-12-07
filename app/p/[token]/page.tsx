@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { nowMs } from '@/lib/now';
 import ProposalView from '@/components/ProposalView';
-import { getLead, markProposalViewed, proposalByToken, proposalDoc } from '@/lib/studio';
+import { usd } from '@/lib/pricing';
+import { getLead, markProposalViewed, paidBeforeSigning, proposalByToken, proposalDoc, proposalQuote } from '@/lib/studio';
 import SignForm from './SignForm';
 
 export const metadata: Metadata = {
@@ -71,9 +72,19 @@ export default async function ClientProposalPage({ params }: { params: Promise<{
 
       {!signed && !expired && (
         <section className="shell sign-wrap">
-          <SignForm token={token} name={lead?.name ?? ''} email={lead?.email ?? ''} client={pr.client} />
+          <SignForm token={token} name={lead?.name ?? ''} email={lead?.email ?? ''} client={pr.client} after={await afterSigning(p)} />
         </section>
       )}
     </>
   );
+}
+
+/** What the client gets after signing, said to match what signing actually sends. */
+async function afterSigning(p: NonNullable<Awaited<ReturnType<typeof proposalByToken>>>) {
+  const q = proposalQuote(p);
+  const paid = await paidBeforeSigning(p.leadId);
+  if (paid >= q.total) return 'You have already paid in full, so there is nothing more to pay. The project starts once your files are in.';
+  if (paid > 0) return `Your earlier payment of ${usd.format(paid)} counts toward the total; the rest is invoiced as the schedule says. The project starts once your files are in.`;
+  if (q.payments.length === 1) return `You will also get the invoice for the full ${usd.format(q.total)} in a separate email. The project starts once it clears and your files are in.`;
+  return `You will also get the ${q.payments[0].label.toLowerCase()} invoice (${usd.format(q.payments[0].amount)}) in a separate email. The project starts once it clears and your files are in.`;
 }

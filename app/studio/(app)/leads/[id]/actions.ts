@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireSession } from '@/lib/auth';
-import type { Stage } from '@/lib/db/schema';
+import { STAGES, type Stage } from '@/lib/db/schema';
+import type { AutoKind } from '@/lib/flow';
 import * as S from '@/lib/studio';
 import { draftRecap, type RecapDraft } from '@/lib/recap';
 import { QUESTIONS } from '@/app/q/[token]/questions';
@@ -14,6 +15,8 @@ import { QUESTIONS } from '@/app/q/[token]/questions';
  */
 
 export type ActionState = { ok?: string; error?: string };
+
+const AUTO_KINDS: AutoKind[] = ['A2', 'closeLost', 'Qnudge', 'C5', 'C12', 'expire', 'F', 'I'];
 
 async function run(id: string, fn: () => Promise<string>): Promise<ActionState> {
   await requireSession(`/studio/leads/${id}`);
@@ -29,15 +32,113 @@ async function run(id: string, fn: () => Promise<string>): Promise<ActionState> 
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
+type Get = (k: string) => string;
+const getter = (f: FormData): Get => (k) => str(f, k);
+
+/** The email as one of us edited it, if it was opened as a draft first. */
+function override(f: FormData): S.Override {
+  const subject = str(f, '_subject');
+  const text = String(f.get('_body') ?? '');
+  return subject || text.trim() ? { subject, text } : undefined;
+}
+
+/* Each reads the fields its button carries; shared by sending and by "Write the email". */
+
+function parseRecap(get: Get): S.RecapInput | string {
+  const bullets = [1, 2, 3, 4].map((n) => get(`b${n}`)).filter(Boolean);
+  if (bullets.length < 2) return 'Add at least two recap points.';
+  const prefill: Record<string, string> = {};
+  for (const q of QUESTIONS.flatMap((g) => g.items)) {
+    const v = get(`pre_${q.id}`);
+    if (v) prefill[q.id] = v.slice(0, 4000);
+  }
+  return {
+    bullets,
+    packageLabel: get('packageLabel') || 'Website Package',
+    range: get('range') || '$5,000 to $10,000',
+    weeks: get('weeks') || '4 to 6 weeks',
+    prefill,
+  };
+}
+
+function parseExtras(get: Get) {
+  const extras: Array<{ label: string; amount: number }> = [];
+  for (const n of [1, 2, 3]) {
+    const label = get(`co${n}`);
+    const amount = Number(get(`co${n}a`));
+    if (label && amount > 0) extras.push({ label, amount: Math.round(amount) });
+  }
+  return extras;
+}
+
+function parseLaunch(get: Get): S.LaunchInput | string {
+  const domain = get('domain');
+  if (!domain) return 'Enter the live domain.';
+  const opt = (k: string) => get(k) || undefined;
+  return {
+    domain,
+    analyticsLink: opt('analyticsLink'),
+    repoLink: opt('repoLink'),
+    hostingLink: opt('hostingLink'),
+    searchConsoleLink: opt('searchConsoleLink'),
+    guideLink: opt('guideLink'),
+  };
+}
+
+function parseRetainer(get: Get): { monthly: number; startAt: Date } | string {
+  const monthly = Number(get('monthly'));
+  const startAt = new Date(`${get('startAt')}T12:00:00`);
+  if (!(monthly > 0)) return 'Enter a monthly price.';
+  if (Number.isNaN(startAt.getTime())) return 'Pick a start date.';
+  return { monthly, startAt };
+}
+
+const DRAFTABLE: S.DraftKind[] = ['emailA', 'emailA2', 'recap', 'stagingApproved', 'launched', 'retainerStart'];
+
+export type Preview = { to: string; subject: string; text: string; mustKeep?: string } | { error: string };
+
+/** "Write the email": the exact email the button would send, to read and edit first. Sends nothing. */
+export async function previewAction(id: string, kind: string, fields: Record<string, string>): Promise<Preview> {
+  await requireSession(`/studio/leads/${id}`);
+  if (!DRAFTABLE.includes(kind as S.DraftKind)) return { error: 'This step has no email to write.' };
+  const get: Get = (k) => String(fields[k] ?? '').trim();
+  try {
+    const input: Parameters<typeof S.previewEmail>[2] = {};
+    if (kind === 'emailA') input.topic = get('topic');
+    if (kind === 'recap') {
+      const r = parseRecap(get);
+      if (typeof r === 'string') return { error: r };
+      input.recap = r;
+    }
+    if (kind === 'stagingApproved') input.extras = parseExtras(get);
+    if (kind === 'launched') {
+      const r = parseLaunch(get);
+      if (typeof r === 'string') return { error: r };
+      input.launch = r;
+    }
+    if (kind === 'retainerStart') {
+      const r = parseRetainer(get);
+      if (typeof r === 'string') return { error: r };
+      Object.assign(input, r);
+    }
+    const p = await S.previewEmail(id, kind as S.DraftKind, input);
+    return { to: p.to, subject: p.mail.subject, text: p.mail.text, mustKeep: p.mustKeep };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Could not write the email.' };
+  }
+}
+
 export async function act(_prev: ActionState, form: FormData): Promise<ActionState> {
   const id = str(form, 'id');
   const what = str(form, 'action');
+  const get = getter(form);
+  const edited = override(form);
 
   switch (what) {
     case 'emailA':
-      return run(id, async () => ((await S.sendEmailA(id, str(form, 'topic'))) ? 'Email A sent.' : 'Gmail is not connected; nothing sent.'));
+      return run(id, async () => ((await S.sendEmailA(id, str(form, 'topic'), edited)) ? 'Email A sent.' : 'Gmail is not connected; nothing sent.'));
     case 'emailA2':
-      return run(id, async () => ((await S.sendEmailA2(id)) ? 'Nudge sent.' : 'Gmail is not connected; nothing sent.'));
+      return run(id, async () => ((await S.sendEmailA2(id, edited)) ? 'Nudge sent.' : 'Gmail is not connected; nothing sent.'));
     case 'bookCall': {
       const at = new Date(str(form, 'callAt'));
       if (Number.isNaN(at.getTime())) return { error: 'Pick a date and time for the call.' };
@@ -47,21 +148,10 @@ export async function act(_prev: ActionState, form: FormData): Promise<ActionSta
       });
     }
     case 'recap': {
-      const bullets = [1, 2, 3, 4].map((n) => str(form, `b${n}`)).filter(Boolean);
-      if (bullets.length < 2) return { error: 'Add at least two recap points.' };
-      const prefill: Record<string, string> = {};
-      for (const q of QUESTIONS.flatMap((g) => g.items)) {
-        const v = str(form, `pre_${q.id}`);
-        if (v) prefill[q.id] = v.slice(0, 4000);
-      }
+      const recap = parseRecap(get);
+      if (typeof recap === 'string') return { error: recap };
       return run(id, async () => {
-        const ok = await S.sendRecap(id, {
-          bullets,
-          packageLabel: str(form, 'packageLabel') || 'Website Package',
-          range: str(form, 'range') || '$5,000 to $10,000',
-          weeks: str(form, 'weeks') || '4 to 6 weeks',
-          prefill,
-        });
+        const ok = await S.sendRecap(id, recap, edited);
         return ok ? 'Recap sent with the questionnaire link.' : 'Gmail is not connected; the questionnaire link is on this page.';
       });
     }
@@ -91,38 +181,25 @@ export async function act(_prev: ActionState, form: FormData): Promise<ActionSta
         return 'Design approved.';
       });
     case 'stagingApproved': {
-      const extras: Array<{ label: string; amount: number }> = [];
-      for (const n of [1, 2, 3]) {
-        const label = str(form, `co${n}`);
-        const amount = Number(str(form, `co${n}a`));
-        if (label && amount > 0) extras.push({ label, amount: Math.round(amount) });
-      }
+      const extras = parseExtras(get);
       return run(id, async () => {
-        await S.approveStaging(id, extras);
+        await S.approveStaging(id, extras, edited);
         return 'Staging approved. Check the payment schedule for any invoice to send.';
       });
     }
     case 'launched': {
-      const domain = str(form, 'domain');
-      if (!domain) return { error: 'Enter the live domain.' };
+      const launch = parseLaunch(get);
+      if (typeof launch === 'string') return { error: launch };
       return run(id, async () => {
-        await S.markLaunched(id, {
-          domain,
-          analyticsLink: str(form, 'analyticsLink') || undefined,
-          repoLink: str(form, 'repoLink') || undefined,
-          hostingLink: str(form, 'hostingLink') || undefined,
-          searchConsoleLink: str(form, 'searchConsoleLink') || undefined,
-        });
-        return 'Handover email sent. Day 30 is scheduled.';
+        await S.markLaunched(id, launch, edited);
+        return 'Handover email sent. The fix-period email is drafted for you when it ends.';
       });
     }
     case 'retainerStart': {
-      const monthly = Number(str(form, 'monthly'));
-      const startAt = new Date(`${str(form, 'startAt')}T12:00:00`);
-      if (!(monthly > 0)) return { error: 'Enter a monthly price.' };
-      if (Number.isNaN(startAt.getTime())) return { error: 'Pick a start date.' };
+      const r = parseRetainer(get);
+      if (typeof r === 'string') return { error: r };
       return run(id, async () => {
-        await S.startRetainer(id, monthly, startAt);
+        await S.startRetainer(id, r.monthly, r.startAt, edited);
         return 'Retainer started. The client has the confirmation; Stripe sends the first invoice on the start date.';
       });
     }
@@ -162,9 +239,29 @@ export async function act(_prev: ActionState, form: FormData): Promise<ActionSta
     }
     case 'stage': {
       const stage = str(form, 'stage') as Stage;
+      if (!STAGES.includes(stage)) return { error: 'Pick a stage.' };
       return run(id, async () => {
-        await S.setStage(id, stage, str(form, 'nextAction') || null, null);
+        await S.overrideStage(id, stage);
         return 'Stage updated.';
+      });
+    }
+    case 'next': {
+      const text = str(form, 'nextAction').slice(0, 200);
+      const raw = str(form, 'nextActionAt');
+      const at = raw ? new Date(raw) : null;
+      if (at && Number.isNaN(at.getTime())) return { error: 'That date did not read.' };
+      return run(id, async () => {
+        await S.setNext(id, text || null, at);
+        return text ? 'Next step saved.' : 'Next step cleared.';
+      });
+    }
+    case 'skip':
+    case 'unskip': {
+      const kind = str(form, 'kind') as AutoKind;
+      if (!AUTO_KINDS.includes(kind)) return { error: 'Nothing to skip.' };
+      return run(id, async () => {
+        await S.setSkip(id, kind, what === 'skip');
+        return what === 'skip' ? 'Skipped. It won\'t go out.' : 'Back on. It goes out as planned.';
       });
     }
     case 'notes':

@@ -107,6 +107,13 @@ export const WEEKS_PER_EXTRA_PROJECT = 2;
 /** Days after kickoff by which missing assets must arrive or launch slips. */
 export const CONTENT_DEADLINE_DAYS = 7;
 
+/**
+ * Business days from kickoff to the client seeing a first design (on
+ * Starter, a first version of their site). Said on the site, in the
+ * proposal and in the kickoff email: we're fast, and this is where they see it.
+ */
+export const FIRST_LOOK_DAYS = 3;
+
 /** Days a proposal's price and start date are held. */
 export const PROPOSAL_VALID_DAYS = 14;
 
@@ -358,6 +365,11 @@ export type QuoteInput = {
   client: string;
   email: string;
   notes: string;
+  /**
+   * The project in our own words, for thinking it through and for the
+   * "Price it" draft. Studio only: never printed on the proposal.
+   */
+  brief?: string;
 };
 
 export function defaultInput(kind: Kind = 'website'): QuoteInput {
@@ -379,10 +391,23 @@ export function defaultInput(kind: Kind = 'website'): QuoteInput {
     client: '',
     email: '',
     notes: '',
+    brief: '',
   };
 }
 
-export type Line = { label: string; amount: number };
+/** What a quote line is, for the estimator's "where the money goes" bar. */
+export type Part = 'package' | 'pages' | 'addons' | 'custom' | 'sites';
+
+export const PART_LABEL: Record<Part | 'rush', string> = {
+  package: 'Package',
+  pages: 'Extra pages',
+  addons: 'Add-ons',
+  custom: 'Your lines',
+  sites: 'Extra sites',
+  rush: 'Rush',
+};
+
+export type Line = { label: string; amount: number; part?: Part };
 
 export type Payment = Stage & { amount: number };
 
@@ -424,13 +449,14 @@ export function visibleAddons(kind: Kind) {
 export function computeQuote(input: QuoteInput): Quote {
   const { kind, pages, projects, qty, rush, retainer, customPct } = input;
   const pkg = PACKAGES[kind];
-  const lines: Line[] = [{ label: pkg.label, amount: pkg.base }];
+  const lines: Line[] = [{ label: pkg.label, amount: pkg.base, part: 'package' }];
 
   const extraPages = Math.max(0, pages - pkg.pages);
   if (pkg.pages > 0 && extraPages > 0) {
     lines.push({
       label: `${extraPages} extra page${extraPages === 1 ? '' : 's'}`,
       amount: extraPages * pkg.extraPage,
+      part: 'pages',
     });
   }
 
@@ -443,12 +469,13 @@ export function computeQuote(input: QuoteInput): Quote {
     lines.push({
       label: `${a.label}${how}${a.unit ? ` × ${n}` : ''}`,
       amount: addonPrice(a, build) * n,
+      part: 'addons',
     });
     if (build === 'tool' && a.tools) thirdParty.push(a.tools);
   }
 
   for (const x of input.extras ?? []) {
-    if (x.label.trim() && x.amount > 0) lines.push({ label: x.label.trim(), amount: Math.round(x.amount) });
+    if (x.label.trim() && x.amount > 0) lines.push({ label: x.label.trim(), amount: Math.round(x.amount), part: 'custom' });
   }
 
   const perProject = lines.reduce((s, l) => s + l.amount, 0);
@@ -457,6 +484,7 @@ export function computeQuote(input: QuoteInput): Quote {
     lines.push({
       label: `${extraProjects} additional site${extraProjects === 1 ? '' : 's'} or app${extraProjects === 1 ? '' : 's'} at ${Math.round(EXTRA_PROJECT_SHARE * 100)}%`,
       amount: Math.round(perProject * EXTRA_PROJECT_SHARE * extraProjects),
+      part: 'sites',
     });
   }
 
@@ -565,6 +593,19 @@ function splitPayments(total: number, stages: Stage[]): Payment[] {
     const last = i === stages.length - 1;
     return { ...s, amount: last ? remaining - each * (rest.length - 1) : each };
   });
+}
+
+/**
+ * The price before discount, split by kind of work, in a fixed order so a
+ * part keeps its place and colour as the quote changes. Parts at zero are left out.
+ */
+export function quoteParts(q: Quote): Array<{ key: Part | 'rush'; label: string; amount: number }> {
+  const sums = new Map<Part | 'rush', number>();
+  for (const l of q.lines) sums.set(l.part ?? 'custom', (sums.get(l.part ?? 'custom') ?? 0) + l.amount);
+  sums.set('rush', q.rushAmt);
+  return (Object.keys(PART_LABEL) as Array<Part | 'rush'>)
+    .map((key) => ({ key, label: PART_LABEL[key], amount: sums.get(key) ?? 0 }))
+    .filter((p) => p.amount > 0);
 }
 
 /* ────────────────────────────────────────────────────────────────────────── */
@@ -676,6 +717,7 @@ export function sanitise(raw: Partial<QuoteInput>): QuoteInput {
     client: str(raw.client, 200),
     email: str(raw.email, 200),
     notes: str(raw.notes, 4000),
+    brief: str(raw.brief, 4000),
   };
 }
 

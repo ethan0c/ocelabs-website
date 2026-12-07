@@ -61,3 +61,18 @@ test('empty studio', () => {
   assert.equal(r.open, 0);
   assert.equal(r.leadsByMonth.every((p) => p.value === 0), true);
 });
+
+test('phases carry counts and quoted value; sources rank the last twelve months', () => {
+  const quote = { kind: 'website', pages: 5, projects: 1, qty: {}, build: {}, extras: [], discounts: [], customPct: 0, customAmount: 0, rush: 'none', retainer: 'none', customRetainer: 0, plan: 'standard', milestones: 2, client: '', email: '', notes: '' } as const;
+  const rows = [
+    { ...leads[0], source: 'contact form', quote: null },
+    { ...leads[1], source: 'referral', quote: { ...quote, qty: {}, build: {}, extras: [], discounts: [] } },
+    { ...leads[2], source: 'referral', quote: null },
+    { ...leads[3], source: 'instagram', quote: null },
+  ];
+  const r = computeDashboard(rows, payments, now);
+  assert.deepEqual(r.phases.map((p) => [p.key, p.count]), [['inquiry', 1], ['call', 0], ['quote', 0], ['proposal', 1], ['build', 0], ['live', 0]]);
+  assert.equal(r.phases[3].value, 5000);
+  // Instagram was January 2025: outside the window.
+  assert.deepEqual(r.sources.map((p) => [p.key, p.value]), [['referral', 2], ['contact form', 1]]);
+});

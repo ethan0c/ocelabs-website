@@ -45,7 +45,7 @@ export default async function ProposalPage({ searchParams }: Props) {
     <>
       <div className="shell prop-bar">
         <div className="prop-bar-actions">
-          <Link href={`/pricing?q=${encoded}${tail}`} className="btn">
+          <Link href={lead ? `/studio/leads/${lead.id}?tab=quote` : `/pricing?q=${encoded}`} className="btn">
             &larr; Edit quote
           </Link>
           {lead && (

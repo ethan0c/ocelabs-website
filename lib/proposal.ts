@@ -18,6 +18,7 @@ import {
   weeksLabel,
   type Quote,
   type Payment,
+  FIRST_LOOK_DAYS,
 } from './pricing';
 
 export type Row = { label: string; note?: string; amount: string; total?: boolean };
@@ -197,7 +198,7 @@ export function buildProposal(q: Quote, now = new Date(), edits?: ProposalEdits 
       title: 'Timeline',
       blocks: [
         p(
-          `The project takes ${timeline}. Kickoff is the day all four of these are in: the deposit has cleared, the questionnaire is returned, your logo and brand files are shared, and any existing copy you want kept is shared. We confirm the kickoff date and the launch date in writing on that day.`,
+          `The project takes ${timeline}. Kickoff is the day all four of these are in: the deposit has cleared, the questionnaire is returned, your logo and brand files are shared, and any existing copy you want kept is shared. We confirm the kickoff date and the launch date in writing on that day, and you see ${q.input.kind === 'starter' ? 'a first version of your site' : 'the first design'} within ${FIRST_LOOK_DAYS} business days of it.`,
           { id: 'timeline.kickoff' },
         ),
         p(

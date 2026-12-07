@@ -188,3 +188,13 @@ test('the URL round-trips a full quote', () => {
   };
   assert.deepEqual(decodeInput(encodeInput(input)), input);
 });
+
+test('quoteParts adds up to the subtotal plus rush, in a fixed order', async () => {
+  const { quoteParts } = await import('./pricing');
+  const q = quote('website', { pages: 8, qty: on('booking'), rush: 'fast' });
+  assert.ok(q.rushAmt > 0);
+  const parts = quoteParts(q);
+  assert.equal(parts.reduce((s, p) => s + p.amount, 0), q.subtotal + q.rushAmt);
+  assert.equal(parts[0].key, 'package');
+  assert.ok(parts.every((p) => p.amount > 0));
+});

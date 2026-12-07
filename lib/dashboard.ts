@@ -1,4 +1,6 @@
 import { STAGES, STAGE_LABEL, type Lead, type Payment } from '@/lib/db/schema';
+import { PHASES, PHASE_LABEL, phaseOf, type Phase } from '@/lib/flow';
+import { computeQuote, type QuoteInput } from '@/lib/pricing';
 
 /*
  * The numbers on the studio dashboard, computed from plain rows so they can
@@ -14,6 +16,10 @@ export type Dashboard = {
   paidByMonth: Point[];
   /** Open leads at each stage, in pipeline order. Closed stages are left out. */
   pipeline: Point[];
+  /** Open leads in each of the six phases, with what their quotes add up to. */
+  phases: Array<{ key: Phase; label: string; count: number; value: number }>;
+  /** Where the last twelve months' leads came from, biggest first; past five, the rest are "Other". */
+  sources: Point[];
   open: number;
   dueNow: number;
   won: number;
@@ -27,7 +33,10 @@ export type Dashboard = {
   retainers: { count: number; monthly: number };
 };
 
-type LeadRow = Pick<Lead, 'createdAt' | 'stage' | 'closedAt' | 'nextActionAt' | 'retainerStatus' | 'retainerMonthly'>;
+type LeadRow = Pick<Lead, 'createdAt' | 'stage' | 'closedAt' | 'nextActionAt' | 'retainerStatus' | 'retainerMonthly'> & {
+  source?: string | null;
+  quote?: QuoteInput | null;
+};
 type PaymentRow = Pick<Payment, 'amount' | 'status' | 'paidAt'>;
 
 const MONTHS = 12;
@@ -56,6 +65,9 @@ export function computeDashboard(leads: LeadRow[], payments: PaymentRow[], now =
   const paidByMonth = lastMonths(now);
   const pipeline: Point[] = STAGES.filter((s) => !s.startsWith('closed')).map((s) => ({ key: s, label: STAGE_LABEL[s], value: 0 }));
 
+  const phases = PHASES.map((p) => ({ key: p, label: PHASE_LABEL[p], count: 0, value: 0 }));
+  const bySource = new Map<string, number>();
+  const since = new Date(now.getFullYear(), now.getMonth() - (MONTHS - 1), 1).getTime();
   let open = 0;
   let dueNow = 0;
   let won = 0;
@@ -65,6 +77,10 @@ export function computeDashboard(leads: LeadRow[], payments: PaymentRow[], now =
 
   for (const l of leads) {
     tally(leadsByMonth, l.createdAt);
+    if (l.createdAt.getTime() >= since) {
+      const src = l.source?.trim() || 'Unknown';
+      bySource.set(src, (bySource.get(src) ?? 0) + 1);
+    }
     if (l.stage === 'closed_won') won++;
     else if (l.stage === 'closed_lost') lost++;
     if (!l.closedAt) {
@@ -72,6 +88,12 @@ export function computeDashboard(leads: LeadRow[], payments: PaymentRow[], now =
       if (l.nextActionAt && l.nextActionAt.getTime() <= now.getTime()) dueNow++;
       const row = pipeline.find((p) => p.key === l.stage);
       if (row) row.value++;
+      const ph = phaseOf(l.stage);
+      const g = phases.find((x) => x.key === ph);
+      if (g) {
+        g.count++;
+        if (l.quote) g.value += computeQuote(l.quote).total;
+      }
     }
     if (l.retainerStatus && l.retainerStatus !== 'ended') {
       retainerCount++;
@@ -90,10 +112,17 @@ export function computeDashboard(leads: LeadRow[], payments: PaymentRow[], now =
     }
   }
 
+  const ranked = [...bySource.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const sources: Point[] = ranked.slice(0, 5).map(([k, v]) => ({ key: k, label: k.charAt(0).toUpperCase() + k.slice(1), value: v }));
+  const rest = ranked.slice(5).reduce((n, [, v]) => n + v, 0);
+  if (rest) sources.push({ key: 'other', label: 'Other', value: rest });
+
   return {
     leadsByMonth,
     paidByMonth,
     pipeline,
+    phases,
+    sources,
     open,
     dueNow,
     won,
