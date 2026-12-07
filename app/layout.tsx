@@ -5,6 +5,7 @@ import './site.css';
 import SmoothScroll from '@/components/SmoothScroll';
 import { share } from '@/lib/share';
 import SurfaceSync from '@/components/site/Surface';
+import TabTitle from '@/components/site/TabTitle';
 import SiteNav from '@/components/site/SiteNav';
 import SiteFooter from '@/components/site/SiteFooter';
 import MarkBands from '@/components/site/MarkBands';
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <Motion />
         <SurfaceSync />
+        <TabTitle />
         <a href="#main" className="s-skip">
           Skip to content
         </a>
