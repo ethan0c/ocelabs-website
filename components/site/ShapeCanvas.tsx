@@ -159,7 +159,14 @@ export default function ShapeCanvas() {
     const done = () => {
       compiled = true;
     };
-    renderer.compileAsync(scene, camera).then(done, done);
+    // Safari and Firefox can't compile in the background (and three.js warns
+    // about it), so there it compiles straight away: before the first frame,
+    // under the intro or while the browser is idle, as it is scheduled below.
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, camera).then(done, done);
+    else {
+      renderer.compile(scene, camera);
+      done();
+    }
 
     let target = first;
     const to = { a: new THREE.Color(first.a), b: new THREE.Color(first.b), c: new THREE.Color(first.c) };

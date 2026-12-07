@@ -34,9 +34,11 @@ export default function SmoothScroll() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const instance = new Lenis({
-      duration: 1.05,
-      // Slight ease-out; keeps the tail from feeling floaty at high scroll speed.
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // Follows the wheel: each frame closes a share of the gap to where the
+      // wheel has sent it. A fixed-length tween per wheel event instead
+      // restarts on every one of a trackpad's many events and trails behind
+      // the fingers, which reads as lag.
+      lerp: 0.12,
       touchMultiplier: 1.6,
       // Native momentum on touch already feels right; only smooth wheel input.
       syncTouch: false,
