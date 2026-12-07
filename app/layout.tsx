@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist_Mono, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 import './site.css';
 import SmoothScroll from '@/components/SmoothScroll';
@@ -12,12 +12,12 @@ import JsonLd from '@/components/JsonLd';
 import { studio, website } from '@/lib/seo';
 
 /*
- * One typeface, one weight. Geist is a grotesque with tighter apertures than
- * the usual default sans, so it reads as a deliberate choice at display sizes
- * while staying neutral in body copy. The logo's heavier lettering is drawn
- * as outlines (lib/logo.ts), which keeps this to a single font file.
+ * One typeface, one weight. Instrument Sans is a clean grotesque, a little
+ * narrow and sharp at the ends, so it has a voice of its own at display sizes
+ * while staying quiet in body copy. The logo's heavier lettering is drawn as
+ * outlines (lib/logo.ts), which keeps this to a single font file.
  */
-const geist = Geist({
+const sans = Instrument_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
   weight: ['400'],
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       data-theme="light"
       data-surface="site"
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${sans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
