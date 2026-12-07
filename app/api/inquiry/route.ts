@@ -1,4 +1,4 @@
-import { createLead, getLead, sendEmailA } from '@/lib/studio';
+import { calLink, createLead, getLead, sendEmailA } from '@/lib/studio';
 import { notifyNewLead } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
@@ -35,9 +35,24 @@ export async function POST(req: Request) {
   if (!EMAIL.test(email)) return Response.json({ error: 'Please enter a valid email address.' }, { status: 400 });
   if (!message) return Response.json({ error: 'Please add a message.' }, { status: 400 });
 
+  // Where they came from, as the form saw it: the page with the form, the page they first landed on, the site that
+  // sent them and any utm_ tags. Shown on the lead as "via …"; the whole of it is kept on the inquiry event.
+  const clip = (k: string) => String(form.get(k) ?? '').trim().slice(0, 200);
+  const from = Object.fromEntries(
+    (['page', 'landing', 'referrer', 'utm'] as const).map((k) => [k, clip(k)]).filter(([, v]) => v),
+  ) as Record<string, string>;
+  const utmSource = new URLSearchParams(from.utm ?? '').get('utm_source');
+  const source = [
+    'contact form',
+    from.page && `on ${from.page}`,
+    (utmSource || from.referrer) && `from ${utmSource || from.referrer}`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   let lead;
   try {
-    lead = await createLead({ name: name || null, email, message, budget: budget || null });
+    lead = await createLead({ name: name || null, email, message, budget: budget || null, source, from });
   } catch (e) {
     // The page shows hello@ next to the form, so a failure still has a way through.
     console.error('inquiry: could not create the lead', e);
@@ -57,5 +72,6 @@ export async function POST(req: Request) {
   const fresh = (await getLead(lead.id)) ?? lead;
   await notifyNewLead(fresh, { emailASent: sent });
 
-  return Response.json({ ok: true });
+  // The thank-you screen offers the same booking link Email A sends, so they can pick a time straight away.
+  return Response.json({ ok: true, book: calLink() });
 }

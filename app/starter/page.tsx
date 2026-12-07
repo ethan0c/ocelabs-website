@@ -32,8 +32,8 @@ const included = [
   },
   {
     num: '02',
-    name: 'A layout made yours',
-    desc: 'Choose the layout that fits best. Send us your words and photos, and we will put them together in your colours.',
+    name: 'A layout that fits your business',
+    desc: 'Choose a layout you like. We will set it up with your colours, words and photos.',
   },
   {
     num: '03',
@@ -76,8 +76,8 @@ export default function StarterPage() {
         </h1>
         <div className="s-head-note">
           <p>
-            We start with a layout we&apos;ve already built, make it yours with your words and photos, and launch
-            in {weeksLabel(pkg.weeks)}.
+            We take a layout we&apos;ve already built and tested, add your words, photos and colours, and launch in{' '}
+             {weeksLabel(pkg.weeks)}.
           </p>
           <a href="#start" className="s-link">
             Get started <Arrow to="s" />

@@ -22,7 +22,7 @@ import { createDraftInvoice, createRetainer, dashboardUrl, endRetainer, finalize
  */
 
 const signer = () => process.env.STUDIO_SIGNER || 'The OCE Labs team';
-const calLink = () => process.env.CAL_LINK || 'https://cal.com/ocelabs/intro';
+export const calLink = () => process.env.CAL_LINK || 'https://cal.com/ocelabs/intro';
 const DAY = 86400_000;
 
 export const token = () => randomBytes(18).toString('base64url');
@@ -135,6 +135,8 @@ export async function createLead(input: {
   message?: string | null;
   budget?: string | null;
   source?: string;
+  /** Where the enquiry came from (page, landing page, referrer, UTM tags): kept on the inquiry event. */
+  from?: Record<string, string>;
 }) {
   const [lead] = await db
     .insert(leads)
@@ -150,7 +152,7 @@ export async function createLead(input: {
       nextActionAt: addBusinessDays(new Date(), 1),
     })
     .returning();
-  await log(lead.id, 'inquiry', { message: lead.message, budget: lead.budget });
+  await log(lead.id, 'inquiry', { message: lead.message, budget: lead.budget, ...(input.from && { from: input.from }) });
   return lead;
 }
 

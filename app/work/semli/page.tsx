@@ -29,20 +29,20 @@ const SITE_SEMLI = 'https://semli.app';
 
 const facts = [
   ['Product', 'An iPhone planner that puts classes, shifts and deadlines in one place.'],
-  ['What we did', 'We made the brand, built the iPhone app and website, and created the App Store artwork.'],
+  ['What we did', 'Brand identity, iPhone app, website and App Store artwork.'],
   ['Platforms', 'iPhone app and a website with pricing and a schedule import preview.'],
   ['Where it is', 'The app is on the App Store, and the website is live.'],
 ];
 
 const screens = [
-  { file: 'app-today.png', name: 'Today', note: 'Classes, shifts and due dates on one list.' },
-  { file: 'app-review.png', name: 'Review', note: 'Check dates pulled from a syllabus before adding them.' },
-  { file: 'app-plan.png', name: 'Plan', note: 'See the week by hour and the next few days below.' },
-  { file: 'app-school.png', name: 'School', note: 'See courses and due dates for the next four weeks.' },
+  { file: 'app-today.png', name: 'Today', note: 'Classes, shifts and due dates in one list.' },
+  { file: 'app-review.png', name: 'Review', note: 'Dates found in a syllabus, ready for a final check.' },
+  { file: 'app-plan.png', name: 'Plan', note: 'The week by hour, with the next few days below.' },
+  { file: 'app-school.png', name: 'School', note: 'Courses and due dates for the next four weeks.' },
 ];
 
 const marks = [
-  { file: 'wordmark.svg', w: 3620, h: 1132, name: 'Wordmark', note: 'The two dots become the dot on the i and the full stop.', wide: true },
+  { file: 'wordmark.svg', w: 3620, h: 1132, name: 'Wordmark', note: 'The two dots become the dot over the i and a full stop.', wide: true },
   { file: 'mark.svg', w: 610, h: 618, name: 'Mark', note: 'A big dot for today, a small one for next.' },
   { file: 'icon.png', w: 512, h: 512, name: 'App icon', note: 'The mark in white and lavender on near black.', icon: true },
 ];
@@ -57,27 +57,27 @@ const role = [
   {
     num: '01',
     name: 'Brand and logo',
-    desc: 'We made the two-dot mark, wordmark and app icon, then carried the same colours and type through the app and site.',
+    desc: 'We made the two-dot mark, wordmark and icon, then used the same colours and type across the app and website.',
   },
   {
     num: '02',
     name: 'App design',
-    desc: 'We designed the Today, calendar, school and import review screens around what students need to see next.',
+    desc: 'Today, calendar, school and import review screens each help students see what is next.',
   },
   {
     num: '03',
     name: 'App build',
-    desc: 'The app pulls dates from syllabi, schedules and screenshots, lets students check them, and backs up plans for signed-in users.',
+    desc: 'The app finds dates in syllabi, schedules and screenshots. Students can check them before adding them, and signed-in plans are backed up.',
   },
   {
     num: '04',
     name: 'Website',
-    desc: 'The website shows how Semli works, explains pricing and lets visitors preview an import before opening the app.',
+    desc: 'The site shows the app, explains pricing and lets visitors try an import preview.',
   },
   {
     num: '05',
     name: 'App Store launch',
-    desc: 'We made the App Store screenshots and icon artwork, and connected the website to the public app.',
+    desc: 'App Store screenshots and icon artwork, with links from the website to the app.',
   },
 ];
 
@@ -119,8 +119,8 @@ export default function SemliPage() {
         </h1>
         <div className="s-head-note">
           <p>
-            Students juggle class dates, work shifts and deadlines from different places. Semli puts them on one
-            schedule. We designed and built the iPhone app, its brand and the website.
+            A student&apos;s week can be spread across a syllabus, a class schedule and a shift screenshot. Semli
+            brings those dates into one plan. We designed its identity and built the iPhone app and website.
           </p>
           <a className="s-link" href={SITE_SEMLI} target="_blank" rel="noopener noreferrer">
             Open the site <Arrow />
@@ -143,10 +143,10 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(The website)</p>
         <Reveal className="s-say-big">
           <h2>
-            The home page shows what a day with Semli looks like.{' '}
+            A day in Semli, right on the home page.{' '}
             <span>
-              Visitors can see their classes, shifts and deadlines together, then open the app in the App Store.
-              Pricing and the import preview have their own pages.
+              Visitors can see how classes, shifts and deadlines sit together, then head to the App Store. Pricing
+              and the import preview have their own pages.
             </span>
           </h2>
         </Reveal>
@@ -168,10 +168,10 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(The app)</p>
         <Reveal className="s-say-big">
           <h2>
-            One place to check what comes next.{' '}
+            Students can see what needs attention next.{' '}
             <span>
-              Today shows the next task or class. Plan lays out the week by hour. School keeps deadlines in view,
-              and students can check dates from a syllabus before adding them.
+              Today shows what is coming up. Plan lays out the week by hour. School keeps deadlines in view, and
+              students can check imported dates before adding them.
             </span>
           </h2>
         </Reveal>
@@ -203,8 +203,8 @@ export default function SemliPage() {
           <h2>
             Two dots for today and what comes next.{' '}
             <span>
-              The larger dot and smaller lavender one form the app mark. In the wordmark, they become the dot on the i
-              and the full stop. The colours and type run through the app, website and App Store images.
+              We used one large dot and one small one. Together they make the app mark; in the wordmark, they dot the i
+              and end the name. Lavender and near black carry through the app, website and App Store images.
             </span>
           </h2>
         </Reveal>

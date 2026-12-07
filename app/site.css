@@ -794,9 +794,31 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   border-top: 1px solid var(--line);
 }
 
-.s-hero-foot > p {
+.s-hero-say {
   grid-column: 1 / span 4;
   max-width: 340px;
+}
+
+/* The one button in the hero: who it's for is in the line above, and this is where they go next. */
+.s-hero-cta,
+.s-sent-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 500;
+  transition: background 0.25s;
+}
+
+.s-hero-cta:hover,
+.s-sent-book:hover {
+  background: var(--text);
+  color: var(--bg);
 }
 
 .s-pick {
@@ -828,6 +850,11 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   gap: 6px;
   align-items: baseline;
   transition: color 0.25s;
+}
+
+@media (pointer: coarse) {
+  .s-pick ul { gap: 0 22px; }
+  .s-pick button { min-height: 44px; align-items: center; }
 }
 
 .s-pick button i {
@@ -1852,6 +1879,38 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   color: #8d8982;
 }
 
+/* What clients said: the quote set large, who said it in the margin. Sits
+   straight under the work, so it needs less air above. */
+.s-words {
+  padding-top: 0;
+}
+
+.s-rows--quotes li {
+  padding: 22px 0 26px;
+}
+
+.s-rows--quotes blockquote {
+  grid-column: 1 / span 7;
+  margin: 0;
+  font-size: clamp(22px, calc(var(--u) * 2.6), 46px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: pretty;
+}
+
+.s-rows--quotes blockquote p {
+  color: var(--text);
+}
+
+.s-rows--quotes > li > p.s-mono {
+  grid-column: 8 / span 3;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 /* Hairline rows: number, name, the one thing worth knowing about it. */
 .s-rows {
   position: relative;
@@ -2077,6 +2136,8 @@ html[data-surface='site'] .h2 {
     animation: s-cell-in 0.8s var(--ease) calc(0.35s + var(--i) * 70ms) backwards;
   }
   .s-nav[data-hidden='true'] .s-rail-spine { transform: translateY(101%); }
+  /* Except "Start a project": it stays put, so the way to get in touch is always one tap away. */
+  .s-nav[data-hidden='true'] .s-rail-spine:last-child { transform: none; }
   .s-rail-spine:active { filter: brightness(1.12); }
   .s-rail-spine .t { transition: transform 0.25s var(--ease); }
   .s-rail-spine:active .t { transform: translateY(-3px); }
@@ -2103,7 +2164,7 @@ html[data-surface='site'] .h2 {
   .s-head .s-display { font-size: calc(var(--u) * 15); }
   .s-hero h1 .l:nth-child(3) { padding-left: 0; }
   .s-hero-slot { width: calc(var(--u) * 86); top: 36%; transform: translate(-50%, -50%); }
-  .s-hero-foot > p { grid-column: 1 / -1; margin-bottom: 18px; }
+  .s-hero-say { grid-column: 1 / -1; margin-bottom: 22px; }
   .s-pick { grid-column: 1 / -1; }
 
   .s-work-top > :first-child,
@@ -2115,6 +2176,9 @@ html[data-surface='site'] .h2 {
   .s-say > .s-mono,
   .s-say-big,
   .s-rows { grid-column: 1 / -1; }
+  .s-rows--quotes blockquote,
+  .s-rows--quotes > li > p.s-mono { grid-column: 1 / -1; }
+  .s-rows--quotes > li > p.s-mono { margin-top: 12px; }
   .s-rows li { grid-template-columns: 2.4rem minmax(0, 1fr); row-gap: 4px; }
   .s-rows h3 { grid-column: 2; }
   .s-rows p,
@@ -2340,6 +2404,17 @@ html[data-surface='site'] .page-head .lede {
 
 .s-form .field:focus-within {
   border-top-color: var(--text);
+  box-shadow: 0 -1px 0 var(--text);
+}
+
+/* The field an error is about: its rule turns the accent until it's fixed. */
+.s-form .field:has([aria-invalid='true']) {
+  border-top-color: var(--accent);
+  box-shadow: 0 -1px 0 var(--accent);
+}
+
+@media (pointer: coarse) {
+  .s-form .field .pick-opt { min-height: 44px; }
 }
 
 .s-form .field label {
@@ -2391,7 +2466,7 @@ html[data-surface='site'] .page-head .lede {
   font: inherit;
   letter-spacing: inherit;
   text-transform: none;
-  color: #a39f97;
+  color: var(--dim);
   cursor: pointer;
   transition: color 0.25s;
 }
@@ -2436,7 +2511,7 @@ html[data-surface='site'] .page-head .lede {
 }
 
 .s-form .field ::placeholder {
-  color: #a39f97;
+  color: var(--dim);
   opacity: 1;
 }
 
@@ -2635,6 +2710,11 @@ html[data-surface='site'] .s-form .field :focus-visible {
   font-size: clamp(17px, calc(var(--u) * 1.5), 24px);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+.s-sent-book {
+  margin-top: 26px;
+  animation: s-sent-in 0.7s var(--ease) 0.7s both;
 }
 
 .s-sent-note {

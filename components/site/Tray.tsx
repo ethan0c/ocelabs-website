@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { setShape, shapeOf } from '@/lib/shapes';
+import { OPEN_WORK, setShape, shapeOf } from '@/lib/shapes';
+import { scrollTo } from '@/components/SmoothScroll';
 import Phone from './Phone';
 import AdaReel from './scenes/AdaReel';
 import Film from './scenes/Film';
@@ -68,6 +69,19 @@ export default function Tray({ items }: { items: TrayItem[] }) {
     fine.addEventListener('change', sync);
     return () => fine.removeEventListener('change', sync);
   }, []);
+
+  // A name clicked in the hero list opens that project here, and the tray scrolls into view.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const i = items.findIndex((it) => it.name === (e as CustomEvent<string>).detail);
+      if (i < 0) return;
+      setOpen(i);
+      const el = shelf.current?.closest('section') ?? shelf.current;
+      if (el) scrollTo(el);
+    };
+    window.addEventListener(OPEN_WORK, go);
+    return () => window.removeEventListener(OPEN_WORK, go);
+  }, [items]);
 
   // The shape takes on whichever project is open, once the visitor opens one.
   const first = useRef(true);

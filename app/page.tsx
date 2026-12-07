@@ -9,7 +9,7 @@ import Arrow from '@/components/site/Arrow';
 
 const title = 'OCE Labs — Brand, website and app design studio';
 const description =
-  'A two-person studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch.';
+  'A small studio for founders and small businesses. We give websites a look and feel of their own, and design brands and build websites and apps, from first idea to launch.';
 
 export const metadata: Metadata = {
   title,
@@ -24,12 +24,32 @@ export const metadata: Metadata = {
  */
 const steps = [
   { name: 'Domain and hosting', desc: 'We register the domain in your name and set up the hosting.' },
-  { name: 'Design', desc: 'We work through the look and feel with you, with two rounds of feedback.' },
+  { name: 'Design', desc: 'We work out how it should look and feel together. There are two rounds of feedback.' },
   { name: 'Build', desc: 'We build websites, web apps, and iPhone and Android apps.' },
   { name: 'Setup', desc: 'Forms, booking, business email and visitor stats are ready at launch.' },
   { name: 'Search', desc: 'We make the site easy for Google to find and submit it when it goes live.' },
   { name: 'Launch', desc: 'We agree on a date up front and usually go live the day you approve the work.' },
   { name: 'Upkeep', desc: 'We fix issues for 30 days after launch. Monthly support is optional after that.' },
+];
+
+/* What clients said, in their own words (spelling fixed, one word starred out, nothing reworded). */
+const words = [
+  { quote: 'Had a peek at the website, u cooked 🔥', who: 'AxDflicks', what: 'Photo studio' },
+  {
+    quote: 'Super fast, and brought my vision to life. I love my website and talk about it everywhere.',
+    who: 'Ada Palm',
+    what: 'Marketing consultancy',
+  },
+  {
+    quote: 'I love how professional and clean it looks. You did an amazing job.',
+    who: 'Concepta',
+    what: 'IT and cybersecurity',
+  },
+  {
+    quote: "Bro, I've been seeing the little changes you've been pushing. The site looks so s*xy.",
+    who: 'AxDflicks',
+    what: 'Photo studio',
+  },
 ];
 
 const count = String(featured.length).padStart(2, '0');
@@ -51,7 +71,15 @@ export default function HomePage() {
           </span>
         </h1>
         <div className="s-grid s-hero-foot">
-          <p>We&apos;re a two-person studio. We design brands, build websites and apps, and help get them out into the world.</p>
+          <div className="s-hero-say">
+            <p>
+              For founders and small businesses. We design brands and build websites and apps, and you talk directly
+              with the people who make them.
+            </p>
+            <Link href="/contact" className="s-hero-cta">
+              Start a project <Arrow />
+            </Link>
+          </div>
           <ShapePicker />
         </div>
       </section>
@@ -64,7 +92,7 @@ export default function HomePage() {
             </h2>
           </Reveal>
           <p className="s-mute">
-            A photo studio, a student planner, a fitness app and more. Each one called for something different.
+            A photo studio, a consultancy, two apps and an engineering firm. Five projects, five different looks.
           </p>
         </div>
         <WorkTray projects={featured} />
@@ -73,12 +101,32 @@ export default function HomePage() {
         </Link>
       </section>
 
+      <section className="s-grid s-say s-words" aria-labelledby="clients-k">
+        <h2 className="s-mono s-mute" id="clients-k">
+          (Clients)
+        </h2>
+        <Reveal as="ul" kind="rows" className="s-rows s-rows--quotes">
+          {words.map(({ quote, who, what }) => (
+            <li key={quote}>
+              <blockquote>
+                <p>&ldquo;{quote}&rdquo;</p>
+              </blockquote>
+              <p className="s-mono">
+                {who}
+                <br />
+                <span className="s-mute">{what}</span>
+              </p>
+            </li>
+          ))}
+        </Reveal>
+      </section>
+
       <section className="s-grid s-say" id="studio">
         <p className="s-mono s-mute">(Studio)</p>
         <Reveal className="s-say-big">
           <p>
-            We handle the domain, design, build, forms, email and launch. We&apos;re still here after it goes live.{' '}
-            <span>You work with the same two people from start to finish.</span>
+            Tell us what you&apos;re trying to make. We&apos;ll design it, build it, get it live and help look after it.{' '}
+            <span>You&apos;ll speak directly with the people doing the work.</span>
           </p>
         </Reveal>
         <Reveal as="ul" kind="rows" className="s-rows">

@@ -13,7 +13,7 @@ const STUDIO = `${SITE}/#studio`;
 const WEBSITE = `${SITE}/#website`;
 
 export const DESCRIPTION =
-  'OCE Labs is a two-person studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch.';
+  'OCE Labs is a small studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch.';
 
 export const studio = {
   '@type': 'Organization',

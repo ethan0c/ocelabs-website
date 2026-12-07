@@ -10,6 +10,22 @@ const ENDPOINT = '/api/inquiry';
 const BUDGETS = ['Not sure yet', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'];
 
 type Note = { kind: 'error' | 'ok'; text: string } | null;
+type Field = 'name' | 'email' | 'message';
+
+/** Where this visitor came from: the page with the form, the page they first opened (with its utm_ tags) and the site that linked them here. */
+function whereFrom() {
+  const first = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const landing = new URL(first?.name || location.href);
+  let referrer = '';
+  try {
+    const r = new URL(document.referrer);
+    if (r.host !== location.host) referrer = r.host.replace(/^www\./, '');
+  } catch {
+    /* no referrer */
+  }
+  const utm = [...landing.searchParams].filter(([k]) => k.startsWith('utm_'));
+  return { page: location.pathname, landing: landing.pathname, referrer, utm: new URLSearchParams(utm).toString() };
+}
 
 export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] }) {
   const [name, setName] = useState('');
@@ -22,23 +38,26 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
   const [leaving, setLeaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [note, setNote] = useState<Note>(null);
+  // The field the error is about: marked invalid, described by the error, and given focus.
+  const [bad, setBad] = useState<Field | null>(null);
+  const [book, setBook] = useState('');
+
+  const fail = (field: Field, text: string) => {
+    setNote({ kind: 'error', text });
+    setBad(field);
+    document.getElementById(field)?.focus();
+  };
+  const flag = (field: Field) =>
+    bad === field ? { 'aria-invalid': true as const, 'aria-describedby': 'form-note' } : {};
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setNote(null);
+    setBad(null);
 
-    if (!name.trim()) {
-      setNote({ kind: 'error', text: 'Please add your name.' });
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setNote({ kind: 'error', text: 'Please enter a valid email address.' });
-      return;
-    }
-    if (!message.trim()) {
-      setNote({ kind: 'error', text: 'Please add a message.' });
-      return;
-    }
+    if (!name.trim()) return fail('name', 'Please add your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('email', 'Please enter a valid email address.');
+    if (!message.trim()) return fail('message', 'Please add a message.');
 
     setSending(true);
     // Sending shows for at least a beat, so a fast reply doesn't flicker past it.
@@ -50,6 +69,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
       body.append('message', message);
       body.append('budget', budget);
       body.append('website', hp);
+      for (const [k, v] of Object.entries(whereFrom())) if (v) body.append(k, v);
 
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -58,6 +78,8 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
       });
 
       if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { book?: string };
+        if (data.book) setBook(data.book);
         await beat;
         setLeaving(true);
         window.setTimeout(() => setSent(true), 520);
@@ -104,9 +126,14 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
             </div>
           ))}
         </dl>
+        {book && (
+          <a className="s-sent-book" href={book} target="_blank" rel="noopener noreferrer">
+            Book a 30-minute call now <span aria-hidden="true">&rarr;</span>
+          </a>
+        )}
         <p className="s-sent-note">
-          One of us will reply within a day, from hello@ocelabs.xyz. If it hasn&apos;t arrived by tomorrow, have a
-          look in spam.
+          {book ? 'Or wait for our reply' : 'One of us will reply'} within a day, from hello@ocelabs.xyz. If it
+          hasn&apos;t arrived by tomorrow, have a look in spam.
         </p>
       </div>
     );
@@ -128,6 +155,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           autoComplete="name"
           placeholder="Your name"
           value={name}
+          {...flag('name')}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
@@ -141,6 +169,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           autoComplete="email"
           placeholder="you@company.com"
           value={email}
+          {...flag('email')}
           onChange={(e) => setEmail(e.target.value)}
         />
       </div>
@@ -153,6 +182,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           rows={5}
           placeholder="Tell us a little about your project"
           value={message}
+          {...flag('message')}
           onChange={(e) => setMessage(e.target.value)}
         />
       </div>
@@ -186,7 +216,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
         <i className="s-send-bar" aria-hidden="true" />
       </button>
 
-      <p className="form-note" data-kind={note?.kind} role="status" aria-live="polite">
+      <p className="form-note" id="form-note" data-kind={note?.kind} role="status" aria-live="polite">
         {note?.text}
       </p>
 

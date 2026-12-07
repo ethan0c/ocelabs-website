@@ -1,9 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
+import { SHAPES, getShape, onShape, setShape, openWork } from '@/lib/shapes';
 
-/** The hero's project list. Pointing at a name turns the shape into that project. */
+/** The hero's project list. Pointing at a name turns the shape into that project; clicking it opens that project in the work tray below. */
 export default function ShapePicker() {
   const current = useSyncExternalStore(onShape, getShape, () => 0);
 
@@ -20,7 +20,17 @@ export default function ShapePicker() {
           const pick = () => setShape(j + 1, true);
           return (
             <li key={s.name}>
-              <button type="button" aria-pressed={current === j + 1} onMouseEnter={pick} onFocus={pick} onClick={pick}>
+              <button
+                type="button"
+                aria-pressed={current === j + 1}
+                aria-label={`${s.name}: see the project`}
+                onMouseEnter={pick}
+                onFocus={pick}
+                onClick={() => {
+                  pick();
+                  openWork(s.name);
+                }}
+              >
                 <i>{String(j + 1).padStart(2, '0')}</i>
                 {s.name}
               </button>

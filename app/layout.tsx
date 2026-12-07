@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://ocelabs.xyz'),
   title: 'OCE Labs',
   description:
-    'A two-person studio that gives websites a look and feel of their own. Brands, websites and apps, from first idea to launch.',
+    'A small studio that gives websites a look and feel of their own. Brands, websites and apps, from first idea to launch.',
   /* Favicon and Apple touch icon come from app/icon.png and app/apple-icon.png,
      both cut from public/brand/oce-icon.png. */
   ...share(

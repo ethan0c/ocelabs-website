@@ -62,3 +62,9 @@ export function onShape(fn: Listener) {
     listeners.delete(fn);
   };
 }
+
+/** Opens a project in the work tray and brings the tray into view (from the hero list). The tray listens for it. */
+export const OPEN_WORK = 'oce:open-work';
+export function openWork(name: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_WORK, { detail: name }));
+}
