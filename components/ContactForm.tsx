@@ -18,6 +18,8 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
   const [budget, setBudget] = useState(budgets[0]);
   const [hp, setHp] = useState('');
   const [sending, setSending] = useState(false);
+  // The form steps out (leaving) before the thank-you steps in (sent).
+  const [leaving, setLeaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [note, setNote] = useState<Note>(null);
 
@@ -39,6 +41,8 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
     }
 
     setSending(true);
+    // Sending shows for at least a beat, so a fast reply doesn't flicker past it.
+    const beat = new Promise((r) => setTimeout(r, 900));
     try {
       const body = new FormData();
       body.append('name', name);
@@ -54,7 +58,9 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
       });
 
       if (res.ok) {
-        setSent(true);
+        await beat;
+        setLeaving(true);
+        window.setTimeout(() => setSent(true), 520);
         return;
       }
 
@@ -71,18 +77,43 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
   };
 
   if (sent) {
+    const first = name.trim().split(/\s+/)[0];
+    const rows: [string, string][] = [
+      ['To', 'hello@ocelabs.xyz'],
+      ['Reply to', email],
+      ...(budget ? [['Budget', budget] as [string, string]] : []),
+    ];
     return (
-      <div role="status">
-        <p className="h2">Thanks for getting in touch.</p>
-        <p className="lede" style={{ marginTop: '0.75rem' }}>
-          One of us will reply within a day.
+      <div className="s-sent" role="status">
+        <p className="s-sent-k s-mono">
+          <i aria-hidden="true" /> Sent
+        </p>
+        <h3 className="s-sent-title">
+          <span className="l">
+            <span>Thanks, {first}.</span>
+          </span>{' '}
+          <span className="l">
+            <span>It&apos;s with us.</span>
+          </span>
+        </h3>
+        <dl className="s-sent-rows">
+          {rows.map(([k, v], i) => (
+            <div key={k} style={{ '--i': i } as React.CSSProperties}>
+              <dt className="s-mono">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="s-sent-note">
+          One of us will reply within a day, from hello@ocelabs.xyz. If it hasn&apos;t arrived by tomorrow, have a
+          look in spam.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate aria-busy={sending} data-leaving={leaving || undefined}>
       {/* Honeypot. Hidden from people; bots fill every field. */}
       <div className="hp" aria-hidden="true">
         <label htmlFor="website">Website</label>
@@ -143,8 +174,16 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
         </span>
       </div>
 
-      <button type="submit" className="block block--primary" disabled={sending}>
-        {sending ? 'Sending' : 'Send'} <span className="arrow" aria-hidden="true">&rarr;</span>
+      <button type="submit" className="block block--primary s-send" data-sending={sending} disabled={sending}>
+        {/* The word turns over to Sending; the arrow keeps leaving, and a line runs along the foot. */}
+        <span className="s-send-t">
+          <span aria-hidden={sending}>Send</span>
+          <span aria-hidden={!sending}>Sending</span>
+        </span>
+        <span className="arrow" aria-hidden="true">
+          &rarr;
+        </span>
+        <i className="s-send-bar" aria-hidden="true" />
       </button>
 
       <p className="form-note" data-kind={note?.kind} role="status" aria-live="polite">

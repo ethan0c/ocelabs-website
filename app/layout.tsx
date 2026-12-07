@@ -7,6 +7,7 @@ import { share } from '@/lib/share';
 import SurfaceSync from '@/components/site/Surface';
 import SiteNav from '@/components/site/SiteNav';
 import SiteFooter from '@/components/site/SiteFooter';
+import MarkBands from '@/components/site/MarkBands';
 import JsonLd from '@/components/JsonLd';
 import { studio, website } from '@/lib/seo';
 
@@ -61,14 +62,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Same rule as isTool in lib/surface.ts, applied before first paint so
             those pages never flash at the site's display sizes. Also drops the
-            theme choice older visits may have stored. */}
+            theme choice older visits may have stored, and on the first page of
+            a visit (not the tools, not with reduced motion) turns on the intro:
+            <Intro /> below, which is pure CSS so it covers the very first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{localStorage.removeItem('theme');if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))document.documentElement.setAttribute('data-tool','');}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!sessionStorage.getItem('oce-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-intro','');sessionStorage.setItem('oce-intro','1');setTimeout(function(){d.removeAttribute('data-intro')},2200);}}catch(e){}})();`,
           }}
         />
       </head>
       <body>
+        <div className="s-intro" aria-hidden="true">
+          <MarkBands />
+        </div>
         <JsonLd graph={[studio, website]} />
         <SmoothScroll />
         <SurfaceSync />

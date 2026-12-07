@@ -14,6 +14,7 @@ import Logo from "@/components/Logo";
 import { scrollTo } from "@/components/SmoothScroll";
 import { LOCKUP_WIDTH, LOGO_SIZE, MARK_PATH } from "@/lib/logo";
 import { isTool } from "@/lib/surface";
+import MarkBands from "./MarkBands";
 import ProfileButton from "@/components/ProfileButton";
 
 /** The logo's height, in px. */
@@ -51,7 +52,22 @@ const spines: Spine[] = [
 ];
 
 /** A page turn in progress: the spine it started from, and where that sat on screen. */
-type Turn = Spine & { from: DOMRect; down: boolean };
+type Turn = Spine & {
+  from: DOMRect;
+  /** Which way the cover pulls back off the new page. */
+  exit: "right" | "down" | "up";
+  /** Home: the ink of the intro, with the mark drawing in. */
+  mark?: boolean;
+};
+
+/** Home, as a page turn: the intro's ink. */
+const HOME: Spine = { href: "/", label: "", no: "", c: "#161514", t: "#efede8" };
+
+const EXIT = {
+  right: "inset(0px 0px 0px 100%)",
+  down: "inset(100% 0px 0px 0px)",
+  up: "inset(0px 0px 100% 0px)",
+};
 
 const plainClick = (e: React.MouseEvent) =>
   !e.defaultPrevented &&
@@ -274,7 +290,7 @@ export default function SiteNav() {
     setTurn({
       ...s,
       from: e.currentTarget.getBoundingClientRect(),
-      down: phone,
+      exit: phone ? "down" : "right",
     });
   };
 
@@ -295,16 +311,9 @@ export default function SiteNav() {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         delete nav.dataset.instant;
-        const down = el.dataset.down === "true";
+        const exit = (el.dataset.exit ?? "right") as Turn["exit"];
         el.animate(
-          [
-            { clipPath: "inset(0px 0px 0px 0px)" },
-            {
-              clipPath: down
-                ? "inset(100% 0px 0px 0px)"
-                : "inset(0px 0px 0px 100%)",
-            },
-          ],
+          [{ clipPath: "inset(0px 0px 0px 0px)" }, { clipPath: EXIT[exit] }],
           { duration: CLOSE_MS, easing: TURN_EASE, fill: "forwards" },
         ).finished.then(
           () => setTurn(null),
@@ -368,9 +377,17 @@ export default function SiteNav() {
       setMark3D(true);
       return;
     }
+    const from = e.currentTarget.getBoundingClientRect();
     first.current = window.setTimeout(() => {
       first.current = 0;
-      router.push("/");
+      if (window.location.pathname === "/") return scrollTo(0);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return router.push("/");
+      if (turn) return;
+      setOpenOn(null);
+      router.prefetch("/");
+      // Home opens out of the name in the intro's ink, and lifts off upward.
+      setTurn({ ...HOME, from, exit: "up", mark: true });
     }, DOUBLE);
   };
 
@@ -478,11 +495,18 @@ export default function SiteNav() {
           ref={cover}
           className="s-turn"
           aria-hidden="true"
-          data-down={turn.down}
+          data-exit={turn.exit}
+          data-mark={turn.mark || undefined}
           style={{ "--c": turn.c, "--t": turn.t } as React.CSSProperties}
         >
-          <span className="s-turn-no s-mono">{turn.no}</span>
-          <span className="s-turn-label">{turn.label}</span>
+          {turn.mark ? (
+            <MarkBands />
+          ) : (
+            <>
+              <span className="s-turn-no s-mono">{turn.no}</span>
+              <span className="s-turn-label">{turn.label}</span>
+            </>
+          )}
         </div>
       )}
     </nav>
