@@ -10,6 +10,8 @@ import { SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
  * One sphere, pushed around by noise in the vertex shader. Each project sets
  * how deep, how busy, how twisted and what colour; moving between two
  * projects just eases the numbers, so the form morphs rather than swaps.
+ * Pointing at it presses it in a little; pressing on it (a click held, a
+ * finger) dents it properly, and it wobbles back like jelly when let go.
  */
 const NOISE = /* glsl */ `
 vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
@@ -27,9 +29,12 @@ float snoise(vec3 v){ const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4
 
 const VERT = /* glsl */ `
 uniform float uTime, uFreq, uAmp, uTwist, uSteps; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
+// Where a finger or the pointer is pressing (a point on the unit sphere) and how hard: a dent there, the jelly bulging a little around it.
+uniform vec3 uTouch; uniform float uPress;
+float dent(vec3 p){ float d = distance(p, uTouch); return uPress * (exp(-d * d * 7.) * .42 - exp(-pow(d - .75, 2.) * 14.) * .1); }
 float disp(vec3 p){ float n = snoise(p * uFreq + vec3(0., uTime * .13, uTime * .07)); n += .22 * snoise(p * uFreq * 2.1 - vec3(uTime * .09)); n /= 1.22;
   float q = floor(n * uSteps + .5) / max(uSteps, 1.); n = mix(n, q, step(.5, uSteps)); return n * uAmp; }
-vec3 warp(vec3 p){ float d = disp(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
+vec3 warp(vec3 p){ float d = disp(p) - dent(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
 void main(){ vec3 n = normalize(position); vec3 t = normalize(cross(n, vec3(.0, 1., .0) + vec3(.013, 0., .007))); vec3 b = cross(n, t); float e = .012;
   // The surface moves, so its normals are measured from two neighbours.
   vec3 p0 = warp(n), p1 = warp(normalize(n + t * e)), p2 = warp(normalize(n + b * e)); vec3 nn = normalize(cross(p1 - p0, p2 - p0)); if (dot(nn, p0) < 0.) nn = -nn;
@@ -111,6 +116,8 @@ export default function ShapeCanvas() {
         uA: { value: new THREE.Color(first.a) },
         uB: { value: new THREE.Color(first.b) },
         uC: { value: new THREE.Color(first.c) },
+        uTouch: { value: new THREE.Vector3(0, 0, 1) },
+        uPress: { value: 0 },
       },
       vertexShader: NOISE + VERT,
       fragmentShader: FRAG,
@@ -163,11 +170,39 @@ export default function ShapeCanvas() {
     let my = 0;
     let px = 0;
     let py = 0;
+    // The pointer's last place on screen (-1: none), and whether it is pressed.
+    let cx = -1;
+    let cy = -1;
+    let down = false;
     const onMove = (e: PointerEvent) => {
       mx = (e.clientX / window.innerWidth) * 2 - 1;
       my = (e.clientY / window.innerHeight) * 2 - 1;
+      cx = e.clientX;
+      cy = e.clientY;
+    };
+    const onDown = (e: PointerEvent) => {
+      onMove(e);
+      down = true;
+    };
+    const onUp = (e: PointerEvent) => {
+      down = false;
+      // A finger that has lifted is not hovering anywhere.
+      if (e.pointerType !== 'mouse') cx = cy = -1;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onUp, { passive: true });
+
+    // Touching it: the point under the pointer, found on the blob's sphere,
+    // and a springy press that dents it there and wobbles back when let go.
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const ball = new THREE.Sphere();
+    const hit = new THREE.Vector3();
+    const touch = new THREE.Vector3(0, 0, 1);
+    let press = 0;
+    let pressV = 0;
 
     const resize = () => {
       renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -218,6 +253,24 @@ export default function ShapeCanvas() {
       if (!still) U.uTime.value += dt;
       rot += (spin - rot) * k * 0.6;
       blob.rotation.set(py * 0.35 + 0.15, rot + U.uTime.value * 0.12 + px * 0.5 - (1 - intro) * 1.4, 0);
+
+      let onIt = false;
+      if (!still && cx >= 0) {
+        blob.updateMatrixWorld();
+        ndc.set((cx / window.innerWidth) * 2 - 1, -((cy / window.innerHeight) * 2 - 1));
+        ray.setFromCamera(ndc, camera);
+        ball.set(blob.position, blob.scale.x);
+        if (ray.ray.intersectSphere(ball, hit)) {
+          onIt = true;
+          blob.worldToLocal(hit).normalize();
+          touch.lerp(hit, 1 - Math.exp(-dt * 14)).normalize();
+        }
+      }
+      pressV += ((onIt ? (down ? 1 : 0.3) : 0) - press) * 120 * dt;
+      pressV *= Math.exp(-dt * 10);
+      press += pressV * dt;
+      U.uTouch.value.copy(touch);
+      U.uPress.value = press;
       renderer.render(scene, camera);
       canvas.dataset.ready = 'true';
     };
@@ -227,6 +280,9 @@ export default function ShapeCanvas() {
       gsap.ticker.remove(frame);
       window.clearInterval(cycle);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('resize', resize);
       offShape();
       geometry.dispose();
