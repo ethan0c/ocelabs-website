@@ -8,15 +8,16 @@
    ─────────────────────────────────────────────────────────────── */
 
 html[data-surface='site'] {
-  --bg: #efede8;
-  --text: #161514;
-  /* 4.8:1 on the paper. Carries captions, labels and every second line. */
-  --dim: #6b6760;
-  --line: rgba(22, 21, 20, 0.16);
-  --line-strong: rgba(22, 21, 20, 0.48);
+  --bg: #f3f4f6;
+  --text: #0c0d10;
+  /* 6.2:1 on the paper. Carries captions, labels and every second line. */
+  --dim: #5c5f68;
+  --line: rgba(12, 13, 16, 0.16);
+  --line-strong: rgba(12, 13, 16, 0.48);
   /* Used twice on the whole site: the dot beside the chosen project and the
      badge that follows the pointer. Anywhere else it stops meaning anything. */
-  --accent: #ff4a1c;
+  --accent: #2a3dff;
+  --on-accent: #ffffff;
 
   --pad: clamp(18px, calc(var(--u) * 2.4), 40px);
   --gutter: var(--pad);
@@ -93,7 +94,7 @@ html[data-surface='site'] :focus-visible {
   margin: -42px 0 0 -42px;
   border-radius: 50%;
   background: var(--accent);
-  color: #161514;
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   transform: translate(var(--cx, -200px), var(--cy, -200px)) scale(var(--cs, 0));
@@ -171,12 +172,12 @@ html[data-surface='site'] main > :first-child {
 }
 
 .s-nav[data-dark='true'] .s-nav-plate {
-  color: #efede8;
+  color: #f3f4f6;
 }
 
 .s-nav[data-top='false'][data-dark='true'] .s-nav-plate {
-  background: #161514;
-  box-shadow: 0 0 0 1px rgba(239, 237, 232, 0.2);
+  background: #0c0d10;
+  box-shadow: 0 0 0 1px rgba(243, 244, 246, 0.2);
 }
 
 .s-nav[data-hidden='true'] .s-nav-plate {
@@ -218,7 +219,7 @@ html[data-surface='site'] main > :first-child {
   color: var(--t);
   font: inherit;
   text-decoration: none;
-  box-shadow: -1px 0 0 rgba(22, 21, 20, 0.5);
+  box-shadow: -1px 0 0 rgba(12, 13, 16, 0.5);
   cursor: pointer;
   transition: width 0.5s var(--ease);
 }
@@ -279,8 +280,8 @@ html[data-surface='site'] main > :first-child {
 .s-rail-menu {
   position: absolute;
   inset: 0;
-  --c: #161514;
-  --t: #efede8;
+  --c: #0c0d10;
+  --t: #f3f4f6;
 }
 
 /* The mark at the top of the Menu spine, once the name has gone: it drops
@@ -294,7 +295,7 @@ html[data-surface='site'] main > :first-child {
   height: 62px;
   display: grid;
   place-items: center;
-  color: #efede8;
+  color: #f3f4f6;
   touch-action: manipulation;
   user-select: none;
   opacity: 0;
@@ -373,7 +374,7 @@ html[data-surface='site'] main > :first-child {
 
 /* Over the footer, the same black, so it keeps an edge. */
 .s-nav[data-dark='true'] .s-rail-menu {
-  box-shadow: -1px 0 0 rgba(239, 237, 232, 0.18);
+  box-shadow: -1px 0 0 rgba(243, 244, 246, 0.18);
 }
 
 /* Folded: the spines wait just off the edge, under the Menu spine, and come
@@ -392,7 +393,7 @@ html[data-surface='site'] main > :first-child {
   position: fixed;
   inset: 0;
   z-index: 19;
-  background: rgba(22, 21, 20, 0.32);
+  background: rgba(12, 13, 16, 0.32);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s;
@@ -429,8 +430,8 @@ html[data-intro] .s-intro {
   z-index: 60;
   display: grid;
   place-items: center;
-  background: #161514;
-  color: #efede8;
+  background: #0c0d10;
+  color: #f3f4f6;
   pointer-events: none;
   will-change: transform;
 }
@@ -617,12 +618,12 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   padding: 0;
   border: 0;
   background: radial-gradient(ellipse 85% 75% at 50% -8%, #3d3a36 0%, #1e1c1a 52%, #0c0b0a 100%);
-  color: #efede8;
+  color: #f3f4f6;
   animation: s-logo3d-in 0.4s var(--ease) both;
 }
 
 .s-logo3d::backdrop {
-  background: #161514;
+  background: #0c0d10;
 }
 
 .s-logo3d canvas {
@@ -833,7 +834,7 @@ main:focus {
   padding: 0 18px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--text);
+  color: var(--on-accent);
   font-weight: 500;
   transition: background 0.25s;
 }
@@ -1047,7 +1048,7 @@ main:focus {
 }
 
 .s-spine + .s-spine {
-  box-shadow: -1px 0 0 rgba(22, 21, 20, 0.5);
+  box-shadow: -1px 0 0 rgba(12, 13, 16, 0.5);
 }
 
 .s-spine[data-open='true'] {
@@ -1835,7 +1836,7 @@ main:focus {
 @media (max-width: 800px) {
   .s-shelf { flex-direction: column; height: auto; min-height: 0; }
   .s-spine { flex: none; }
-  .s-spine + .s-spine { box-shadow: 0 -1px 0 rgba(22, 21, 20, 0.5); }
+  .s-spine + .s-spine { box-shadow: 0 -1px 0 rgba(12, 13, 16, 0.5); }
   /* Relative, not static, so the name and panel sit above a spine's picture (Semli's sky, Helthy's glow). */
   .s-spine > button { position: relative; display: flex; align-items: baseline; gap: 14px; padding: 14px var(--pad) 10px; text-align: left; }
   .s-spine > button .n,
@@ -1899,7 +1900,7 @@ main:focus {
 }
 
 .s-say-big span {
-  color: #8d8982;
+  color: #898c94;
 }
 
 /* What clients said: the quote set large, who said it in the margin. Sits
@@ -2046,8 +2047,8 @@ html[data-surface='site'] .h2 {
 .s-footer {
   position: relative;
   z-index: 2;
-  background: #161514;
-  color: #efede8;
+  background: #0c0d10;
+  color: #f3f4f6;
   padding: 0 var(--pad) 22px;
   display: flex;
   flex-direction: column;
@@ -2071,7 +2072,7 @@ html[data-surface='site'] .h2 {
 
 .s-footer-k {
   margin-top: 110px;
-  color: #8d8982;
+  color: #898c94;
 }
 
 .s-footer-ask {
@@ -2094,7 +2095,7 @@ html[data-surface='site'] .h2 {
   gap: 10px 24px;
   margin-top: clamp(20px, 4svh, 54px);
   padding-top: 14px;
-  border-top: 1px solid rgba(239, 237, 232, 0.2);
+  border-top: 1px solid rgba(243, 244, 246, 0.2);
 }
 
 .s-footer[data-asking='false'] .s-footer-bar {
@@ -2339,7 +2340,7 @@ html[data-surface='site'] .page-head .lede {
   overflow: hidden;
   padding: 6cqw 6cqw 4cqw;
   background: #d9d5f0;
-  color: #161514;
+  color: #0c0d10;
 }
 
 .s-field figure {

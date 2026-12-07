@@ -6,7 +6,7 @@ function inkOn(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const l = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return l > 0.2 ? '#161514' : '#f4f1ea';
+  return l > 0.2 ? '#0c0d10' : '#f3f4f6';
 }
 
 /**
@@ -15,7 +15,7 @@ function inkOn(hex: string) {
  */
 export default function WorkTray({ projects }: { projects: Project[] }) {
   const items: TrayItem[] = projects.map((p) => {
-    const pigment = p.pigment ?? p.ground?.[0] ?? p.phones?.colors[0] ?? '#6b6760';
+    const pigment = p.pigment ?? p.ground?.[0] ?? p.phones?.colors[0] ?? '#5c5f68';
     return {
       name: p.name,
       desc: p.desc,

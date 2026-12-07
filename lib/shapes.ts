@@ -25,7 +25,7 @@ export type Shape = {
 };
 
 export const SHAPES: Shape[] = [
-  { name: 'OCE Labs', a: '#c9c4ba', b: '#fbf9f5', c: '#ff4a1c', freq: 0.8, amp: 0.3, twist: 1.0, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 0.9, rim: 0.22 },
+  { name: 'OCE Labs', a: '#c5c8cf', b: '#fafbfc', c: '#2a3dff', freq: 0.8, amp: 0.3, twist: 1.0, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 0.9, rim: 0.22 },
   { name: 'AxDflicks', a: '#c3271b', b: '#18110f', c: '#ffffff', freq: 1.7, amp: 0.15, twist: 2.4, steps: 0, stripe: 0.95, sN: 7, sW: 0.16, gloss: 0.55, rim: 0.1 },
   { name: 'Ada Palm', a: '#0c0b0b', b: '#6ebc1a', c: '#dff5b8', freq: 0.7, amp: 0.36, twist: 1.3, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 1.6, rim: 0.85 },
   // Their lavender sky, the clouds catching the light at the rim.

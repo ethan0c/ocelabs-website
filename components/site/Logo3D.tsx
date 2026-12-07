@@ -15,7 +15,7 @@ import { MARK_PATH, WORDMARK_PATH } from '@/lib/logo';
  * overhead. Its reflection is the band of light that slides over the
  * lacquer as the card tips back, and it lights the tops of the mark's bands
  * and leaves their undersides in shade. A graded sweep in front gives the
- * face a soft sheen, brightest at its top, two thin orange strips behind catch the edge as it
+ * face a soft sheen, brightest at its top, two thin cobalt strips behind catch the edge as it
  * turns, and the card floats over its own soft shadow on the floor below.
  *
  * Every surface is shaded smoothly across its curves and crisply at its
@@ -83,7 +83,7 @@ function emboss(d: string) {
 /**
  * The studio the card reflects, rendered once into an environment map: a
  * dark room with one big softbox overhead, a dim graded sweep in front, two
- * orange strips behind and a faint bounce off the floor.
+ * cobalt strips behind and a faint bounce off the floor.
  */
 function studio() {
   const room = new THREE.Scene();
@@ -117,9 +117,9 @@ function studio() {
   panel(14, 7, '#ffffff', 1.5, [0, 1.6, 8], fall); // a graded sweep in front
   // Low in front, what the face itself reflects head on: a soft sheen, bright at the top of the card, dark at its foot.
   panel(9, 3.2, '#ffffff', 3.2, [0, -0.7, 8], fall);
-  panel(0.5, 7, '#ff4a1c', 3.6, [-5.5, 0.5, -3.5]); // orange strips behind, left and right
-  panel(0.5, 7, '#ff4a1c', 2.2, [5.5, 0, -3.5]);
-  panel(16, 16, '#2a2622', 0.5, [0, -5, 0]); // the floor's bounce
+  panel(0.5, 7, '#2a3dff', 3.6, [-5.5, 0.5, -3.5]); // cobalt strips behind, left and right
+  panel(0.5, 7, '#2a3dff', 2.2, [5.5, 0, -3.5]);
+  panel(16, 16, '#24262c', 0.5, [0, -5, 0]); // the floor's bounce
   return { room, dispose: () => parts.forEach((p) => p.dispose()) };
 }
 
@@ -172,7 +172,7 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     // The mark on the front in pearl, about two thirds of the card across, as on the icon.
     const pearl = keep(
       new THREE.MeshPhysicalMaterial({
-        color: '#f1efea',
+        color: '#f3f4f6',
         roughness: 0.3,
         clearcoat: 0.6,
         clearcoatRoughness: 0.1,
