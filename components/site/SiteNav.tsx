@@ -65,7 +65,7 @@ export default function SiteNav() {
   return (
     <nav ref={ref} className="s-nav" aria-label="Main" data-top="true" data-hidden="false" data-dark="false">
       <Link href="/" className="s-nav-brand" aria-label="OCE Labs, home">
-        <Logo size={17} />
+        <Logo size={22} />
       </Link>
 
       <div className="s-nav-links">

@@ -2,7 +2,7 @@
  * The logo image set, rendered from the outlines in lib/logo.ts, so the PNGs
  * never drift from the logo the site draws:
  *
- *   public/brand/oce-icon.png            1024, rounded, the source of the favicon
+ *   public/brand/oce-icon.png            1024, square, the source of the favicon
  *   public/brand/oce-avatar.png          1024, square, safe under a round crop
  *   public/brand/oce-mark-{black,white}  1024, the mark alone on transparent
  *   public/brand/oce-lockup-{black,white} 2000 x 400, mark and lettering
@@ -39,8 +39,9 @@ const lockup = (x, y, scale, fill) =>
 const svg = (w, h, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
 const png = (w, h, body, file) => sharp(svg(w, h, body)).png().toFile(root + file);
 
-// The disc is 40 units across; each image places it where the set always has.
-const icon = svg(1024, 1024, ground(1024, 224) + mark(232, 232, 14, PAPER));
+// The disc is 40 units across. The icon is a sharp square with the mark large
+// in it (two thirds of the side), so it still reads in a 16px browser tab.
+const icon = svg(1024, 1024, ground(1024, 0) + mark(172, 172, 17, PAPER));
 await sharp(icon).png().toFile(root + 'public/brand/oce-icon.png');
 await sharp(icon).resize(512).png().toFile(root + 'app/icon.png');
 await sharp(icon).resize(180).png().toFile(root + 'app/apple-icon.png');
@@ -49,7 +50,9 @@ await png(1024, 1024, mark(62, 62, 22.5, INK), 'public/brand/oce-mark-black.png'
 await png(1024, 1024, mark(62, 62, 22.5, PAPER), 'public/brand/oce-mark-white.png');
 await png(2000, 400, lockup(45, 100, 5, INK), 'public/brand/oce-lockup-black.png');
 await png(2000, 400, lockup(45, 100, 5, PAPER), 'public/brand/oce-lockup-white.png');
-await png(320, 64, lockup(8, 6.4, 1.28, INK), 'public/brand/oce-workspace-logo.png');
+// Fitted to its width with 8px either side, whatever the lettering's length.
+const ws = (320 - 16) / LOCKUP_WIDTH;
+await png(320, 64, lockup(8, (64 - LOGO_SIZE * ws) / 2, ws, INK), 'public/brand/oce-workspace-logo.png');
 
 writeFileSync(
   root + 'public/logo-glyph.svg',
