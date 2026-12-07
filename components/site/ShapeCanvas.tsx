@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
 import { SHAPES, getShape, onShape, setShape } from '@/lib/shapes';
 
@@ -34,11 +35,12 @@ uniform vec3 uTouch; uniform float uPress;
 float dent(vec3 p){ float d = distance(p, uTouch); return uPress * (exp(-d * d * 7.) * .42 - exp(-pow(d - .75, 2.) * 14.) * .1); }
 float disp(vec3 p){ float n = snoise(p * uFreq + vec3(0., uTime * .13, uTime * .07)); n += .22 * snoise(p * uFreq * 2.1 - vec3(uTime * .09)); n /= 1.22;
   float q = floor(n * uSteps + .5) / max(uSteps, 1.); n = mix(n, q, step(.5, uSteps)); return n * uAmp; }
-vec3 warp(vec3 p){ float d = disp(p) - dent(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
+vec3 bend(vec3 p, float d){ d -= dent(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
+vec3 warp(vec3 p){ return bend(p, disp(p)); }
 void main(){ vec3 n = normalize(position); vec3 t = normalize(cross(n, vec3(.0, 1., .0) + vec3(.013, 0., .007))); vec3 b = cross(n, t); float e = .012;
   // The surface moves, so its normals are measured from two neighbours.
-  vec3 p0 = warp(n), p1 = warp(normalize(n + t * e)), p2 = warp(normalize(n + b * e)); vec3 nn = normalize(cross(p1 - p0, p2 - p0)); if (dot(nn, p0) < 0.) nn = -nn;
-  vD = disp(n) / max(uAmp, .001); vO = p0; vec4 mv = modelViewMatrix * vec4(p0, 1.); vN = normalize(normalMatrix * nn); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+  float d0 = disp(n); vec3 p0 = bend(n, d0), p1 = warp(normalize(n + t * e)), p2 = warp(normalize(n + b * e)); vec3 nn = normalize(cross(p1 - p0, p2 - p0)); if (dot(nn, p0) < 0.) nn = -nn;
+  vD = d0 / max(uAmp, .001); vO = p0; vec4 mv = modelViewMatrix * vec4(p0, 1.); vN = normalize(normalMatrix * nn); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
 
 const FRAG = /* glsl */ `
 uniform vec3 uA, uB, uC; uniform float uStripe, uSN, uSW, uGloss, uRim; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
@@ -88,16 +90,19 @@ export default function ShapeCanvas() {
     const canvas = ref.current;
     if (!canvas) return;
 
+    const small = window.matchMedia('(max-width: 800px)').matches;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      // On a phone's dense screen the edge is fine without multisampling, which costs a lot there.
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true });
     } catch {
       // No WebGL: the page is complete without the shape.
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Phones draw at 1.5x at most: their screens are dense enough, and their GPUs are not desktop ones.
+    let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 2);
+    renderer.setPixelRatio(ratio);
 
-    const small = window.matchMedia('(max-width: 800px)').matches;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const first = SHAPES[getShape()];
@@ -123,7 +128,13 @@ export default function ShapeCanvas() {
       fragmentShader: FRAG,
     });
     const U = material.uniforms;
-    const geometry = new THREE.IcosahedronGeometry(1, small ? 32 : 52);
+    // Indexed, so each point of the sphere is shaded once rather than once for
+    // every triangle that shares it (about six): the noise runs per point.
+    const sphere = new THREE.IcosahedronGeometry(1, small ? 32 : 52);
+    sphere.deleteAttribute('normal');
+    sphere.deleteAttribute('uv');
+    const geometry = mergeVertices(sphere);
+    sphere.dispose();
     const blob = new THREE.Mesh(geometry, material);
     const scene = new THREE.Scene();
     scene.add(blob);
@@ -204,9 +215,21 @@ export default function ShapeCanvas() {
     let press = 0;
     let pressV = 0;
 
+    // The canvas's size in CSS pixels. On a phone the toolbar comes and goes
+    // as the page scrolls, changing the window's height each time; resizing
+    // the canvas for that would reallocate it mid-scroll. So it keeps the
+    // tallest height seen at this width and only resizes for a real change.
+    let W = 0;
+    let H = 0;
     const resize = () => {
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === W && h <= H) return;
+      H = w === W ? Math.max(h, H) : h;
+      W = w;
+      canvas.style.height = `${H}px`;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
       camera.updateProjectionMatrix();
     };
     window.addEventListener('resize', resize);
@@ -234,12 +257,12 @@ export default function ShapeCanvas() {
       if (!rect) return;
 
       // World units per CSS pixel at the shape's depth.
-      const u = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / window.innerHeight;
+      const u = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / H;
       px += (mx - px) * k;
       py += (my - py) * k;
       blob.position.set(
-        (rect.left + rect.width / 2 - window.innerWidth / 2) * u + px * 0.12,
-        -(rect.top + rect.height / 2 - window.innerHeight / 2) * u - py * 0.08,
+        (rect.left + rect.width / 2 - W / 2) * u + px * 0.12,
+        -(rect.top + rect.height / 2 - H / 2) * u - py * 0.08,
         0,
       );
       intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
@@ -257,7 +280,7 @@ export default function ShapeCanvas() {
       let onIt = false;
       if (!still && cx >= 0) {
         blob.updateMatrixWorld();
-        ndc.set((cx / window.innerWidth) * 2 - 1, -((cy / window.innerHeight) * 2 - 1));
+        ndc.set((cx / W) * 2 - 1, -((cy / H) * 2 - 1));
         ray.setFromCamera(ndc, camera);
         ball.set(blob.position, blob.scale.x);
         if (ray.ray.intersectSphere(ball, hit)) {
@@ -273,7 +296,19 @@ export default function ShapeCanvas() {
       U.uPress.value = press;
       renderer.render(scene, camera);
       canvas.dataset.ready = 'true';
+
+      // If it still can't keep up (an older phone), it draws at 1x: once, after a couple of seconds' measuring.
+      if (ratio > 1 && slow.n < 120) {
+        slow.n++;
+        slow.sum += deltaMs;
+        if (slow.n === 120 && slow.sum / slow.n > 24) {
+          ratio = 1;
+          renderer.setPixelRatio(1);
+          renderer.setSize(W, H, false);
+        }
+      }
     };
+    const slow = { n: 0, sum: 0 };
     gsap.ticker.add(frame);
 
     return () => {
