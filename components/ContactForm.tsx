@@ -242,7 +242,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           id="message"
           name="message"
           rows={5}
-          placeholder="What are you hoping to make?"
+          placeholder="Tell us what you need help with"
           value={message}
           {...flag('message')}
           onChange={(e) => setMessage(e.target.value)}
