@@ -102,38 +102,45 @@ html[data-surface='site'] :focus-visible {
 
 /* ─── Nav ─────────────────────────────────────────────────────
    The name top left; the pages as a rail of spines down the right edge,
-   the same object as the work tray. The page keeps the rail's width clear
-   (--rail-space), and every vw-like size is taken from the width that is
-   left (--u), so the display type is set to the page, not to the window.
+   the same object as the work tray.
 
-   Laptops and wider: four spines. Narrower, and on the studio's tools and
-   the documents clients open: one Menu spine that brings them out. While
-   the tray or the footer is on screen the full rail folds to that Menu
-   spine too, and the two run on under where it was (--rail-give), so the
-   rail never stands beside the tray. Phones: a strip along the bottom. */
+   One rule, the same as the name's (see SiteNav): at the top of a page the
+   full rail; scrolled down, a single Menu spine until you're back at the
+   top. So the page keeps one spine's width clear everywhere, and the
+   opening screen alone keeps room for the whole rail (--rail-space). Every
+   vw-like size is taken from the opening's width (--u), so the display type
+   is set to the page, not to the window. Narrower laptops and the studio's
+   tools: the Menu spine throughout. Phones: a strip along the bottom. */
 
 html[data-surface='site'] {
   --spine: 44px;
+  /* The rail's slides: eased in and out evenly, so folding looks like unfolding played back. */
+  --slide: cubic-bezier(0.65, 0, 0.25, 1);
   --rail-space: var(--spine);
-  --rail-give: 0px;
+  --spine-space: var(--spine);
   --u: calc((100vw - var(--rail-space)) / 100);
 }
 
 @media (min-width: 1100px) {
   html[data-surface='site']:not([data-tool]) {
     --rail-space: calc(var(--spine) * 4);
-    --rail-give: calc(var(--spine) * 3);
   }
 }
 
 @media (max-width: 800px) {
   html[data-surface='site'] {
     --rail-space: 0px;
+    --spine-space: 0px;
   }
 }
 
 html[data-surface='site'] body {
-  padding-right: var(--rail-space);
+  padding-right: var(--spine-space);
+}
+
+/* The opening screen, where the full rail stands. */
+html[data-surface='site'] main > :first-child {
+  margin-right: calc(var(--rail-space) - var(--spine-space));
 }
 
 /* The name, on a small plate of paper once it is away from the top. */
@@ -193,7 +200,7 @@ html[data-surface='site'] body {
   right: 0;
   bottom: 0;
   display: flex;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.7s var(--slide);
 }
 
 .s-rail-spine,
@@ -239,6 +246,18 @@ html[data-surface='site'] body {
   background: currentColor;
 }
 
+@keyframes s-cell-in {
+  from {
+    transform: translateY(101%);
+  }
+}
+
+@keyframes s-dot-in {
+  from {
+    transform: scale(0);
+  }
+}
+
 /* Pointed at, a spine opens a little, as the tray's do. */
 @media (hover: hover) {
   .s-rail-spine:hover {
@@ -254,7 +273,7 @@ html[data-surface='site'] body {
   --c: #161514;
   --t: #efede8;
   transform: translateX(101%);
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.7s var(--slide);
 }
 
 .s-nav[data-collapsed='true'] .s-rail-menu {
@@ -266,19 +285,16 @@ html[data-surface='site'] body {
   box-shadow: -1px 0 0 rgba(239, 237, 232, 0.18);
 }
 
-/* Folded: the spines wait off the edge, beside the Menu spine, and come out
-   wider than they stand in the rail. */
+/* Folded: the spines wait just off the edge, under the Menu spine, and come
+   out to stand beside it. Folding, unfolding, opening and closing are all the
+   one movement, a slide, so it is as smooth going as coming: nothing changes
+   size or jumps on the way. */
 .s-nav[data-collapsed='true'] .s-rail-spines {
-  right: var(--spine);
-  transform: translateX(calc(100% + var(--spine) + 2px));
+  transform: translateX(calc(100% + 2px));
 }
 
 .s-nav[data-collapsed='true'][data-open='true'] .s-rail-spines {
-  transform: none;
-}
-
-.s-nav[data-collapsed='true'] .s-rail-spine {
-  width: 72px;
+  transform: translateX(calc(var(--spine) * -1));
 }
 
 .s-rail-scrim {
@@ -296,10 +312,45 @@ html[data-surface='site'] body {
   pointer-events: auto;
 }
 
-/* The tray and the footer run on under the folded rail. */
-.s-footer {
-  margin-right: calc(var(--rail-give) * -1);
+/* Settling under the page turn's cover: no transitions, so it simply is in its new state. */
+.s-nav[data-instant] *,
+.s-nav[data-instant] *::after {
+  transition: none !important;
 }
+
+/* The page turn: the spine opened out over the screen, its page's name on it. */
+.s-turn {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px var(--pad) calc(var(--pad) + 6px);
+  background: var(--c);
+  color: var(--t);
+  clip-path: inset(0 0 0 100%);
+}
+
+.s-turn-no {
+  font-size: 12px;
+}
+
+.s-turn-label {
+  font-weight: 400;
+  font-size: clamp(54px, 11.6vw, 230px);
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+  animation: s-turn-name 0.7s var(--ease) 0.22s both;
+}
+
+@keyframes s-turn-name {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
 
 .s-nav-brand {
   grid-column: 1 / span 3;
@@ -712,7 +763,7 @@ html[data-surface='site'] body {
   display: flex;
   height: min(86svh, 820px);
   min-height: 560px;
-  margin: 0 calc(var(--pad) * -1 - var(--rail-give)) 0 calc(var(--pad) * -1);
+  margin: 0 calc(var(--pad) * -1);
   border-block: 1px solid var(--line);
 }
 
@@ -1757,9 +1808,7 @@ html[data-surface='site'] .h2 {
     top: auto;
     left: 0;
     height: calc(58px + env(safe-area-inset-bottom));
-    transition: transform 0.5s var(--ease);
   }
-  .s-nav[data-hidden='true'] .s-rail { transform: translateY(101%); }
   .s-rail-spines,
   .s-nav[data-collapsed='true'] .s-rail-spines {
     position: static;
@@ -1775,6 +1824,21 @@ html[data-surface='site'] .h2 {
     padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
   }
   .s-rail-spine:last-child { flex-grow: 1.5; }
+
+  /* The strip's blocks rise in one after another when the page opens, drop
+     away in a quick wave while scrolling down and come back the same way,
+     and give under a finger. */
+  .s-rail-spine {
+    transition:
+      transform 0.55s var(--ease) calc(var(--i) * 35ms),
+      filter 0.2s;
+    animation: s-cell-in 0.8s var(--ease) calc(0.35s + var(--i) * 70ms) backwards;
+  }
+  .s-nav[data-hidden='true'] .s-rail-spine { transform: translateY(101%); }
+  .s-rail-spine:active { filter: brightness(1.12); }
+  .s-rail-spine .t { transition: transform 0.25s var(--ease); }
+  .s-rail-spine:active .t { transform: translateY(-3px); }
+  .s-rail-spine[aria-current='page'] .n::after { animation: s-dot-in 0.5s var(--ease) 0.9s backwards; }
   .s-rail .t {
     writing-mode: horizontal-tb;
     transform: none;
@@ -1827,7 +1891,8 @@ html[data-surface='site'] .h2 {
   .s-display .l > span { animation: none; }
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
-  .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-menu { transition: none; }
+  .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-menu { transition: none; animation: none; }
+  .s-rail-spine .n::after { animation: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
 }
