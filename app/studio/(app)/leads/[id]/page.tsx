@@ -336,7 +336,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ].map(([n, l, v]) => (
                 <div key={n} className="field field--inline">
                   <label htmlFor={`d-${n}`}>{l}</label>
-                  <input id={`d-${n}`} name={n as string} type={n === 'email' ? 'email' : 'text'} defaultValue={v ?? ''} placeholder={n === 'budget' ? '$3,000 to $6,000' : ''} />
+                  <input id={`d-${n}`} name={n as string} type={n === 'email' ? 'email' : 'text'} defaultValue={v ?? ''} placeholder={n === 'budget' ? '$5,000 to $10,000' : ''} />
                 </div>
               ))}
             </Action>

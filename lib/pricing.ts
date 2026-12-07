@@ -42,7 +42,7 @@ export const PACKAGES: Record<
   },
   website: {
     label: 'Website Package',
-    base: 3000,
+    base: 5000,
     pages: 5,
     extraPage: 350,
     blurb: 'Custom site, up to five pages, full setup.',
@@ -58,7 +58,7 @@ export const PACKAGES: Record<
   },
   brand: {
     label: 'Brand Website Package',
-    base: 6000,
+    base: 10000,
     pages: 10,
     extraPage: 450,
     blurb: 'Art direction, motion, video, up to ten pages.',
@@ -74,7 +74,7 @@ export const PACKAGES: Record<
   },
   webapp: {
     label: 'Web App with Dashboard',
-    base: 12000,
+    base: 15000,
     pages: 10,
     extraPage: 450,
     blurb: 'Accounts, content system and admin dashboard.',
@@ -88,7 +88,7 @@ export const PACKAGES: Record<
   },
   mobile: {
     label: 'Mobile App',
-    base: 25000,
+    base: 30000,
     pages: 0,
     extraPage: 0,
     blurb: 'iOS and Android from one codebase, plus marketing site.',

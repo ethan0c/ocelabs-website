@@ -39,7 +39,7 @@ export default function RecapForm({ id, saved }: { id: string; saved: Record<str
   const [notes, setNotes] = useState(saved[NOTES_KEY] ?? '');
   const [bullets, setBullets] = useState(RECAP.b.map((k) => saved[k] ?? ''));
   const [kind, setKind] = useState<Kind>(savedKind in PACKAGES ? savedKind : 'website');
-  const [range, setRange] = useState(saved[RECAP.range] ?? '$3,000 to $6,000');
+  const [range, setRange] = useState(saved[RECAP.range] ?? '$5,000 to $10,000');
   const [weeks, setWeeks] = useState(saved[RECAP.weeks] ?? weeksLabel(PACKAGES.website.weeks));
   const [typed, setTyped] = useState(() => Object.keys(saved).some((k) => !k.startsWith('_recap')));
   const [drafting, startDraft] = useTransition();

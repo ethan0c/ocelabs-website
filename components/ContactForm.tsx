@@ -7,7 +7,7 @@ const ENDPOINT = '/api/inquiry';
 
 /* Ranges start at the floor stated on the page. "Not sure" stays first so an
    undecided visitor isn't pushed into a number before the first conversation. */
-const BUDGETS = ['Not sure yet', '$3k–6k', '$6k–12k', '$12k–25k', '$25k+'];
+const BUDGETS = ['Not sure yet', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'];
 
 type Note = { kind: 'error' | 'ok'; text: string } | null;
 

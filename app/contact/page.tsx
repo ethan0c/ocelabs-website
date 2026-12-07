@@ -25,6 +25,7 @@ export default function ContactPage() {
 
       <Ask label="Contact">
         <p>Tell us a little about the project. We reply within a day.</p>
+        <p className="s-mute">Projects usually start from $5,000.</p>
         <p className="s-mute">
           Run a local business?{' '}
           <Link href="/starter" className="s-link">

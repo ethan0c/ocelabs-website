@@ -18,10 +18,10 @@ export type RecapDraft = {
 
 const RANGES: Record<Kind, string> = {
   starter: '$1,500 to $2,500',
-  website: '$3,000 to $6,000',
-  brand: '$6,000 to $12,000',
-  webapp: '$12,000 to $25,000',
-  mobile: '$25,000 and up',
+  website: '$5,000 to $10,000',
+  brand: '$10,000 to $20,000',
+  webapp: '$15,000 to $30,000',
+  mobile: '$30,000 and up',
 };
 
 const SYSTEM = `You help a small web studio write the recap email after an intro call with a prospective client. You are given the questions asked on the call with the answers typed in, then the studio's own call notes (which may be loose or in the client's words). Reply with JSON only:

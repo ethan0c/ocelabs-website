@@ -87,8 +87,10 @@ const plainClick = (e: React.MouseEvent) =>
  * page, the name in full and the full rail; once you scroll down, the mark
  * and a single Menu spine, which stays until you are back at the top.
  * Nothing that passes under it changes it. A page that opens on the work
- * tray (Work), or is short enough to show its footer on the first screen,
- * is the Menu spine throughout, so the rail never stands beside the tray.
+ * tray (Work), or whose first screen shows more than its opening (a form
+ * on Contact, the footer of a short page), is the Menu spine throughout:
+ * only the opening keeps room for the full rail, so the rail never stands
+ * over anything else.
  * Narrower laptops, and the studio's tools and the documents clients open,
  * are the Menu spine throughout too. On a phone the spines lie down along
  * the bottom as a strip, out of the way while scrolling down and back on
@@ -125,7 +127,7 @@ export default function SiteNav() {
   // It starts as the Menu spine, so on a wide screen the rail slides out once the page is up.
   const [wide, setWide] = useState(false);
   const [phone, setPhone] = useState(false);
-  // Fold: scrolled down from the top. Pinned: this page opens on the tray (or is short enough to show the footer), so it is the Menu spine throughout.
+  // Fold: scrolled down from the top. Pinned: the first screen shows more than the page's opening, so it is the Menu spine throughout.
   const [fold, setFold] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -183,7 +185,10 @@ export default function SiteNav() {
     const vh = window.innerHeight;
     const y = window.scrollY;
     let p = false;
-    for (const el of document.querySelectorAll(".s-shelf, .s-footer")) {
+    // The opening (main's first child) is all that keeps room for the full rail.
+    for (const el of document.querySelectorAll(
+      ".s-shelf, .s-footer, main > :nth-child(2)",
+    )) {
       if (el.getBoundingClientRect().top + y < vh) p = true;
     }
     setPinned(p);

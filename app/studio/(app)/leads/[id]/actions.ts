@@ -58,7 +58,7 @@ export async function act(_prev: ActionState, form: FormData): Promise<ActionSta
         const ok = await S.sendRecap(id, {
           bullets,
           packageLabel: str(form, 'packageLabel') || 'Website Package',
-          range: str(form, 'range') || '$3,000 to $6,000',
+          range: str(form, 'range') || '$5,000 to $10,000',
           weeks: str(form, 'weeks') || '4 to 6 weeks',
           prefill,
         });

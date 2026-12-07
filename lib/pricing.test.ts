@@ -36,56 +36,56 @@ test('salon on Starter: booking, reviews, edit it yourself', () => {
 
 test('restaurant on Website: extra menu pages, events, business email', () => {
   const q = quote('website', { pages: 7, qty: on('events', 'email') });
-  assert.equal(q.total, 3000 + 2 * 350 + 500 + 250);
+  assert.equal(q.total, PACKAGES.website.base + 2 * 350 + 500 + 250);
 });
 
 test('consultant on Website: take payments with Stripe', () => {
   const q = quote('website', { qty: on('payments') });
-  assert.equal(q.total, 3750);
+  assert.equal(q.total, PACKAGES.website.base + 750);
   assert.ok(q.thirdParty.includes('Stripe'));
 });
 
 test('moving a 100-post blog: four migration units plus copy for 10 pages', () => {
   const q = quote('website', { pages: 10, qty: { migration: 4, copy: 2, cms: 1 } });
-  assert.equal(q.total, 3000 + 5 * 350 + 4 * 750 + 2 * 900 + 1500);
+  assert.equal(q.total, PACKAGES.website.base + 5 * 350 + 4 * 750 + 2 * 900 + 1500);
 });
 
 /* ── Tool or custom ───────────────────────────────────────────────────── */
 
 test('a custom build is ignored below Web App: a website pays the tool price', () => {
   const q = quote('website', { qty: on('booking'), build: { booking: 'custom' } });
-  assert.equal(q.total, 3500);
+  assert.equal(q.total, PACKAGES.website.base + 500);
   assert.match(q.lines[1].label, /set up with/);
 });
 
 test('Web App with booking and payments built into the product', () => {
   const q = quote('webapp', { qty: on('booking', 'payments'), build: { booking: 'custom', payments: 'custom' } });
-  assert.equal(q.total, 12000 + 4000 + 4500);
+  assert.equal(q.total, PACKAGES.webapp.base + 4000 + 4500);
   assert.deepEqual(q.thirdParty, []);
   assert.match(q.lines[1].label, /built custom/);
 });
 
 test('Web App can still use a tool, and the client pays for it', () => {
   const q = quote('webapp', { qty: on('booking') });
-  assert.equal(q.total, 12500);
+  assert.equal(q.total, PACKAGES.webapp.base + 500);
   assert.equal(q.thirdParty.length, 1);
 });
 
 test('two direct API integrations on a Web App', () => {
   const q = quote('webapp', { qty: { integration: 2 }, build: { integration: 'custom' } });
-  assert.equal(q.total, 12000 + 2 * 2000);
+  assert.equal(q.total, PACKAGES.webapp.base + 2 * 2000);
 });
 
 test('included features cost nothing, whatever the build', () => {
   const q = quote('webapp', { qty: on('cms', 'accounts', 'dashboard') });
-  assert.equal(q.total, 12000);
+  assert.equal(q.total, PACKAGES.webapp.base);
 });
 
 /* ── Wrong package ────────────────────────────────────────────────────── */
 
-test('Starter with an online store is flagged: quote the Website Package', () => {
-  const q = quote('starter', { qty: on('shop') });
-  assert.equal(q.total, 4500);
+test('Starter that costs as much as a website is flagged: quote the Website Package', () => {
+  const q = quote('starter', { qty: on('shop', 'payments') });
+  assert.equal(q.total, 1500 + 3000 + 750);
   assert.match(q.warnings.join(' '), /Website Package/);
 });
 
@@ -113,24 +113,25 @@ test('a calculator without written rules is flagged', () => {
 
 test('something not in the price book goes on as a priced line', () => {
   const q = quote('brand', { extras: [{ label: 'Product photography day, arranged with our photographer', amount: 1800 }] });
-  assert.equal(q.total, 7800);
+  assert.equal(q.total, PACKAGES.brand.base + 1800);
   assert.equal(q.lines[1].label, 'Product photography day, arranged with our photographer');
 });
 
 test('blank or zero extra lines are ignored', () => {
   const q = quote('website', { extras: [{ label: '', amount: 500 }, { label: 'Nothing', amount: 0 }] });
-  assert.equal(q.total, 3000);
+  assert.equal(q.total, PACKAGES.website.base);
 });
 
 test('two sites on one engagement: extras count toward the second site too', () => {
   const q = quote('website', { projects: 2, extras: [{ label: 'Product entry, 80 items', amount: 1000 }] });
-  // (3000 + 1000) + 60% of that, then 10% bulk.
-  assert.equal(q.subtotal, 6400);
-  assert.equal(q.total, 5760);
+  // (base + 1000) + 60% of that, then 10% bulk.
+  const one = PACKAGES.website.base + 1000;
+  assert.equal(q.subtotal, one * 1.6);
+  assert.equal(q.total, one * 1.6 * 0.9);
 });
 
 test('AI assistant on a brand site, priced per feature', () => {
-  assert.equal(quote('brand', { qty: { ai: 2 } }).total, 6000 + 12000);
+  assert.equal(quote('brand', { qty: { ai: 2 } }).total, PACKAGES.brand.base + 12000);
 });
 
 /* ── Rush ─────────────────────────────────────────────────────────────── */
@@ -152,7 +153,7 @@ test('the fastest option is not offered where it cannot be kept', () => {
   }
   const w = quote('website', { rush: 'urgent' });
   assert.deepEqual(w.weeks, [2, 3]);
-  assert.equal(w.total, 4500);
+  assert.equal(w.total, PACKAGES.website.base * 1.5);
 });
 
 /* ── Money and old quotes ─────────────────────────────────────────────── */
