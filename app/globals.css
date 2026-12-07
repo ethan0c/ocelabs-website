@@ -4520,19 +4520,20 @@ html[data-tool] .studio .lead-title .h2 {
    One style for every big number. The figure is the display sans, its name
    sits above it as a mono label, and where a unit or a count helps, it rides
    in the top corner the way "Selected work (05)" does: <sup class="fig-note">.
-   Digits are tabular everywhere, so a total that counts up doesn't shuffle
-   sideways and figures stacked in a column line up. Three sizes only: the
-   page's one number (the Starter price, in site.css), a headline figure in
-   the studio, and a count in the phase strip. */
+   A figure that stands alone keeps Instrument Sans's own digits and only
+   light tracking: its equal-width digits leave the 1 floating in a gap,
+   and the display tracking crushes the comma. Equal-width digits are for
+   figures that sit in a column (at the end of this block). Three sizes
+   only: the page's one number (the Starter price, in site.css), a headline
+   figure in the studio, and a count in the phase strip. */
 .s-price,
 .qt-total,
 .stat-value,
 .meter-figure,
 .pipe-count {
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.055em;
-  line-height: 0.85;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
 }
 
 html[data-tool] .studio :is(.qt-total, .stat-value, .meter-figure) {
@@ -4545,7 +4546,6 @@ html[data-tool] .studio .stat-value {
 
 html[data-tool] .studio .pipe-count {
   font-size: clamp(30px, calc(var(--u) * 2.6), 44px);
-  letter-spacing: -0.05em;
   line-height: 1;
 }
 

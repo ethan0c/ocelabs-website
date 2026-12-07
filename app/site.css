@@ -2297,8 +2297,7 @@ html[data-surface='site'] .page-head .lede {
   font-weight: 400;
   font-size: clamp(80px, calc(var(--u) * 17), 330px);
   line-height: 0.8;
-  letter-spacing: -0.065em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   margin: 0 0 0.16em -0.05em;
 }
 
@@ -3556,4 +3555,80 @@ html[data-tool] .studio-nav-links {
 
 .s-signin-note[data-kind='error'] {
   color: var(--error);
+}
+
+
+/* ─── Phones: room to breathe ───────────────────────────────────────────
+   The display tracking is cut for type at 100px and up. At phone sizes
+   (30-65px) the same em value squeezes letters into each other, so the
+   big type opens up a step and its lines get a little more lead. The hero
+   stops trying to fit on one screen: the shape sits above the headline
+   instead of under it, and the project index gets its own space. */
+@media (max-width: 800px) {
+  .s-display,
+  .s-footer-ask {
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+  }
+
+  .s-say-big,
+  .s-rows--quotes blockquote {
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .s-say-big .s-price {
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+
+  .s-rows h3,
+  .s-pick button,
+  .s-h2,
+  html[data-surface='site'] .h1,
+  html[data-surface='site'] .h2,
+  .s-ask-title,
+  .s-sent-title {
+    letter-spacing: -0.035em;
+  }
+
+  .s-pick button {
+    line-height: 1.2;
+  }
+
+  .s-rows--quotes li {
+    padding: 36px 0;
+  }
+
+  .s-hero {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .s-hero-stage .s-hero-slot {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(calc(var(--u) * 72), 40svh);
+    height: auto;
+    margin: 84px auto 0;
+  }
+
+  .s-hero-stage h1 {
+    margin-top: 28px;
+    padding-top: 0;
+  }
+
+  .s-hero-say {
+    margin-bottom: 44px;
+  }
+
+  .s-footer-links {
+    gap: 8px 16px;
+  }
+
+  .s-footer-internal + .s-footer-internal {
+    margin-left: -6px;
+  }
 }
