@@ -3620,8 +3620,9 @@ html[data-tool] .studio-nav-links {
     padding-top: 0;
   }
 
-  .s-hero-say {
-    margin-bottom: 44px;
+  /* No list on a phone: the shape walks through the projects by itself. */
+  .s-hero .s-pick {
+    display: none;
   }
 
   .s-footer-links {

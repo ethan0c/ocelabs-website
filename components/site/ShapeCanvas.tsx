@@ -29,12 +29,12 @@ float snoise(vec3 v){ const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4
   return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3))); }`;
 
 const VERT = /* glsl */ `
-uniform float uTime, uFreq, uAmp, uTwist, uSteps; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
+uniform float uTime, uFreq, uAmp, uTwist, uSteps, uTerrace; varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vO;
 // Where a finger or the pointer is pressing (a point on the unit sphere) and how hard: a dent there, the jelly bulging a little around it.
 uniform vec3 uTouch; uniform float uPress;
 float dent(vec3 p){ float d = distance(p, uTouch); return uPress * (exp(-d * d * 7.) * .42 - exp(-pow(d - .75, 2.) * 14.) * .1); }
 float disp(vec3 p){ float n = snoise(p * uFreq + vec3(0., uTime * .13, uTime * .07)); n += .22 * snoise(p * uFreq * 2.1 - vec3(uTime * .09)); n /= 1.22;
-  float q = floor(n * uSteps + .5) / max(uSteps, 1.); n = mix(n, q, step(.5, uSteps)); return n * uAmp; }
+  float q = floor(n * uSteps + .5) / max(uSteps, 1.); n = mix(n, q, uTerrace); return n * uAmp; }
 vec3 bend(vec3 p, float d){ d -= dent(p); float a = p.y * uTwist; float c = cos(a), s = sin(a); vec3 r = p * (1. + d); r.xz = mat2(c, -s, s, c) * r.xz; return r; }
 vec3 warp(vec3 p){ return bend(p, disp(p)); }
 void main(){ vec3 n = normalize(position); vec3 t = normalize(cross(n, vec3(.0, 1., .0) + vec3(.013, 0., .007))); vec3 b = cross(n, t); float e = .012;
@@ -125,6 +125,8 @@ export default function ShapeCanvas() {
         uAmp: { value: first.amp },
         uTwist: { value: first.twist },
         uSteps: { value: first.steps },
+        // How far the surface is terraced, 0 to 1, so steps fade in and out rather than snapping.
+        uTerrace: { value: first.steps > 0 ? 1 : 0 },
         uStripe: { value: first.stripe },
         uSN: { value: first.sN },
         uSW: { value: first.sW },
@@ -193,20 +195,23 @@ export default function ShapeCanvas() {
       to.a.set(target.a);
       to.b.set(target.b);
       to.c.set(target.c);
-      // Terracing is a step, not a slope, so it switches with the turn.
-      U.uSteps.value = target.steps;
+      // The terrace count can't ease, so a new count is set at once and the
+      // terracing fades in; leaving, the old count stays while it fades out.
+      if (target.steps > 0) U.uSteps.value = target.steps;
       spin += 1.2;
       if (byHand) auto = false;
     });
 
-    // Until someone picks a project, the hero walks through them all.
+    // Until someone picks a project, the hero walks through them all. On a
+    // phone there is no list to pick from, so it keeps walking.
+    const phone = window.matchMedia('(max-width: 800px)');
     const cycle = still
       ? 0
       : window.setInterval(() => {
-          if (auto && !document.hidden && window.scrollY < window.innerHeight * 0.5 && document.querySelector('[data-shape-slot="hero"]')) {
+          if ((auto || phone.matches) && !document.hidden && window.scrollY < window.innerHeight * 0.5 && document.querySelector('[data-shape-slot="hero"]')) {
             setShape(getShape() + 1);
           }
-        }, 3200);
+        }, 2600);
 
     let mx = 0;
     let my = 0;
@@ -278,6 +283,9 @@ export default function ShapeCanvas() {
       if (!compiled) return;
       const dt = Math.min(deltaMs / 1000, 0.05);
       const k = 1 - Math.exp(-dt * 3.2);
+      // Slower for one project turning into the next: about a second and a
+      // half, so the change reads as a morph rather than a swap.
+      const km = 1 - Math.exp(-dt * 2);
 
       let rect: DOMRect | null = null;
       let over = false;
@@ -340,10 +348,11 @@ export default function ShapeCanvas() {
         camera.setViewOffset(W, H, x, y, side, side);
       }
 
-      for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * k;
-      U.uA.value.lerp(to.a, k);
-      U.uB.value.lerp(to.b, k);
-      U.uC.value.lerp(to.c, k);
+      for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * km;
+      U.uTerrace.value += ((target.steps > 0 ? 1 : 0) - U.uTerrace.value) * km;
+      U.uA.value.lerp(to.a, km);
+      U.uB.value.lerp(to.b, km);
+      U.uC.value.lerp(to.c, km);
 
       if (!still) U.uTime.value += dt;
       rot += (spin - rot) * k * 0.6;
