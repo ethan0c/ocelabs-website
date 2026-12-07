@@ -1286,14 +1286,15 @@ html[data-surface='site'] :focus-visible {
   .s-shelf { flex-direction: column; height: auto; min-height: 0; }
   .s-spine { flex: none; }
   .s-spine + .s-spine { box-shadow: 0 -1px 0 rgba(22, 21, 20, 0.5); }
-  .s-spine > button { position: static; display: flex; align-items: baseline; gap: 14px; padding: 14px var(--pad) 10px; text-align: left; }
+  /* Relative, not static, so the name and panel sit above a spine's picture (Semli's sky, Helthy's glow). */
+  .s-spine > button { position: relative; display: flex; align-items: baseline; gap: 14px; padding: 14px var(--pad) 10px; text-align: left; }
   .s-spine > button .n,
   .s-spine > button .t { position: static; transform: none; writing-mode: horizontal-tb; }
   .s-spine > button .t { font-size: min(44px, 10.5vw); white-space: normal; line-height: 0.95; }
   .s-spine[data-open='true'] > button { pointer-events: auto; }
   .s-spine[data-open='true'] > button .t,
   .s-spine[data-open='true'] > button .n { opacity: 1; }
-  .s-spine-panel { position: static; width: auto; min-width: 0; display: none; padding: 0 var(--pad) 20px; opacity: 1; visibility: visible; }
+  .s-spine-panel { position: relative; width: auto; min-width: 0; display: none; padding: 0 var(--pad) 20px; opacity: 1; visibility: visible; }
   .s-spine[data-open='true'] .s-spine-panel { display: grid; }
   .s-spine-top, .s-spine-txt h3 { display: none; }
   .s-spine-art { container-type: inline-size; }
