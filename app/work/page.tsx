@@ -8,7 +8,7 @@ import { share } from '@/lib/share';
 import { workList } from '@/lib/seo';
 import Arrow from '@/components/site/Arrow';
 
-const title = 'Work — OCE Labs';
+const title = 'Work: every project gets its own look — OCE Labs';
 const description =
   'Websites, apps and brands made by OCE Labs: AxDflicks, Ada Palm, Semli, Helthy, Temegs Engineering, JobScout and Concepta.';
 

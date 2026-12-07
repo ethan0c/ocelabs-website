@@ -7,7 +7,7 @@ import { featured } from '@/lib/projects';
 import { share } from '@/lib/share';
 import Arrow from '@/components/site/Arrow';
 
-const title = 'OCE Labs — Brand, website and app design studio';
+const title = 'OCE Labs — Websites and apps with a look of their own';
 const description =
   'A small studio for founders and small businesses. We give websites a look and feel of their own, and design brands and build websites and apps, from first idea to launch.';
 

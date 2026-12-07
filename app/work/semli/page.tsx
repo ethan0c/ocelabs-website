@@ -15,7 +15,7 @@ import Arrow from '@/components/site/Arrow';
  * Semli's current screenshot set in /design/screenshots.
  */
 
-const title = 'Semli — OCE Labs';
+const title = 'Semli, a student planner we designed and built — OCE Labs';
 const description = 'Semli brings classes, shifts and deadlines into one iPhone planner. OCE Labs built the app, identity and website.';
 
 export const metadata: Metadata = {

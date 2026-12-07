@@ -19,8 +19,8 @@ import ProfileButton from "@/components/ProfileButton";
 
 /** The logo's height, in px. */
 const LOGO = 22;
-/** How long after a click on the logo a second one counts as a double tap, in ms. */
-const DOUBLE = 280;
+/** How long after a click on the logo a second one counts as a double tap, in ms. The first click never waits for it. */
+const DOUBLE = 350;
 /** Wide enough for the full rail of spines, and a phone: the same widths as in site.css. */
 const WIDE = "(min-width: 1100px)";
 const PHONE = "(max-width: 800px)";
@@ -420,25 +420,22 @@ export default function SiteNav() {
     if (e.detail === 0 || !plainClick(e)) return;
     e.preventDefault();
     void load3D();
-    if (first.current) {
-      window.clearTimeout(first.current);
+    // The first click goes home straight away; a second one soon after also
+    // opens the 3D mark, over wherever the first one is taking them.
+    const now = e.timeStamp;
+    if (first.current && now - first.current < DOUBLE) {
       first.current = 0;
       setMark3D(true);
       return;
     }
-    const from = e.currentTarget.getBoundingClientRect();
-    first.current = window.setTimeout(() => {
-      first.current = 0;
-      if (window.location.pathname === "/") return scrollTo(0);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        return router.push("/");
-      if (turn) return;
-      // Home opens out of the name in the intro's ink, and lifts off upward.
-      begin(HOME, from, "up");
-    }, DOUBLE);
+    first.current = now;
+    if (window.location.pathname === "/") return scrollTo(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return router.push("/");
+    if (turn) return;
+    // Home opens out of the name in the intro's ink, and lifts off upward.
+    begin(HOME, e.currentTarget.getBoundingClientRect(), "up");
   };
-
-  useEffect(() => () => window.clearTimeout(first.current), []);
 
   useEffect(() => {
     if (!open) return;

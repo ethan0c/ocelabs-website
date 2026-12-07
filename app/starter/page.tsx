@@ -14,7 +14,7 @@ import Arrow from '@/components/site/Arrow';
  */
 const pkg = PACKAGES.starter;
 
-const title = 'Starter — OCE Labs';
+const title = `A website for your local business in ${weeksLabel(pkg.weeks)} — OCE Labs`;
 const description = `A website for your local business, built from a tested layout and ready in ${weeksLabel(pkg.weeks)}.`;
 
 export const metadata: Metadata = {

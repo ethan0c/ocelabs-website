@@ -2696,8 +2696,8 @@ html[data-surface='site'] .s-form .field :focus-visible {
 .s-sent-title .l {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  padding: 0.04em 0.08em 0.24em;
+  margin: -0.04em -0.08em -0.24em;
 }
 
 .s-sent-title .l > span {
