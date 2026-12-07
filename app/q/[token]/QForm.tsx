@@ -101,9 +101,9 @@ export default function QForm({
       <button type="submit" className="block block--primary" disabled={pending}>
         {pending ? 'Sending' : 'Send answers'} <span className="arrow" aria-hidden="true">&rarr;</span>
       </button>
-      <p className="form-note" data-kind={state.error ? 'error' : undefined} role="status">
-        {state.error}
-      </p>
+      <div className="form-note" data-kind={state.error ? 'error' : undefined} role="status" aria-live="polite">
+        {state.error && <p className="form-note-in">{state.error}</p>}
+      </div>
     </form>
   );
 }

@@ -3529,3 +3529,26 @@ html[data-tool] .studio-nav-links {
     display: none;
   }
 }
+
+
+/* ─── Errors on the site's forms ─────────────────────────────────────────
+   The field's top rule turns the error red (it used to borrow the accent),
+   and its message sits under what they typed, at the size of the form's
+   small print. See "Errors and refusals" in globals.css. */
+.s-form .field:has([aria-invalid='true']) {
+  border-top-color: var(--error);
+  box-shadow: 0 -1px 0 var(--error);
+}
+
+.s-form .field-error {
+  padding-top: 10px;
+  font-size: clamp(14px, calc(var(--u) * 1.1), 16px);
+}
+
+.s-form .form-note {
+  font-size: clamp(14px, calc(var(--u) * 1.1), 16px);
+}
+
+.s-signin-note[data-kind='error'] {
+  color: var(--error);
+}

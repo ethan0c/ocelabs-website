@@ -102,9 +102,11 @@ main {
   flex: 1;
 }
 
+/* Selecting is the reader saying "this bit": it takes the accent, the one
+   colour that means "here". Errors have their own red, so the two never mix. */
 ::selection {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--accent, #d6157a);
+  color: #ffffff;
 }
 
 a {
@@ -4450,4 +4452,97 @@ html[data-tool] .studio .stat-value,
   height: 0.4rem;
   border-radius: 50%;
   background: var(--accent) !important;
+}
+
+
+/* ─── Errors and refusals ────────────────────────────────────────────────
+   One red, used only for "this didn't work" and never for decoration, so
+   it can't be mistaken for the pink accent. It never stands alone: every
+   error carries a square "!" mark and words that say how to fix it. The
+   field it is about takes the red on its rule and label, and the message
+   arrives with a small drop rather than appearing out of nowhere. */
+:root {
+  /* 6.5:1 on the paper. */
+  --error: #b3261e;
+}
+
+.form-note[data-kind='error'],
+.s-signin-note[data-kind='error'],
+.qt-save[data-kind='error'],
+.field-error {
+  color: var(--error);
+}
+
+.form-note[data-kind='error']:not(:empty):not(:has(.form-note-in))::before,
+.form-note[data-kind='error'] .form-note-in::before,
+.s-signin-note[data-kind='error']:not(:empty)::before,
+.qt-save[data-kind='error']:not(:empty)::before,
+.field-error::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.55em;
+  background: var(--error);
+  color: #ffffff;
+  font-size: 0.8em;
+  line-height: 1;
+  vertical-align: 0.1em;
+}
+
+.form-note-in {
+  margin: 0;
+  max-width: 34em;
+  line-height: 1.45;
+  animation: note-in 0.45s var(--ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* The headline of a failed send reads in ink; the reason and the way out follow in red. */
+.form-note-k {
+  color: var(--text);
+}
+
+.form-note a,
+.field-error a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.field-error {
+  margin: 0;
+  padding-top: 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+
+.field [aria-invalid='true'] {
+  border-bottom-color: var(--error);
+}
+
+.field:has([aria-invalid='true']) label {
+  color: var(--error);
+}
+
+.sign-agree:has([aria-invalid='true']) {
+  color: var(--error);
+}
+
+.sign-agree input[aria-invalid='true'] {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-note-in {
+    animation: none;
+  }
 }
