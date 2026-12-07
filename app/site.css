@@ -719,13 +719,14 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   letter-spacing: -0.058em;
 }
 
-/* Each line rises out of its own mask. The padding keeps descenders from
-   being cut by the mask; the negative margin gives the space back. */
+/* Each line rises out of its own mask. The padding keeps the letters' ink
+   inside the mask (descenders like the g and j below, overhangs at the
+   ends); the negative margin gives the space back, so nothing moves. */
 .s-display .l {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  padding: 0.04em 0.08em 0.24em;
+  margin: -0.04em -0.08em -0.24em;
 }
 
 .s-display .l > span {
@@ -736,8 +737,9 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
 .s-display .l:nth-child(2) > span { animation-delay: calc(var(--intro, 0s) + 0.09s); }
 .s-display .l:nth-child(3) > span { animation-delay: calc(var(--intro, 0s) + 0.18s); }
 
+/* Far enough down to start fully below the mask, padding included. */
 @keyframes s-rise {
-  from { transform: translateY(105%); }
+  from { transform: translateY(135%); }
 }
 
 .s-h2 {
