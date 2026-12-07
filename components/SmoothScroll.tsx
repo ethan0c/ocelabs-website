@@ -11,6 +11,29 @@ gsap.registerPlugin(ScrollTrigger);
 /** Shared so anything else that needs to scroll (anchors, nav) goes through Lenis. */
 let lenis: Lenis | null = null;
 
+/**
+ * A trackpad already scrolls with its own momentum, on the browser's scroll
+ * thread, which is smoother than anything we can do in JavaScript. So Lenis
+ * only smooths mouse wheels and leaves trackpads native.
+ *
+ * There is no API that names the device, so this reads the event. A trackpad
+ * gives (in Chrome and Safari) a legacy wheelDeltaY of exactly -3 × deltaY,
+ * or sideways drift. A mouse wheel gives whole notches: wheelDeltaY in steps
+ * of 120, or deltaMode in lines. When unsure, it guesses trackpad: native
+ * scrolling is the safe way to be wrong.
+ */
+function looksLikeTrackpad(e: WheelEvent) {
+  if (e.deltaMode !== 0) return false;
+  const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+  if (legacy) {
+    if (legacy === -3 * e.deltaY) return true;
+    // Safari reports a mouse notch as ~4.0002px, so the notch count in
+    // wheelDeltaY is the reliable sign of a wheel, not a whole deltaY.
+    if (legacy % 120 === 0) return e.deltaX !== 0;
+  }
+  return true;
+}
+
 export function scrollTo(target: string | number | HTMLElement) {
   if (lenis) lenis.scrollTo(target, { offset: 0 });
   else if (typeof target !== 'number' && typeof target !== 'string') {
@@ -42,7 +65,24 @@ export default function SmoothScroll() {
       touchMultiplier: 1.6,
       // Native momentum on touch already feels right; only smooth wheel input.
       syncTouch: false,
+      // Decided once per gesture (wheel events less than 200ms apart), so a
+      // trackpad swipe never switches between native and smoothed halfway,
+      // and any trackpad-looking event makes the whole gesture native. With
+      // smoothWheel off for an event, Lenis stops its own glide and lets the
+      // browser scroll, and still follows along for ScrollTrigger.
+      virtualScroll: ({ event }) => {
+        if (event instanceof WheelEvent) {
+          const now = event.timeStamp;
+          if (now - last > 200) native = false;
+          last = now;
+          if (!native && looksLikeTrackpad(event)) native = true;
+          instance.options.smoothWheel = !native;
+        }
+        return true;
+      },
     });
+    let last = -Infinity;
+    let native = false;
     lenis = instance;
 
     instance.on('scroll', ScrollTrigger.update);
