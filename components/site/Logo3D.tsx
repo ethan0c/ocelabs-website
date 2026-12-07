@@ -14,8 +14,8 @@ import { MARK_PATH, WORDMARK_PATH } from '@/lib/logo';
  * It is lit like a product shot, from one clear source: a large softbox
  * overhead. Its reflection is the band of light that slides over the
  * lacquer as the card tips back, and it lights the tops of the mark's bands
- * and leaves their undersides in shade. A dim sweep in front keeps the face
- * from going to a void, two thin orange strips behind catch the edge as it
+ * and leaves their undersides in shade. A graded sweep in front gives the
+ * face a soft sheen, brightest at its top, two thin orange strips behind catch the edge as it
  * turns, and the card floats over its own soft shadow on the floor below.
  *
  * Every surface is shaded smoothly across its curves and crisply at its
@@ -72,7 +72,7 @@ function solid(shapes: THREE.Shape[], depth: number, r: number, crease: number) 
 /** An SVG path drawn in the logo's 40-unit box, as a raised solid the right way up (SVG counts y downwards), its back on z = 0. */
 function emboss(d: string) {
   const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
-  const g = solid(svg.paths.flatMap((p) => p.toShapes(false)), 0.6, 0.55, Math.PI / 4);
+  const g = solid(svg.paths.flatMap((p) => p.toShapes()), 0.6, 0.55, Math.PI / 4);
   g.rotateX(HALF);
   g.computeBoundingBox();
   const box = g.boundingBox!;
@@ -113,10 +113,12 @@ function studio() {
   fall.colorSpace = THREE.SRGBColorSpace;
   parts.push(fall);
 
-  panel(9, 5, '#fff7ef', 7, [0, 6.5, 1.2]); // the key: a softbox overhead, a touch in front
-  panel(14, 7, '#ffffff', 0.9, [0, 1.6, 8], fall); // a graded sweep in front
-  panel(0.5, 7, '#ff4a1c', 5, [-5.5, 0.5, -3.5]); // orange strips behind, left and right
-  panel(0.5, 7, '#ff4a1c', 3, [5.5, 0, -3.5]);
+  panel(9, 5, '#fff7ef', 8, [0, 6.5, 3]); // the key: a softbox overhead, a little in front
+  panel(14, 7, '#ffffff', 1.5, [0, 1.6, 8], fall); // a graded sweep in front
+  // Low in front, what the face itself reflects head on: a soft sheen, bright at the top of the card, dark at its foot.
+  panel(9, 3.2, '#ffffff', 3.2, [0, -0.7, 8], fall);
+  panel(0.5, 7, '#ff4a1c', 3.6, [-5.5, 0.5, -3.5]); // orange strips behind, left and right
+  panel(0.5, 7, '#ff4a1c', 2.2, [5.5, 0, -3.5]);
   panel(16, 16, '#2a2622', 0.5, [0, -5, 0]); // the floor's bounce
   return { room, dispose: () => parts.forEach((p) => p.dispose()) };
 }
@@ -154,8 +156,8 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     const set = studio();
     scene.environment = keep(pmrem.fromScene(set.room, 0.02)).texture;
     set.dispose();
-    const key = new THREE.DirectionalLight('#fff7ef', 1.6);
-    key.position.set(0, 6.5, 1.2);
+    const key = new THREE.DirectionalLight('#fff7ef', 2.4);
+    key.position.set(0, 6.5, 3);
     scene.add(key);
 
     // The card.
@@ -163,7 +165,7 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     slab.translate(0, 0, (-THICK / 2 + RIM) * BUILD);
     slab.scale(1 / BUILD, 1 / BUILD, 1 / BUILD);
     const lacquer = keep(
-      new THREE.MeshPhysicalMaterial({ color: '#0c0c0c', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.035 }),
+      new THREE.MeshPhysicalMaterial({ color: '#111111', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.035 }),
     );
     const card = new THREE.Mesh(slab, lacquer);
 
