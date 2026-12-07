@@ -9,8 +9,7 @@ import Arrow from '@/components/site/Arrow';
 import { FIRST_LOOK_DAYS, STARTER_WARRANTY_DAYS, WARRANTY_DAYS } from '@/lib/pricing';
 
 const title = 'OCE Labs — Brands, websites, and apps from idea to launch';
-const description =
-  'We design brands and build websites and apps for founders and small businesses. From the first sketch to launch, you work directly with the people making it.';
+const description = 'We design brands and build websites and apps for founders and small businesses.';
 
 export const metadata: Metadata = {
   title,
@@ -77,8 +76,7 @@ export default function HomePage() {
         <div className="s-grid s-hero-foot">
           <div className="s-hero-say">
             <p>
-              We design brands and build websites and apps for founders and small businesses. You work directly with
-              the people making yours.
+              We design brands and build websites and apps for founders and small businesses.
             </p>
             <Link href="/contact" className="s-hero-cta">
               Start a project <Arrow />
