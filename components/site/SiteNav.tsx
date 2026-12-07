@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Logo from '@/components/Logo';
 import { LOCKUP_WIDTH, LOGO_SIZE } from '@/lib/logo';
@@ -10,8 +10,8 @@ import ProfileButton from '@/components/ProfileButton';
 
 /** The logo's height in the nav, in px. */
 const LOGO = 22;
-/** How long a press on the logo has to last to open the mark in 3D, in ms. */
-const HOLD = 450;
+/** How long after a click on the logo a second one counts as a double tap, in ms. */
+const DOUBLE = 280;
 
 // three.js and the mark's 3D view load only when someone asks for them.
 const load3D = () => import('./Logo3D');
@@ -34,8 +34,10 @@ const links = [
  * the bar carries the mark alone: tidier, and the mark comes to stand for
  * the name.
  *
- * A click on the logo goes home, as everywhere. A press and hold opens the
- * mark in 3D (Logo3D); the logo sinks a little while it is held, as a hint.
+ * A click on the logo goes home, as everywhere. A double tap (or double
+ * click) opens the icon in 3D (Logo3D) instead, so a single click waits a
+ * moment to see whether a second is coming before it goes. Keyboard and
+ * new-tab clicks go straight through as an ordinary link.
  *
  * State goes straight onto the element: a scroll handler that set React
  * state would re-render the nav on every frame of a scroll.
@@ -43,20 +45,27 @@ const links = [
 export default function SiteNav() {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
+  const router = useRouter();
   const [mark3D, setMark3D] = useState(false);
-  const hold = useRef(0);
-  const held = useRef(false);
+  const first = useRef(0);
 
-  const press = () => {
-    held.current = false;
+  const onBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.detail === 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
     void load3D();
-    window.clearTimeout(hold.current);
-    hold.current = window.setTimeout(() => {
-      held.current = true;
+    if (first.current) {
+      window.clearTimeout(first.current);
+      first.current = 0;
       setMark3D(true);
-    }, HOLD);
+      return;
+    }
+    first.current = window.setTimeout(() => {
+      first.current = 0;
+      router.push('/');
+    }, DOUBLE);
   };
-  const letGo = () => window.clearTimeout(hold.current);
+
+  useEffect(() => () => window.clearTimeout(first.current), []);
 
   useEffect(() => {
     const nav = ref.current;
@@ -101,16 +110,7 @@ export default function SiteNav() {
         href="/"
         className="s-nav-brand"
         aria-label="OCE Labs, home"
-        onPointerDown={press}
-        onPointerUp={letGo}
-        onPointerLeave={letGo}
-        onPointerCancel={letGo}
-        // The press that opened the mark is not also a click home.
-        onClick={(e) => {
-          if (held.current) e.preventDefault();
-          held.current = false;
-        }}
-        onContextMenu={(e) => held.current && e.preventDefault()}
+        onClick={onBrandClick}
         style={
           { '--lockup': `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`, '--mark': `${LOGO}px` } as React.CSSProperties
         }

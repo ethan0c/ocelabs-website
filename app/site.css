@@ -159,22 +159,15 @@ html[data-surface='site'] :focus-visible {
   transition: opacity 0.3s;
 }
 
-/* Held down, it sinks a little: the hint that holding does something. A
-   long press on a phone shouldn't open the link menu instead. */
+/* Two quick taps open the icon in 3D: no double-tap zoom on a phone, and no
+   text selection on a double click. */
 .s-nav-brand {
-  -webkit-touch-callout: none;
+  touch-action: manipulation;
   user-select: none;
 }
 
-.s-nav-brand svg {
-  transition: transform 0.45s var(--ease);
-}
-
-.s-nav-brand:active svg {
-  transform: scale(0.94);
-}
-
-/* The mark in 3D, full screen on the footer's near-black. */
+/* The icon in 3D, full screen, on a studio sweep: lit a little behind it,
+   falling off to near-black at the edges. */
 .s-logo3d {
   position: fixed;
   inset: 0;
@@ -185,7 +178,7 @@ html[data-surface='site'] :focus-visible {
   margin: 0;
   padding: 0;
   border: 0;
-  background: #161514;
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #3a3733 0%, #1d1b19 55%, #0e0d0c 100%);
   color: #efede8;
   animation: s-logo3d-in 0.4s var(--ease) both;
 }
@@ -1656,7 +1649,7 @@ html[data-surface='site'] .h2 {
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
   .s-nav { transition: none; }
-  .s-nav-brand, .s-nav-brand .logo-word, .s-nav-brand svg { transition: none; }
+  .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
 }
 
