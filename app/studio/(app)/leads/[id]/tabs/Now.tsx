@@ -4,6 +4,7 @@ import { phaseOf } from '@/lib/flow';
 import { computeQuote, usd } from '@/lib/pricing';
 import { proposalLink, questionnaireLink, quoteSummary, retainerDashboard, type leadDetail } from '@/lib/studio';
 import { relDay, relWhen } from '@/components/studio/when';
+import Reveal, { RevealList } from '@/components/studio/Reveal';
 import Action from '../Action';
 import EmailDraft from '../EmailDraft';
 import RecapForm from '../RecapForm';
@@ -31,6 +32,7 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
   return (
     <div className="now">
       <div className="now-main">
+        <Reveal show={Boolean((lead.summary || lead.message) && (phase === 'inquiry' || phase === 'call'))}>
         {(lead.summary || lead.message) && (phase === 'inquiry' || phase === 'call') && (
           <section className="card">
             <h2 className="qt-label">What they want</h2>
@@ -38,7 +40,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             {lead.message && <p className="studio-msg">{lead.message}</p>}
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(phase === 'inquiry')}>
         {phase === 'inquiry' && (
           <section className="card">
             <h2 className="qt-label">Get a call booked</h2>
@@ -63,7 +67,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             <CallTime id={id} callAt={lead.callAt} />
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(phase === 'call')}>
         {phase === 'call' && (
           <section className="card">
             <h2 className="qt-label">
@@ -73,7 +79,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             <CallTime id={id} callAt={lead.callAt} />
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(phase === 'quote')}>
         {phase === 'quote' && (
           <section className="card">
             <h2 className="qt-label">{lead.questionnaireAt ? 'Questionnaire is back' : 'Waiting on the questionnaire'}</h2>
@@ -101,7 +109,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             </div>
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(phase === 'proposal')}>
         {phase === 'proposal' && (
           <section className="card">
             <h2 className="qt-label">Proposal out</h2>
@@ -122,7 +132,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             </div>
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(['signed', 'kickoff'].includes(lead.stage))}>
         {['signed', 'kickoff'].includes(lead.stage) && (
           <section className="card">
             <h2 className="qt-label">Kickoff starts by itself when all four are in</h2>
@@ -143,7 +155,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             </ul>
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(['building', 'review'].includes(lead.stage))}>
         {['building', 'review'].includes(lead.stage) && (
           <section className="card">
             <h2 className="qt-label">Build</h2>
@@ -197,7 +211,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             </ol>
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(lead.stage === 'launched')}>
         {lead.stage === 'launched' && (
           <section className="card">
             <h2 className="qt-label">Live</h2>
@@ -214,7 +230,9 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             <Action id={id} action="closeWon" label="Close, won" />
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean((['launched', 'closed_won'].includes(lead.stage) || lead.retainerSubId))}>
         {(['launched', 'closed_won'].includes(lead.stage) || lead.retainerSubId) && (
           <section className="card">
             <h2 className="qt-label">Retainer</h2>
@@ -242,14 +260,18 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             )}
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(phase === 'lost')}>
         {phase === 'lost' && (
           <section className="card">
             <h2 className="qt-label">Closed as lost</h2>
             <p className="tbl-sub">{lead.closedAt ? day.format(lead.closedAt) : ''}. To pick it back up, move it to a stage from More.</p>
           </section>
         )}
+        </Reveal>
 
+        <Reveal show={Boolean(payments.length > 0)}>
         {payments.length > 0 && (
           <section className="card">
             <h2 className="qt-label">Payments</h2>
@@ -276,15 +298,18 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
             </ul>
           </section>
         )}
+        </Reveal>
       </div>
 
       <aside className="now-side">
         <section className="card card--quiet">
           <h2 className="qt-label">Goes out on its own</h2>
-          {upcoming.length ? (
-            <ul className="auto-list">
-              {upcoming.map((u) => (
-                <li key={`${u.kind}${u.week ?? ''}`} data-skipped={u.skipped || undefined}>
+          <RevealList
+            className="auto-list"
+            items={upcoming.map((u) => ({
+              key: `${u.kind}${u.week ?? ''}`,
+              node: (
+                <div className="auto-row" data-skipped={u.skipped || undefined}>
                   <span className="auto-when">{u.at.getTime() <= now.getTime() ? 'next run' : relDay(u.at, now)}</span>
                   <span className="auto-what">{u.label}</span>
                   {u.skippable && (
@@ -292,12 +317,13 @@ export default function Now({ d, upcoming, gmail, now }: { d: Detail; upcoming: 
                       <input type="hidden" name="kind" value={u.kind} />
                     </Action>
                   )}
-                </li>
-              ))}
-            </ul>
-          ) : (
+                </div>
+              ),
+            }))}
+          />
+          <Reveal show={!upcoming.length}>
             <p className="tbl-sub">Nothing scheduled.</p>
-          )}
+          </Reveal>
           <p className="tbl-sub">The daily run sends at most one of these a day. Drafts land in Gmail for one of us to send.</p>
         </section>
       </aside>

@@ -5,6 +5,7 @@ import { emailCTemplate, emailCWithEdits } from '@/lib/emails';
 import { usd, type Quote } from '@/lib/pricing';
 import { blockText, quoteWithProposalEdits, type Block, type EditablePayment, type Proposal, type ProposalEdits, type Row } from '@/lib/proposal';
 import { clearEdits, saveEdits, type EditState } from './actions';
+import Reveal from '@/components/studio/Reveal';
 
 /** What each generated block is, in the editor's labels. Anything else is "Paragraph". */
 const LABELS: Record<string, string> = {
@@ -215,14 +216,14 @@ export default function ProposalEditor({
         <div className="field ped-field" data-changed={timeline.trim() !== generated.timeline || undefined}>
           <label htmlFor="ped-timeline">Timeline, as shown at the top{timeline.trim() !== generated.timeline ? ' · edited' : ''}</label>
           <input id="ped-timeline" type="text" value={timeline} onChange={(e) => setTimeline(e.target.value)} />
-          {timeline.trim() !== generated.timeline && (
+          <Reveal show={timeline.trim() !== generated.timeline}>
             <div className="ped-tools">
               <button type="button" className="btn btn--sm" onClick={() => setTimeline(generated.timeline)}>
                 Reset
               </button>
               <span className="tbl-sub">Generated: {generated.timeline}</span>
             </div>
-          )}
+          </Reveal>
         </div>
       </section>
 
@@ -233,8 +234,7 @@ export default function ProposalEditor({
           <input type="checkbox" checked={customSchedule} onChange={(e) => toggleCustomSchedule(e.target.checked)} />
           Use custom payments for this proposal
         </label>
-        {customSchedule && (
-          <>
+        <Reveal show={customSchedule}>
             {payments.map((payment, i) => (
               <div className="studio-sec" key={i}>
                 <p className="eyebrow">Payment {i + 1}</p>
@@ -248,8 +248,7 @@ export default function ProposalEditor({
             <button type="button" className="btn btn--sm" disabled={payments.length >= 12} onClick={() => setPayments((rows) => [...rows, { label: '', amount: 0, trigger: '', dueDays: 7 }])}>Add payment</button>
             <p className="tbl-sub" role="status">Entered: {usd.format(scheduleTotal)} of {usd.format(quote.total)}{scheduleValid ? ' · ready to save' : ' · amounts and fields must be complete before saving'}</p>
             <p className="tbl-sub">After signing, the first invoice goes out automatically unless a payment was already recorded. Send remaining invoices from the lead page when each phase is approved.</p>
-          </>
-        )}
+        </Reveal>
       </section>
 
       <section className="studio-sec" id="ped-email">
@@ -257,7 +256,7 @@ export default function ProposalEditor({
         <p className="tbl-sub">Edit the subject and body sent with the proposal. Keep <code>{'{{proposal_link}}'}</code> in the body. <code>{'{{valid_until}}'}</code> and <code>{'{{booking_link}}'}</code> are filled when the email is sent.</p>
         <div className="field"><label htmlFor="ped-email-subject">Subject</label><input id="ped-email-subject" value={subject} onChange={(e) => setEmailSubject(e.target.value)} /></div>
         <div className="field"><label htmlFor="ped-email-body">Body</label><textarea id="ped-email-body" rows={14} value={body} onChange={(e) => setEmailBody(e.target.value)} /></div>
-        {!emailReady && <p className="form-note" role="alert">Add a subject and keep {'{{proposal_link}}'} in the body.</p>}
+        <Reveal show={!emailReady}><p className="form-note" role="alert">Add a subject and keep {'{{proposal_link}}'} in the body.</p></Reveal>
         <button type="button" className="btn btn--sm" onClick={() => { setEmailSubject(null); setEmailBody(null); }}>Reset email to generated</button>
         {emailPreview && <div className="studio-sec"><p className="eyebrow">Preview if sent today</p><p><strong>Subject:</strong> {emailPreview.subject}</p><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{emailPreview.text}</pre></div>}
       </section>

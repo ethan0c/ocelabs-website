@@ -5,6 +5,7 @@ import { PACKAGES, weeksLabel, type Kind } from '@/lib/pricing';
 import { QUESTIONS } from '@/app/q/[token]/questions';
 import { draftRecapAction, saveCallAction } from './actions';
 import EmailDraft from './EmailDraft';
+import Reveal from '@/components/studio/Reveal';
 
 const ALL = QUESTIONS.flatMap((g) => g.items);
 /** Same keys as CALL_NOTES and RECAP_KEYS in lib/studio.ts, which is server-only. */
@@ -153,11 +154,11 @@ export default function RecapForm({ id, saved, gmail }: { id: string; saved: Rec
           {drafting ? 'Drafting…' : 'Draft the recap from the call'}
         </button>
         <p className="tbl-sub">Written from the answers and notes above. Check every line; edits are kept until you send.</p>
-        {draftError && (
+        <Reveal show={Boolean(draftError)}>
           <p className="form-note act-note" data-kind="error" role="status">
             {draftError}
           </p>
-        )}
+        </Reveal>
         {LABELS.map((label, i) => (
           <div key={i} className="field field--inline">
             <label htmlFor={`b${i + 1}`}>{label}</label>

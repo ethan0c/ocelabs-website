@@ -2575,7 +2575,7 @@ a {
   margin: 0 0 0.75rem;
 }
 
-.auto-list li {
+.auto-list .auto-row {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: 0.25rem 0.75rem;
@@ -2599,7 +2599,7 @@ a {
   color: var(--dim);
 }
 
-.auto-list li[data-skipped] .auto-what {
+.auto-list .auto-row[data-skipped] .auto-what {
   text-decoration: line-through;
   color: var(--dim);
 }
@@ -4136,4 +4136,10 @@ li.reveal {
   .qt-seg-fill {
     flex-grow: 0 !important;
   }
+}
+
+/* A reveal list with nothing left in it takes no room. */
+.today:empty,
+.auto-list:empty {
+  display: none;
 }

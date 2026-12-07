@@ -7,6 +7,7 @@ import { homeData } from '@/lib/studio';
 import { ago, relWhen } from '@/components/studio/when';
 import Action from './leads/[id]/Action';
 import { FORWARD, Page } from '@/components/studio/Motion';
+import Reveal, { RevealList } from '@/components/studio/Reveal';
 
 export const metadata: Metadata = {
   title: 'Today — OCE Labs Studio',
@@ -58,10 +59,13 @@ export default async function StudioHome({ searchParams }: { searchParams: Promi
       </header>
 
       <section className="shell studio-body">
-        {items.length > 0 ? (
-          <ol className="today">
-            {items.map((i, n) => (
-              <li key={i.leadId} className="today-row" data-tone={i.tone} style={{ animationDelay: `${n * 40}ms` }}>
+          <RevealList
+            as="ol"
+            className="today"
+            items={items.map((i, n) => ({
+              key: i.leadId,
+              node: (
+              <div className="today-row" data-tone={i.tone} style={{ animationDelay: `${n * 40}ms` }}>
                 <span className="today-mark" aria-hidden="true" />
                 <span className="today-main">
                   <Link href={`/studio/leads/${i.leadId}`} className="today-lead" transitionTypes={FORWARD}>
@@ -80,12 +84,13 @@ export default async function StudioHome({ searchParams }: { searchParams: Promi
                     {i.action.label}
                   </Link>
                 </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
+              </div>
+              ),
+            }))}
+          />
+        <Reveal show={!items.length}>
           <p className="today-empty">All clear. Anything the studio sends by itself shows up here the day before, with Skip.</p>
-        )}
+        </Reveal>
 
         <div className="pipe-head">
           <h2 className="qt-label">

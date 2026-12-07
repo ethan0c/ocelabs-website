@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import Reveal from '@/components/studio/Reveal';
 import { act, type ActionState } from './actions';
 
 /**
@@ -40,11 +41,11 @@ export default function Action({
       <button type="submit" className={`btn${primary ? ' btn--primary' : ''}${small ? ' btn--sm' : ''}`} disabled={pending}>
         {pending ? 'Working…' : label}
       </button>
-      {(state.ok || state.error) && (
+      <Reveal show={Boolean(state.ok || state.error)}>
         <p className="form-note act-note" data-kind={state.error ? 'error' : 'ok'} role="status">
           {state.error ?? state.ok}
         </p>
-      )}
+      </Reveal>
     </form>
   );
 }
