@@ -39,11 +39,11 @@ export type Signature = {
 const fonts = (file: string) => path.join(process.cwd(), 'public', 'fonts', file);
 
 Font.register({
-  family: 'Geist',
+  family: 'Instrument Sans',
   fonts: [
-    { src: fonts('Geist-Regular.ttf'), fontWeight: 400 },
-    { src: fonts('Geist-Medium.ttf'), fontWeight: 500 },
-    { src: fonts('Geist-SemiBold.ttf'), fontWeight: 600 },
+    { src: fonts('InstrumentSans-Regular.ttf'), fontWeight: 400 },
+    { src: fonts('InstrumentSans-Medium.ttf'), fontWeight: 500 },
+    { src: fonts('InstrumentSans-SemiBold.ttf'), fontWeight: 600 },
   ],
 });
 
@@ -57,7 +57,7 @@ const LINE_STRONG = '#999999';
 
 const s = StyleSheet.create({
   page: {
-    fontFamily: 'Geist',
+    fontFamily: 'Instrument Sans',
     fontSize: 10,
     lineHeight: 1.55,
     color: INK,
