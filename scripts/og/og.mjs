@@ -87,7 +87,7 @@ async function chrome() {
   let targets = [];
   for (let i = 0; i < 60 && !targets.some((t) => t.type === 'page'); i++) {
     await sleep(200);
-    targets = await fetch(`http://127.0.0.1:${port}/json`)
+    targets = await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(1000) })
       .then((r) => r.json())
       .catch(() => []);
   }
@@ -104,8 +104,14 @@ async function chrome() {
   const once = (method) => new Promise((r) => events.set(method, r));
   const cmd = (method, params = {}) =>
     new Promise((res, rej) => {
-      waiting.set(++id, (d) => (d.error ? rej(new Error(`${method}: ${d.error.message}`)) : res(d.result)));
-      ws.send(JSON.stringify({ id, method, params }));
+      const n = ++id;
+      const late = setTimeout(() => rej(new Error(`${method}: no answer from Chrome`)), 30_000);
+      waiting.set(n, (d) => {
+        clearTimeout(late);
+        if (d.error) rej(new Error(`${method}: ${d.error.message}`));
+        else res(d.result);
+      });
+      ws.send(JSON.stringify({ id: n, method, params }));
     });
   // Anything in the page that never settles (a lazy image, a font) gives up after a few seconds rather than hanging.
   const ev = async (expression) => {
