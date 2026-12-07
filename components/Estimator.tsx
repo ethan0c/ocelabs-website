@@ -613,7 +613,7 @@ export default function Estimator({ initial, leadId }: { initial?: QuoteInput | 
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Open in Stripe <span aria-hidden="true">&#8599;</span>
+                      Open in Stripe <span aria-hidden="true">&#8599;&#xFE0E;</span>
                     </a>
                   ) : (
                     <button
@@ -638,7 +638,7 @@ export default function Estimator({ initial, leadId }: { initial?: QuoteInput | 
               const state = invoices[`${encoded}:full`];
               return state && state !== 'pending' && 'url' in state ? (
                 <a className="btn btn--sm btn--primary" href={state.url} target="_blank" rel="noopener noreferrer">
-                  Open in Stripe <span aria-hidden="true">&#8599;</span>
+                  Open in Stripe <span aria-hidden="true">&#8599;&#xFE0E;</span>
                 </a>
               ) : (
                 <>

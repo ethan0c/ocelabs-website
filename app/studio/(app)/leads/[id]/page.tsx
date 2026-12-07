@@ -254,7 +254,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                   </p>
                   <div className="act-row">
                     <a className="btn" href={retainerDashboard(lead.retainerSubId)} target="_blank" rel="noopener noreferrer">
-                      Open in Stripe <span aria-hidden="true">&#8599;</span>
+                      Open in Stripe <span aria-hidden="true">&#8599;&#xFE0E;</span>
                     </a>
                     {lead.retainerStatus === 'active' && (
                       <Action id={id} action="retainerStop" label="Cancel retainer" confirm="Cancel at the end of the current paid month and email the client?" />

@@ -1,5 +1,5 @@
 const ARROWS = {
-  ne: { c: '↗', x: 1, y: -1 },
+  ne: { c: '\u2197\uFE0E', x: 1, y: -1 },
   e: { c: '→', x: 1, y: 0 },
   s: { c: '↓', x: 0, y: 1 },
 } as const;
