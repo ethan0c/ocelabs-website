@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy — OCE Labs',
   description: 'What OCE Labs collects, why, and how to reach us about it.',
+  alternates: { canonical: '/privacy' },
 };
 
 const UPDATED = 'October 1, 2026';

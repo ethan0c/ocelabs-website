@@ -27,8 +27,13 @@ export default function WorkTray({ projects }: { projects: Project[] }) {
       shot: p.shot,
       clip: clipFor(p.shot),
       phones: p.phones,
+      scene: p.scene,
       pigment,
-      ink: inkOn(pigment),
+      ink: p.ink ?? inkOn(pigment),
+      texture: p.texture,
+      glow: p.glow,
+      mark: p.mark,
+      markAt: p.markAt,
     };
   });
   return <Tray items={items} />;

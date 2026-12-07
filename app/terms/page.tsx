@@ -4,6 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Terms — OCE Labs',
   description: 'Terms for using the OCE Labs website and how project work is agreed.',
+  alternates: { canonical: '/terms' },
 };
 
 const UPDATED = 'September 30, 2026';

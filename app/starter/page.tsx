@@ -14,11 +14,12 @@ import { share } from '@/lib/share';
 const pkg = PACKAGES.starter;
 
 const title = 'Starter — OCE Labs';
-const description = `A proper website for a small local business, built on a layout we've already tested and published in ${weeksLabel(pkg.weeks)}.`;
+const description = `A website for your local business, built from a tested layout and ready in ${weeksLabel(pkg.weeks)}.`;
 
 export const metadata: Metadata = {
   title,
   description,
+  alternates: { canonical: '/starter' },
   ...share(title, description, 'starter', 'Starter, by OCE Labs'),
 };
 
@@ -26,17 +27,17 @@ const included = [
   {
     num: '01',
     name: `Up to ${pkg.pages} pages`,
-    desc: 'Most businesses need a home page, a page for what they offer, and a way to get in touch. If you need another, we can add it.',
+    desc: 'Start with a home page, a page for what you offer and a way for customers to reach you. We can add another page if you need it.',
   },
   {
     num: '02',
-    name: 'One of our layouts, in your colours',
-    desc: 'Pick the one closest to your business. You send us the words and photos, and we set them in so it looks right.',
+    name: 'A layout made yours',
+    desc: 'Choose the layout that fits best. Send us your words and photos, and we will put them together in your colours.',
   },
   {
     num: '03',
     name: 'Your own domain and a contact form',
-    desc: 'Messages land in your inbox, not in some dashboard you have to remember to check.',
+    desc: 'Messages go straight to your inbox.',
   },
 ];
 
@@ -63,7 +64,7 @@ export default function StarterPage() {
         <p className="s-mono s-mute s-head-k">Starter, by OCE Labs</p>
         <h1 className="s-display">
           <span className="l">
-            <span>A proper website</span>
+            <span>A website made</span>
           </span>{' '}
           <span className="l">
             <span>for your restaurant,</span>
@@ -74,8 +75,8 @@ export default function StarterPage() {
         </h1>
         <div className="s-head-note">
           <p>
-            We start from a layout we&apos;ve already built and tested, fill it with your words and photos, and have
-            it live in {weeksLabel(pkg.weeks)}. It&apos;s the same two people who do our bigger projects.
+            We start with a layout we&apos;ve already built, make it yours with your words and photos, and launch
+            in {weeksLabel(pkg.weeks)}.
           </p>
           <a href="#start" className="s-link">
             Get started <span aria-hidden="true">&darr;</span>
@@ -88,11 +89,8 @@ export default function StarterPage() {
         <Reveal className="s-say-big">
           <h2 className="s-price">{usd.format(pkg.base)}</h2>
           <p>
-            Here&apos;s what that covers.{' '}
-            <span>
-              Half when you sign, half when it&apos;s ready to go live. You get one round of changes before launch,
-              and if anything breaks in the first {STARTER_WARRANTY_DAYS} days, we fix it.
-            </span>
+            That covers your site, one round of changes, and fixes for the first {STARTER_WARRANTY_DAYS} days after launch.{' '}
+            <span>You pay half when you sign and half when the site is ready to go live.</span>
           </p>
         </Reveal>
         <Reveal as="ul" stagger className="s-rows">
@@ -105,8 +103,8 @@ export default function StarterPage() {
           ))}
         </Reveal>
         <p className="s-wide s-note">
-          Once it&apos;s live, we can set you up to change your own hours, prices and photos, or you can send changes
-          to us and we&apos;ll make them. We&apos;ll talk through both.
+          After launch, you can update your own hours, prices and photos, or send changes to us. We&apos;ll help you choose
+          what works best.
         </p>
       </section>
 
@@ -124,7 +122,7 @@ export default function StarterPage() {
           ))}
         </Reveal>
         <p className="s-wide s-note">
-          Need more than that, like animation, an online store or customer logins?{' '}
+          Need animation, an online store or customer logins?{' '}
           <Link href="/contact" className="s-link">
             Tell us what you have in mind
           </Link>
@@ -133,7 +131,7 @@ export default function StarterPage() {
 
       <Ask id="start" label="Start" budgets={BUDGETS}>
         <h2 className="s-ask-title">Tell us about your business.</h2>
-        <p>What you do, where you are, and whether you already have a site. One of us will write back within a day.</p>
+        <p>Tell us what your business does, where you are and whether you have a site already. One of us will reply within a day.</p>
       </Ask>
     </>
   );

@@ -73,9 +73,9 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
   if (sent) {
     return (
       <div role="status">
-        <p className="h2">Thanks — we&apos;ll be in touch.</p>
+        <p className="h2">Thanks for getting in touch.</p>
         <p className="lede" style={{ marginTop: '0.75rem' }}>
-          Usually within a day.
+          One of us will reply within a day.
         </p>
       </div>
     );
@@ -120,7 +120,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           id="message"
           name="message"
           rows={5}
-          placeholder="What are you building?"
+          placeholder="Tell us a little about your project"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />

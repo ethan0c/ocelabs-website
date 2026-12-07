@@ -1,21 +1,34 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import ShapePicker from '@/components/site/ShapePicker';
 import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
+import { share } from '@/lib/share';
+
+const title = 'OCE Labs — Brand, website and app design studio';
+const description =
+  'A two-person studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch.';
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/' },
+  ...share(title, description, 'home', 'OCE Labs. The whole thing, not just the website.'),
+};
 
 /*
  * The offer, in order: one studio does the whole chain and keeps it running.
  * Each step is a real deliverable, not a value. One line each.
  */
 const steps = [
-  { name: 'Domain and hosting', desc: 'Registered in your name, so you own it outright.' },
-  { name: 'Design', desc: 'How it looks and feels. Two rounds of feedback.' },
-  { name: 'Build', desc: 'Websites, web apps, and apps for iPhone and Android.' },
-  { name: 'Setup', desc: 'Forms, booking, business email and visitor stats, working on day one.' },
-  { name: 'Search', desc: 'Built for Google and submitted the day it launches.' },
-  { name: 'Launch', desc: 'A date in writing at the start. Live, usually the same day you approve it.' },
-  { name: 'Upkeep', desc: 'Thirty days of fixes, then a monthly plan if you want one.' },
+  { name: 'Domain and hosting', desc: 'We register the domain in your name and set up the hosting.' },
+  { name: 'Design', desc: 'We work through the look and feel with you, with two rounds of feedback.' },
+  { name: 'Build', desc: 'We build websites, web apps, and iPhone and Android apps.' },
+  { name: 'Setup', desc: 'Forms, booking, business email and visitor stats are ready at launch.' },
+  { name: 'Search', desc: 'We make the site easy for Google to find and submit it when it goes live.' },
+  { name: 'Launch', desc: 'We agree on a date up front and usually go live the day you approve the work.' },
+  { name: 'Upkeep', desc: 'We fix issues for 30 days after launch. Monthly support is optional after that.' },
 ];
 
 const count = String(featured.length).padStart(2, '0');
@@ -37,7 +50,7 @@ export default function HomePage() {
           </span>
         </h1>
         <div className="s-grid s-hero-foot">
-          <p>A studio for brands, websites and apps. Designed and built by the same two people.</p>
+          <p>We&apos;re a two-person studio. We design brands, build websites and apps, and help get them out into the world.</p>
           <ShapePicker />
         </div>
       </section>
@@ -50,7 +63,7 @@ export default function HomePage() {
             </h2>
           </Reveal>
           <p className="s-mute">
-            A photo studio, a consultancy, two apps and an engineering firm. No two look alike, on purpose.
+            A photo studio, a student planner, a fitness app and more. Each one called for something different.
           </p>
         </div>
         <WorkTray projects={featured} />
@@ -63,8 +76,8 @@ export default function HomePage() {
         <p className="s-mono s-mute">(Studio)</p>
         <Reveal className="s-say-big">
           <p>
-            We register the domain, design and build the site, set up the forms and email, get it on Google, and look
-            after it once it&apos;s live. <span>You deal with the same two people the whole way through.</span>
+            We handle the domain, design, build, forms, email and launch. We&apos;re still here after it goes live.{' '}
+            <span>You work with the same two people from start to finish.</span>
           </p>
         </Reveal>
         <Reveal as="ul" stagger className="s-rows">

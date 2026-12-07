@@ -21,7 +21,7 @@ export default function NotFound() {
         </span>
       </h1>
       <div className="s-grid s-hero-foot">
-        <p>The page may have moved, or the link was mistyped.</p>
+        <p>This page may have moved. Try the home page or take a look at our work.</p>
         <div className="s-pick">
           <Link href="/" className="s-link">
             Home

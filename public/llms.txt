@@ -1,0 +1,32 @@
+# OCE Labs
+
+> A two-person studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch. "The whole thing, not just the website."
+
+What we're known for: websites that don't look like a template. Each one gets an experience built for that business: a photo studio's site opens on a strip of film rolling to a stop, a planner's site tells your own time, an engineering firm's site is drawn before it is built. The look, the motion and the feel are designed together, then made fast and easy to find.
+
+Contact: hello@ocelabs.xyz · https://ocelabs.xyz/contact
+
+## What we do
+
+- Websites with a look and feel of their own: custom design, motion and interaction, built to load fast and rank
+- Brand identity and logos
+- iPhone apps and web apps
+- App Store artwork, and the launch
+
+## Work
+
+- [AxDflicks](https://axdflicks.com): logo, brand and website for a photo studio run by two college students.
+- [Ada Palm](https://adapalm.com): website for a New York marketing consultancy, built around their showreel.
+- [Semli](https://ocelabs.xyz/work/semli): brand, iPhone app and website for a planner for college students.
+- [Helthy](https://helthy.app): brand, app design and website for an AI fitness and nutrition app.
+- [Temegs Engineering](https://temegsengineering.com/): website and logo for a civil engineering contractor in Port Harcourt, Nigeria.
+- [JobScout](https://jobscout-pi-pied.vercel.app): an AI career agent, built as a web app.
+- [Concepta](https://www.conceptainnovation.com/): website for an IT and cybersecurity firm.
+
+## Pages
+
+- [Home](https://ocelabs.xyz/)
+- [Work](https://ocelabs.xyz/work)
+- [Semli case study](https://ocelabs.xyz/work/semli)
+- [Starter: a website for a local business](https://ocelabs.xyz/starter)
+- [Contact](https://ocelabs.xyz/contact)

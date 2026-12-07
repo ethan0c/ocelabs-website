@@ -7,6 +7,8 @@ import { share } from '@/lib/share';
 import SurfaceSync from '@/components/site/Surface';
 import SiteNav from '@/components/site/SiteNav';
 import SiteFooter from '@/components/site/SiteFooter';
+import JsonLd from '@/components/JsonLd';
+import { studio, website } from '@/lib/seo';
 
 /*
  * One typeface, one weight. Geist is a grotesque with tighter apertures than
@@ -32,7 +34,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://ocelabs.xyz'),
   title: 'OCE Labs',
-  description: 'A studio building fast, search-ready websites, apps, and brand systems.',
+  description:
+    'A two-person studio that gives websites a look and feel of their own. Brands, websites and apps, from first idea to launch.',
   /* Favicon and Apple touch icon come from app/icon.png and app/apple-icon.png,
      both cut from public/brand/oce-icon.png. */
   ...share(
@@ -66,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <JsonLd graph={[studio, website]} />
         <SmoothScroll />
         <SurfaceSync />
         <SiteNav />

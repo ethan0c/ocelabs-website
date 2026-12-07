@@ -633,6 +633,613 @@ html[data-surface='site'] :focus-visible {
   --rise: 12%;
 }
 
+/* ---- Scenes: a project shown in its own world instead of a screenshot ---- */
+
+/* AxDflicks: their film leader, run across. Sized from a frame's height (--fa)
+   as their site sizes it from the frame's width: frames .73 as long as they
+   are tall, a gap of .14, the sprocket holes .13 deep and four to a frame,
+   and through the holes the red of the spine. */
+.sc-film {
+  --fa: min(46cqh, 30cqw);
+  --fw: calc(var(--fa) * 0.73);
+  --gap: calc(var(--fa) * 0.14);
+  --step: calc(var(--fw) + var(--gap));
+  --hole: linear-gradient(90deg, transparent 29%, var(--c) 29% 71%, transparent 71%);
+  position: relative;
+  width: 100cqw;
+  height: calc(var(--fa) * 1.6);
+  overflow: hidden;
+  transform: translateY(var(--rise, 0));
+  transition: transform 1s var(--ease) 0.25s;
+}
+
+.sc-film-strip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0 var(--gap);
+  background:
+    var(--hole) calc(var(--gap) / 2) calc(var(--fa) * 0.09) / calc(var(--step) / 4) calc(var(--fa) * 0.13) repeat-x,
+    var(--hole) calc(var(--gap) / 2) calc(100% - var(--fa) * 0.09) / calc(var(--step) / 4) calc(var(--fa) * 0.13) repeat-x,
+    #141414;
+  will-change: transform;
+  /* At rest the leader (the third cell, after two of blank film) is in the middle. */
+  transform: translateX(calc(50cqw - var(--gap) - 2 * var(--step) - var(--fw) / 2));
+  /* Closing: back to the head once the panel has faded, ready to roll again. */
+  transition: transform 0s 0.4s;
+}
+
+/* Quick away, long slow stop, as on their site. */
+.sc-film-strip[data-rolled='true'] {
+  transform: translateX(calc(50cqw - var(--gap) - var(--i) * var(--step) - var(--fw) / 2));
+  /* Holds on their name for a moment once the panel is up, then runs. */
+  transition: transform 2.8s cubic-bezier(0.25, 1, 0.5, 1) 2.6s;
+}
+
+.sc-film-cell {
+  position: relative;
+  flex: none;
+  width: var(--fw);
+  height: var(--fa);
+  background: #141414;
+}
+
+.sc-film-cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* Their name on its red label, as in their header (Krona One, OFL). */
+@font-face {
+  font-family: 'Krona One';
+  src: url(/work/axdflicks/krona-one.woff2) format('woff2');
+  font-display: swap;
+}
+
+.sc-film-leader {
+  display: grid;
+  place-items: center;
+}
+
+.sc-film-leader b {
+  padding: 0.55em 0.9em;
+  background: #c3271b;
+  color: #fff;
+  font: 400 max(8px, calc(var(--fa) * 0.062)) / 1 'Krona One', sans-serif;
+  white-space: nowrap;
+}
+
+/* The frame code, printed on the film between the frame and the holes. */
+.sc-film-cell small {
+  position: absolute;
+  top: calc(100% + var(--fa) * 0.012);
+  left: 0;
+  font: 400 max(9px, calc(var(--fa) * 0.05)) / 1 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color 0.4s;
+}
+
+.sc-film-cell[data-picked='true'] small {
+  color: #fff;
+}
+
+/* Semli: the Today screen in the screenshot's points (440 across). */
+.sc-today {
+  --u: calc(100cqw / 440);
+  container-type: inline-size;
+  color: #222320;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 400;
+}
+
+.sc-today > * {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.sc-today img {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+.sc-today-clock {
+  top: calc(22 * var(--u));
+  left: calc(82.6 * var(--u));
+  transform: translateX(-50%);
+  font: 600 calc(17 * var(--u)) / 1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.sc-today-date {
+  top: calc(97 * var(--u));
+  left: calc(24 * var(--u));
+  font-size: calc(14.4 * var(--u));
+}
+
+.sc-today-big {
+  top: calc(130 * var(--u));
+  left: calc(22 * var(--u));
+  display: flex;
+  align-items: center;
+  font-size: calc(56 * var(--u));
+  letter-spacing: -0.035em;
+}
+
+.sc-today-big svg {
+  width: calc(8 * var(--u));
+  height: calc(14 * var(--u));
+  margin-left: calc(22 * var(--u));
+  transform: translateY(calc(3 * var(--u)));
+}
+
+.sc-today-line {
+  top: calc(209 * var(--u));
+  left: calc(24 * var(--u));
+  font-size: calc(18 * var(--u));
+  letter-spacing: -0.011em;
+}
+
+.sc-today-sub {
+  top: calc(238 * var(--u));
+  left: calc(24 * var(--u));
+  font-size: calc(14.4 * var(--u));
+}
+
+.sc-today-bar {
+  top: calc(279 * var(--u));
+  left: calc(24 * var(--u));
+  right: calc(24 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: calc(3 * var(--u));
+  background: rgba(34, 35, 32, 0.14);
+}
+
+.sc-today-bar i,
+.sc-today-bar b {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* The now line: a hairline that overhangs the bar. */
+.sc-today-bar b {
+  top: calc(-5 * var(--u));
+  height: calc(16 * var(--u));
+  width: max(1px, calc(1.5 * var(--u)));
+  margin-left: calc(-0.75 * var(--u));
+  border-radius: 0;
+  background: #222320;
+}
+
+/* The mark behind an open spine, like a watermark: one shape, huge, in the
+   spine's own type colour a few percent strong, cut off by the edge, and still.
+   Texture rather than a second thing to look at. The panel is its own
+   stacking layer so the mark sits behind its contents and nothing else. */
+.s-spine-panel {
+  isolation: isolate;
+}
+
+.s-spine-mark {
+  position: absolute;
+  z-index: -1;
+  right: -5%;
+  bottom: -14%;
+  width: 64%;
+  height: 124%;
+  background: var(--t);
+  opacity: 0.07;
+  -webkit-mask: var(--mark) right bottom / contain no-repeat;
+  mask: var(--mark) right bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+.s-spine-mark[data-at='left'] {
+  right: auto;
+  left: -4%;
+  -webkit-mask-position: left bottom;
+  mask-position: left bottom;
+}
+
+/* A spine made of a picture (Semli's sky). Sized to the open spine and pinned
+   to its left edge, so it does not zoom while the spine opens and closes. */
+.s-spine:is([data-texture], [data-glow])::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100cqw * var(--open) / (var(--open) + var(--n) - 1));
+  min-width: 520px;
+  background: var(--tex) center / cover no-repeat;
+  pointer-events: none;
+}
+
+.s-spine[data-glow]::before {
+  background: var(--glow);
+}
+
+/* Ada Palm: their opening, in a screening room. At rest it is the last frame
+   (the reel, the signature in the corner); opening plays the 3.45s from black,
+   on the timings of their Loader.tsx. Sized in the screen's own units. */
+.sc-reel {
+  position: relative;
+  display: block;
+  container-type: size;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0;
+  background: #000;
+  box-shadow: 0 24px 60px -20px rgba(12, 12, 16, 0.55), 0 0 0 1px rgba(12, 12, 16, 0.12);
+  transform: translateY(var(--rise, 0));
+  transition: transform 1s var(--ease) 0.25s;
+}
+
+.sc-reel > * {
+  position: absolute;
+}
+
+.sc-reel img,
+.sc-reel video {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-reel-field {
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+.sc-reel-palm {
+  left: 50%;
+  top: 50%;
+  height: 34cqh;
+  aspect-ratio: 285 / 358;
+  translate: -50% -50%;
+  background: #fff;
+  -webkit-mask: url(/work/adapalm/palm.svg) center / contain no-repeat;
+  mask: url(/work/adapalm/palm.svg) center / contain no-repeat;
+  opacity: 0;
+}
+
+/* Where their bar keeps it. */
+.sc-reel-sig {
+  left: 3cqw;
+  top: 4cqh;
+  height: 5.5cqh;
+  aspect-ratio: 900 / 307;
+  background: #fff;
+  -webkit-mask: url(/work/adapalm/cursive.png) center / contain no-repeat;
+  mask: url(/work/adapalm/cursive.png) center / contain no-repeat;
+  transform-origin: 0 0;
+}
+
+.sc-reel[data-state='go'] .sc-reel-field {
+  animation: reel-field 3.45s both;
+}
+
+.sc-reel[data-state='go'] .sc-reel-palm {
+  animation: reel-palm 2.2s both;
+}
+
+.sc-reel[data-state='go'] .sc-reel-sig {
+  animation: reel-sig 3.45s both;
+}
+
+/* The page comes up under the travelling signature: 2.55s to 3.45s. */
+@keyframes reel-field {
+  0%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Up out of the black and sharp (0 to 0.9s), one slow drift in scale the
+   whole time, then out of focus and gone (1.35 to 2.2s). */
+@keyframes reel-palm {
+  0% {
+    opacity: 0;
+    scale: 0.94;
+    filter: blur(6px);
+    animation-timing-function: cubic-bezier(0.25, 0.5, 0.45, 1);
+  }
+  36% {
+    opacity: 1;
+  }
+  41% {
+    filter: blur(0);
+  }
+  61% {
+    opacity: 1;
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.5);
+  }
+  100% {
+    opacity: 0;
+    scale: 1.04;
+    filter: blur(8px);
+  }
+}
+
+/* Comes up on the palm's spot as it goes (1.5 to 2.4s), then flies to the
+   corner (2.45 to 3.45s). The centred size and place are worked out from
+   the resting one: 24cqh tall, centred, from 5.5cqh at the corner. */
+@keyframes reel-sig {
+  0%,
+  43.5% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate(calc(47cqw - 35.17cqh), 34cqh) scale(4.45);
+    animation-timing-function: cubic-bezier(0.25, 0.5, 0.45, 1);
+  }
+  66.7% {
+    opacity: 1;
+  }
+  69.6% {
+    filter: blur(0);
+  }
+  71% {
+    opacity: 1;
+    filter: none;
+    transform: translate(calc(47cqw - 35.17cqh), 34cqh) scale(4.364);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Temegs: the drawing, then the building. The sheet is their screenshot's
+   size; under it a dimension line and the title block. */
+.sc-dwg {
+  --line: rgba(255, 255, 255, 0.78);
+  display: grid;
+  gap: 10px;
+  width: min(100cqw, calc((100cqh - 64px) * 1.6));
+  color: var(--line);
+  transform: translateY(var(--rise, 0));
+  transition: transform 1s var(--ease) 0.25s;
+}
+
+.sc-dwg-sheet {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 100% 5%,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 2.5% 100%,
+    #172a4c;
+}
+
+.sc-dwg-built,
+.sc-dwg-built > *,
+.sc-dwg-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sc-dwg-built > * {
+  object-fit: cover;
+}
+
+.sc-dwg-lines {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+.sc-dwg-lines path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-lines {
+  animation: dwg-lines 2.6s both;
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-lines path {
+  animation: dwg-draw 0.6s cubic-bezier(0.4, 0, 0.2, 1) calc(0.1s + var(--k, -1) * 0.09s) both;
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-built {
+  animation: dwg-build 0.8s cubic-bezier(0.4, 0, 0.2, 1) 1.75s both;
+}
+
+@keyframes dwg-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* On while it is drawn, gone once it is built. */
+@keyframes dwg-lines {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dwg-build {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The overall width, dimensioned: a line between ticks, the figure on it. */
+.sc-dwg-dim {
+  position: relative;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+
+.sc-dwg-dim i {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--line);
+}
+
+.sc-dwg-dim i::before,
+.sc-dwg-dim i::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  height: 11px;
+  border-left: 1px solid var(--line);
+  transform: skewX(-45deg);
+}
+
+.sc-dwg-dim i::before {
+  left: 3px;
+}
+
+.sc-dwg-dim i::after {
+  right: 3px;
+}
+
+.sc-dwg-dim span {
+  position: relative;
+  padding: 0 8px;
+  background: var(--c);
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-dim i {
+  animation: dwg-span 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+@keyframes dwg-span {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.sc-dwg-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  font-size: 10px;
+}
+
+.sc-dwg-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.sc-dwg-block svg {
+  width: 22px;
+  height: 20px;
+  color: #fff;
+  overflow: visible;
+}
+
+.sc-dwg-block > span {
+  display: grid;
+  gap: 3px;
+}
+
+.sc-dwg-block b {
+  font-weight: 400;
+  color: #fff;
+}
+
+/* The deck lands last. */
+.sc-dwg-deck {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-deck {
+  animation: dwg-span 0.45s cubic-bezier(0.4, 0, 0.2, 1) 2.45s both;
+}
+
+.sc-dwg[data-state='go'] .sc-dwg-foot {
+  animation: dwg-build 0.6s ease 0.5s both;
+}
+
+/* Helthy: their headline either side of the phones, set as helthy.app sets
+   it: DM Sans 600, tight. The font is DM Sans (OFL, public/work/helthy). */
+@font-face {
+  font-family: 'Helthy DM Sans';
+  src: url(/work/helthy/dm-sans.woff2) format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+.s-spine-phones {
+  position: relative;
+}
+
+/* Helthy: the headline whole above the phones, the phones rising beneath. */
+.s-spine-phones:has(.sc-words) {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: start;
+  column-gap: 4cqh;
+}
+
+.s-spine-phones:has(.sc-words) .s-phone {
+  height: 76cqh;
+}
+
+.s-spine-phones:has(.sc-words) .s-phone ~ .s-phone {
+  margin-top: 5cqh;
+}
+
+.sc-words {
+  flex: 0 0 100%;
+  margin-bottom: 4cqh;
+  text-align: center;
+  font: 600 min(7.4cqh, 4.6cqw) / 1.04 'Helthy DM Sans', sans-serif;
+  letter-spacing: -0.05em;
+  color: #fff;
+}
+
+.sc-words > span:last-child {
+  color: #cdfb50;
+}
+
+.s-spine[data-open='true'] .sc-words {
+  animation: words-in 0.9s var(--ease) 0.45s both;
+}
+
+@keyframes words-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
 .s-spine-txt {
   display: grid;
   grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
@@ -698,10 +1305,22 @@ html[data-surface='site'] :focus-visible {
   .s-spine-phones .s-phone ~ .s-phone { margin-top: 10cqw; }
   .s-spine-txt { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .s-spine-txt p { margin-top: 0; }
+  .sc-film { --fa: 40cqw; }
+  .s-spine[data-texture]::before { width: auto; right: 0; min-width: 0; }
+  .sc-reel { width: 100%; }
+  .sc-dwg { width: 100%; }
+  .sc-dwg-foot > span:first-child { display: none; }
+  .s-spine-phones { flex-wrap: wrap; }
+  .sc-words { font-size: 8cqw; }
+  .s-spine-phones:has(.sc-words) .s-phone { height: auto; }
+  .s-spine-phones:has(.sc-words) { column-gap: 5cqw; }
+  .s-spine-phones:has(.sc-words) .s-phone ~ .s-phone { margin-top: 6cqw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .s-spine, .s-spine-panel, .s-spine-screen, .s-spine-phones { transition: none; }
+  .s-spine, .s-spine-panel, .s-spine-screen, .s-spine-phones, .sc-film, .sc-film-strip, .sc-film-strip[data-rolled='true'] { transition: none; }
+  .sc-reel, .sc-dwg { transition: none; }
+  .sc-reel *, .sc-dwg *, .sc-words { animation: none !important; }
 }
 
 /* ─── Statement and the list under it ───────────────────────── */

@@ -3,30 +3,35 @@ import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import WorkTray from '@/components/site/WorkTray';
 import { domainOf, featured, listed } from '@/lib/projects';
+import JsonLd from '@/components/JsonLd';
 import { share } from '@/lib/share';
+import { workList } from '@/lib/seo';
 
 const title = 'Work — OCE Labs';
-const description = 'Websites and apps we have designed and built for clients.';
+const description =
+  'Websites, apps and brands made by OCE Labs: AxDflicks, Ada Palm, Semli, Helthy, Temegs Engineering, JobScout and Concepta.';
 
 export const metadata: Metadata = {
   title,
   description,
+  alternates: { canonical: '/work' },
   ...share(title, description, 'work', 'Two projects from the OCE Labs work page'),
 };
 
 export default function WorkPage() {
   return (
     <>
+      <JsonLd graph={[workList([...featured, ...listed])]} />
       <header className="s-grid s-head">
         <h1 className="s-display">
           <span className="l">
-            <span>Work we&apos;ve done</span>
+            <span>Our work</span>
           </span>{' '}
           <span className="l">
-            <span>for clients.</span>
+            <span>so far.</span>
           </span>
         </h1>
-        <p>Websites, apps and the brands around them. Each one opens the live site, or a page about how it was made.</p>
+        <p>Websites, apps and brands for all kinds of teams. Take a closer look or visit a project live.</p>
       </header>
 
       <section className="s-work s-work--page">

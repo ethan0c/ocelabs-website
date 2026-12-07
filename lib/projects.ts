@@ -33,6 +33,23 @@ export type Project = {
    *  halo behind its screen and the dot beside its name. Strong enough to
    *  read on the paper. */
   pigment?: string;
+  /** The type on the spine, when the project's own pairing should win over the automatic dark or light. */
+  ink?: string;
+  /** The project's mark, set huge and faint behind the open spine like a watermark. Only where the
+   *  scene leaves it empty space to sit in: over clouds or behind phones it gets busy. A file in
+   *  /public/work whose shape (its alpha) is all that is used; it takes the spine's type colour. */
+  mark?: string;
+  /** Which side the mark sits on: right (the default), or left where the scene would hide it. */
+  markAt?: 'left' | 'right';
+  /** A light in the spine's ground, as a CSS image laid over its colour (Helthy's violet glow). */
+  glow?: string;
+  /** A picture the spine is made of, in place of flat colour. File in /public/work. */
+  texture?: string;
+  /** Shown in its own world on the work tray, in place of the screenshot (components/site/scenes):
+   *  'film' runs AxDflicks' film leader; 'today' puts Semli's Today screen on the visitor's own clock;
+   *  'reel' plays Ada Palm's opening into their showreel; 'everyset' sets Helthy's headline by its
+   *  phones; 'drawing' draws Temegs' home page before it is built. */
+  scene?: 'film' | 'today' | 'reel' | 'everyset' | 'drawing';
 };
 
 /** Semli's lavender, in three close tones: lighter, deeper, and the base. */
@@ -41,8 +58,12 @@ export const SEMLI_SKY = ['#d9d5f0', '#efedfa', '#bfb9e6', '#e4e0f5'];
 export const projects: Project[] = [
   {
     name: 'Ada Palm',
-    pigment: '#d9742a',
-    desc: 'A site for a New York marketing consultancy, with their showreel filling the screen. We moved them off a monthly website builder onto a site they own.',
+    mark: 'adapalm/palm.svg',
+    markAt: 'left',
+    // Their chartreuse (--chartreuse in their globals.css), on the black their site is.
+    pigment: '#6ebc1a',
+    scene: 'reel',
+    desc: 'We put this New York consultancy’s showreel front and center, and moved them from a monthly website builder to a site they own.',
     client: 'Marketing consultancy, New York',
     kind: 'Brand website',
     href: 'https://adapalm.com',
@@ -52,7 +73,8 @@ export const projects: Project[] = [
   {
     name: 'AxDflicks',
     pigment: '#c3271b',
-    desc: 'A new logo, brand and site for a photo studio run by two college students. The site opens on a strip of film rolling to a stop on one of their photos, then lays out every photo on one wall.',
+    scene: 'film',
+    desc: 'We made a logo, brand and website for a photo studio run by two college students. A strip of film rolls to a stop on one of their shots before opening into a wall of photos.',
     client: 'Photo studio',
     kind: 'Website and brand',
     href: 'https://axdflicks.com',
@@ -61,8 +83,13 @@ export const projects: Project[] = [
   },
   {
     name: 'Helthy',
-    pigment: '#8dbb24',
-    desc: 'An AI fitness and nutrition app. We designed the logo and brand, the app itself, and the site that introduces it.',
+    // Their hero on helthy.app: white type on black with a violet glow rising from the foot, and lemon
+    // kept for the one phrase that matters ("Every set."), as their design rules keep it.
+    pigment: '#050409',
+    ink: '#ffffff',
+    glow: 'radial-gradient(120% 75% at 68% 112%, #372e3f 0%, #211a2b 42%, transparent 78%)',
+    scene: 'everyset',
+    desc: 'For Helthy, we designed the brand, the fitness and nutrition app, and the website that introduces it.',
     client: 'Fitness and nutrition app',
     kind: 'App design, website and brand',
     href: 'https://helthy.app',
@@ -78,7 +105,10 @@ export const projects: Project[] = [
   {
     name: 'Semli',
     pigment: '#8f86d0',
-    desc: 'An iPhone planner for classes, shifts and due dates. We built the identity, app and website.',
+    scene: 'today',
+    // The sky from the app's Today screen (design/backgrounds/sky-morning.jpg), in Semli's lavender.
+    texture: 'semli/sky-lavender.webp',
+    desc: 'Semli brings classes, shifts and due dates into one iPhone planner. We made the brand, app and website.',
     client: 'Planner for college students',
     kind: 'App, website and brand',
     href: 'https://semli.app',
@@ -91,8 +121,10 @@ export const projects: Project[] = [
   },
   {
     name: 'Temegs Engineering',
+    mark: 'temegs/mark.svg',
     pigment: '#1d3259',
-    desc: 'A new website and logo for a civil engineering contractor in Port Harcourt, Nigeria.',
+    scene: 'drawing',
+    desc: 'We designed a new website and logo for this civil engineering contractor in Port Harcourt, Nigeria.',
     client: 'Civil engineering, Port Harcourt',
     kind: 'Website and logo',
     href: 'https://temegsengineering.com/',
@@ -101,7 +133,7 @@ export const projects: Project[] = [
   },
   {
     name: 'JobScout',
-    desc: 'An AI career agent that finds jobs to fit your resume and tracks every application, with accounts and a database behind it.',
+    desc: 'JobScout uses AI to find jobs that fit your resume and helps you keep track of every application.',
     client: 'AI career agent',
     kind: 'Web app',
     href: 'https://jobscout-pi-pied.vercel.app',
@@ -109,11 +141,19 @@ export const projects: Project[] = [
   },
   {
     name: 'Concepta',
-    desc: 'A site for an IT and cybersecurity firm serving government and regulated industries, with a page for each service and a quote request form.',
+    desc: 'We built a site for an IT and cybersecurity firm that works with government and regulated industries. Each service has its own page, and visitors can request a quote.',
     client: 'IT and cybersecurity firm',
     kind: 'Website',
     href: 'https://www.conceptainnovation.com/',
     shot: 'concepta.png',
+  },
+  {
+    name: 'Chibudom Onyejesi',
+    desc: "Our founder's portfolio is built around objects from his desk. Move them around to explore his projects, art and interests.",
+    client: "Our founder's portfolio",
+    kind: 'Website',
+    href: 'https://www.chibudomonyejesi.com',
+    shot: 'portfolio.png',
   },
 ];
 

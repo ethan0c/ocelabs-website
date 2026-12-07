@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { setShape, shapeOf } from '@/lib/shapes';
 import Phone from './Phone';
+import AdaReel from './scenes/AdaReel';
+import Film from './scenes/Film';
+import HelthyWords from './scenes/HelthyWords';
+import SemliToday from './scenes/SemliToday';
+import TemegsDrawing from './scenes/TemegsDrawing';
 
 export type TrayItem = {
   name: string;
@@ -18,6 +23,15 @@ export type TrayItem = {
   shot: string;
   clip?: string;
   phones?: { colors: string[]; screens: { src: string; poster?: string }[] };
+  /** Shown in its own world instead of the screenshot: see components/site/scenes. */
+  scene?: 'film' | 'today' | 'reel' | 'everyset' | 'drawing';
+  /** A picture the spine is made of (file in /public/work), over its colour. */
+  texture?: string;
+  /** A light in the spine's ground, as a CSS image over its colour. */
+  glow?: string;
+  /** The project's mark, faint behind the open spine (file in /public/work). */
+  mark?: string;
+  markAt?: 'left' | 'right';
   /** The spine's colour, and the type on it (dark or light, whichever reads). */
   pigment: string;
   ink: string;
@@ -101,7 +115,16 @@ export default function Tray({ items }: { items: TrayItem[] }) {
             key={p.name}
             className="s-spine"
             data-open={on}
-            style={{ '--c': p.pigment, '--t': p.ink } as React.CSSProperties}
+            data-texture={p.texture ? true : undefined}
+            data-glow={p.glow ? true : undefined}
+            style={
+              {
+                '--c': p.pigment,
+                '--t': p.ink,
+                ...(p.texture && { '--tex': `url(/work/${p.texture})` }),
+                ...(p.glow && { '--glow': p.glow }),
+              } as React.CSSProperties
+            }
             onMouseEnter={() => hover.current && setOpen(i)}
           >
             <button
@@ -116,6 +139,14 @@ export default function Tray({ items }: { items: TrayItem[] }) {
             </button>
 
             <div className="s-spine-panel" id={`spine-${i}`}>
+              {p.mark && (
+                <i
+                  className="s-spine-mark"
+                  aria-hidden="true"
+                  data-at={p.markAt}
+                  style={{ '--mark': `url(/work/${p.mark})` } as React.CSSProperties}
+                />
+              )}
               <div className="s-spine-top s-mono">
                 <span>
                   {no} / {String(items.length).padStart(2, '0')}
@@ -125,28 +156,41 @@ export default function Tray({ items }: { items: TrayItem[] }) {
 
               <div className="s-spine-art" onMouseEnter={() => badge(true)} onMouseLeave={() => badge(false)}>
                 {go(
-                  p.phones ? (
+                  p.scene === 'film' ? (
+                    <Film on={on} />
+                  ) : p.scene === 'reel' ? (
+                    <AdaReel on={on} motion={motion} />
+                  ) : p.scene === 'drawing' ? (
+                    <TemegsDrawing on={on} motion={motion} />
+                  ) : p.phones ? (
                     <span className="s-spine-phones">
-                      {p.phones.screens.map(({ src, poster }) => (
+                      {p.scene === 'everyset' && <HelthyWords />}
+                      {p.phones.screens.map(({ src, poster }, k) => (
                         <Phone key={src}>
-                          <Image
-                            src={`/work/${poster ?? src}`}
-                            alt=""
-                            width={660}
-                            height={1434}
-                            sizes="(max-width: 800px) 36vw, 14vw"
-                          />
-                          {poster && motion && on && (
-                            <video
-                              src={`/work/${src}`}
-                              muted
-                              loop
-                              playsInline
-                              autoPlay
-                              preload="metadata"
-                              aria-hidden="true"
-                              tabIndex={-1}
-                            />
+                          {p.scene === 'today' && k === 0 ? (
+                            <SemliToday />
+                          ) : (
+                            <>
+                              <Image
+                                src={`/work/${poster ?? src}`}
+                                alt=""
+                                width={660}
+                                height={1434}
+                                sizes="(max-width: 800px) 36vw, 14vw"
+                              />
+                              {poster && motion && on && (
+                                <video
+                                  src={`/work/${src}`}
+                                  muted
+                                  loop
+                                  playsInline
+                                  autoPlay
+                                  preload="metadata"
+                                  aria-hidden="true"
+                                  tabIndex={-1}
+                                />
+                              )}
+                            </>
                           )}
                         </Phone>
                       ))}

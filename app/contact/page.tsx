@@ -4,7 +4,9 @@ import Ask from '@/components/site/Ask';
 
 export const metadata: Metadata = {
   title: 'Contact — OCE Labs',
-  description: 'Start a project with OCE Labs.',
+  description:
+    "Tell us what you're building. Start a brand, website or app project with OCE Labs, or write to hello@ocelabs.xyz.",
+  alternates: { canonical: '/contact' },
 };
 
 export default function ContactPage() {
@@ -22,11 +24,11 @@ export default function ContactPage() {
       </header>
 
       <Ask label="Contact">
-        <p>A few lines about it is plenty to start with. We reply within a day.</p>
+        <p>Tell us a little about the project. We reply within a day.</p>
         <p className="s-mute">
-          Running a small local business?{' '}
+          Run a local business?{' '}
           <Link href="/starter" className="s-link">
-            Starter might be a better fit <span aria-hidden="true">&rarr;</span>
+            Take a look at Starter <span aria-hidden="true">&rarr;</span>
           </Link>
         </p>
       </Ask>

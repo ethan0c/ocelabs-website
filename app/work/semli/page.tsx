@@ -3,7 +3,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import Phone, { Fluid } from '@/components/site/Phone';
-import { SEMLI_SKY } from '@/lib/projects';
+import JsonLd from '@/components/JsonLd';
+import { projects, SEMLI_SKY } from '@/lib/projects';
+import { breadcrumbs, SITE, work } from '@/lib/seo';
 import { share } from '@/lib/share';
 
 /*
@@ -18,27 +20,28 @@ const description = 'Semli brings classes, shifts and deadlines into one iPhone 
 export const metadata: Metadata = {
   title,
   description,
+  alternates: { canonical: '/work/semli' },
   ...share(title, description, 'semli', 'Four screens of the Semli iPhone app'),
 };
 
-const SITE = 'https://semli.app';
+const SITE_SEMLI = 'https://semli.app';
 
 const facts = [
-  ['Product', 'An iPhone planner for students balancing classes, work and due dates.'],
-  ['What we did', 'Identity, iPhone app design and build, website and App Store artwork.'],
+  ['Product', 'An iPhone planner that puts classes, shifts and deadlines in one place.'],
+  ['What we did', 'We made the brand, built the iPhone app and website, and created the App Store artwork.'],
   ['Platforms', 'iPhone app and a website with pricing and a schedule import preview.'],
-  ['Where it is', 'The iPhone app is on the App Store, and the website is live.'],
+  ['Where it is', 'The app is on the App Store, and the website is live.'],
 ];
 
 const screens = [
   { file: 'app-today.png', name: 'Today', note: 'Classes, shifts and due dates on one list.' },
-  { file: 'app-review.png', name: 'Review', note: 'Dates from a syllabus, ready to check before adding.' },
-  { file: 'app-plan.png', name: 'Plan', note: 'The week by hour, with the next few days below.' },
-  { file: 'app-school.png', name: 'School', note: 'Courses and due dates across the next four weeks.' },
+  { file: 'app-review.png', name: 'Review', note: 'Check dates pulled from a syllabus before adding them.' },
+  { file: 'app-plan.png', name: 'Plan', note: 'See the week by hour and the next few days below.' },
+  { file: 'app-school.png', name: 'School', note: 'See courses and due dates for the next four weeks.' },
 ];
 
 const marks = [
-  { file: 'wordmark.svg', w: 3620, h: 1132, name: 'Wordmark', note: 'The two dots become the i and the full stop.', wide: true },
+  { file: 'wordmark.svg', w: 3620, h: 1132, name: 'Wordmark', note: 'The two dots become the dot on the i and the full stop.', wide: true },
   { file: 'mark.svg', w: 610, h: 618, name: 'Mark', note: 'A big dot for today, a small one for next.' },
   { file: 'icon.png', w: 512, h: 512, name: 'App icon', note: 'The mark in white and lavender on near black.', icon: true },
 ];
@@ -53,33 +56,56 @@ const role = [
   {
     num: '01',
     name: 'Brand and logo',
-    desc: 'The two-dot mark, the wordmark, the app icon, and the colours and type the app and the site share.',
+    desc: 'We made the two-dot mark, wordmark and app icon, then carried the same colours and type through the app and site.',
   },
   {
     num: '02',
     name: 'App design',
-    desc: 'Today, calendar, school and import review screens built around what needs attention now.',
+    desc: 'We designed the Today, calendar, school and import review screens around what students need to see next.',
   },
   {
     num: '03',
     name: 'App build',
-    desc: 'An iPhone planner that reads syllabi, schedules and screenshots into dates, lets students check them, and backs up signed-in plans.',
+    desc: 'The app pulls dates from syllabi, schedules and screenshots, lets students check them, and backs up plans for signed-in users.',
   },
   {
     num: '04',
     name: 'Website',
-    desc: 'A home page, pricing and an import preview, with a path to the public iPhone app.',
+    desc: 'The website shows how Semli works, explains pricing and lets visitors preview an import before opening the app.',
   },
   {
     num: '05',
     name: 'App Store launch',
-    desc: 'The App Store screenshots, icon artwork and website links for the public release.',
+    desc: 'We made the App Store screenshots and icon artwork, and connected the website to the public app.',
   },
+];
+
+const semli = projects.find((p) => p.name === 'Semli')!;
+
+/** The case study as the studio's work, about the app itself, and where it sits on the site. */
+const structured = [
+  {
+    ...work(semli),
+    '@id': `${SITE}/work/semli#work`,
+    about: {
+      '@type': 'MobileApplication',
+      name: 'Semli',
+      operatingSystem: 'iOS',
+      applicationCategory: 'ProductivityApplication',
+      url: SITE_SEMLI,
+    },
+  },
+  breadcrumbs([
+    ['OCE Labs', '/'],
+    ['Work', '/work'],
+    ['Semli', '/work/semli'],
+  ]),
 ];
 
 export default function SemliPage() {
   return (
     <>
+      <JsonLd graph={structured} />
       <header className="s-grid s-head">
         <p className="s-mono s-mute s-head-k">Semli / App, website and brand</p>
         <h1 className="s-display">
@@ -92,10 +118,10 @@ export default function SemliPage() {
         </h1>
         <div className="s-head-note">
           <p>
-            Semli gives students one place to see their week and check dates pulled from syllabi and schedules. We
-            designed and built the iPhone app, its identity and the website.
+            Students juggle class dates, work shifts and deadlines from different places. Semli puts them on one
+            schedule. We designed and built the iPhone app, its brand and the website.
           </p>
-          <a className="s-link" href={SITE} target="_blank" rel="noopener noreferrer">
+          <a className="s-link" href={SITE_SEMLI} target="_blank" rel="noopener noreferrer">
             Open the site <span aria-hidden="true">&#8599;</span>
           </a>
         </div>
@@ -116,10 +142,10 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(The website)</p>
         <Reveal className="s-say-big">
           <h2>
-            The home page shows a day in Semli.{' '}
+            The home page shows what a day with Semli looks like.{' '}
             <span>
-              Visitors can see how the app brings classes, shifts and deadlines together, then go straight to the
-              App Store. Pricing and the import preview have their own pages.
+              Visitors can see their classes, shifts and deadlines together, then open the app in the App Store.
+              Pricing and the import preview have their own pages.
             </span>
           </h2>
         </Reveal>
@@ -141,11 +167,10 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(The app)</p>
         <Reveal className="s-say-big">
           <h2>
-            A plan students can check at a glance.{' '}
+            One place to check what comes next.{' '}
             <span>
-              Today shows what is next. Plan puts classes and shifts on a weekly calendar. School keeps course
-              deadlines in view, and the import review shows the dates found in a syllabus before a student adds
-              them.
+              Today shows the next task or class. Plan lays out the week by hour. School keeps deadlines in view,
+              and students can check dates from a syllabus before adding them.
             </span>
           </h2>
         </Reveal>
@@ -175,10 +200,10 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(Brand and logo)</p>
         <Reveal className="s-say-big">
           <h2>
-            Two dots: today, and what comes next.{' '}
+            Two dots for today and what comes next.{' '}
             <span>
-              A large dot and a smaller lavender one make the app mark. In the wordmark they become the dot on the i
-              and the full stop. The same colours and type carry through the app, website and App Store images.
+              The larger dot and smaller lavender one form the app mark. In the wordmark, they become the dot on the i
+              and the full stop. The colours and type run through the app, website and App Store images.
             </span>
           </h2>
         </Reveal>
@@ -209,10 +234,9 @@ export default function SemliPage() {
         <p className="s-mono s-mute">(App Store)</p>
         <Reveal className="s-say-big">
           <h2>
-            Screens that show the product.{' '}
+            A closer look before downloading.{' '}
             <span>
-              The store images pair current app screens with short lines about the day, syllabus imports and busy
-              weeks.
+              The App Store images use real screens to show a typical day, a syllabus import and a busy week.
             </span>
           </h2>
         </Reveal>
