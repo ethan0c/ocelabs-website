@@ -218,7 +218,9 @@ async function render(name, card, onStart) {
     await cmd('Page.navigate', { url: BASE + card.page });
     await Promise.race([loaded, sleep(15000)]);
     await ev(`document.fonts.ready.then(() => true)`);
-    await sleep(1200);
+    // Brought on screen first, as a visitor would, so its lazy pictures load.
+    if (card.open) await ev(`document.querySelector('.s-shelf').scrollIntoView({ block: 'center' })`);
+    await sleep(1500);
 
     await ev(`(() => {
       const style = document.createElement('style');
@@ -236,8 +238,6 @@ async function render(name, card, onStart) {
       await ev(`(() => {
         const spine = [...document.querySelectorAll('.s-spine')].find((s) => s.querySelector('.t')?.textContent === ${JSON.stringify(card.open)});
         if (!spine) throw new Error('no spine named ${card.open}');
-        // Its pictures are lazy, and the page never scrolled to them.
-        for (const img of spine.querySelectorAll('img')) img.loading = 'eager';
         spine.querySelector('button').click();
         return true;
       })()`);
@@ -245,6 +245,10 @@ async function render(name, card, onStart) {
     }
     await ev(`Promise.all([...document.querySelectorAll('#og img, .s-spine[data-open="true"] img')].map((i) => i.decode().catch(() => {})))`);
     await sleep(300);
+    const missing = await ev(
+      `[...document.querySelectorAll('.s-spine[data-open="true"] img')].filter((i) => !i.naturalWidth).map((i) => [i.currentSrc || i.src, i.loading, i.complete, i.sizes, getComputedStyle(i).display, Math.round(i.getBoundingClientRect().width)].join(" "))`,
+    );
+    if (missing?.length) console.warn(`${name}: pictures that did not load:`, missing);
 
     const shot = await cmd('Page.captureScreenshot', { format: 'png' });
     const file = join(OUT, `${name}.jpg`);
