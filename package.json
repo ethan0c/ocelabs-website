@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "og": "node scripts/og/og.mjs",
+    "brand": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/brand/brand.mjs",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "test": "tsx --test lib/*.test.ts"

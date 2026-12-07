@@ -117,7 +117,7 @@ npm run dev
 
 Then sign in at `/studio`, and on Settings connect Gmail as hello@. The Settings page lists the URLs to give Stripe and Cal.com for their webhooks.
 
-Scripts: `dev`, `build`, `start`, `lint`, `test`, `db:push`, `db:studio`, `og` (remakes the share cards; needs the site running).
+Scripts: `dev`, `build`, `start`, `lint`, `test`, `db:push`, `db:studio`, `og` (remakes the share cards; needs the site running), `brand` (remakes the logo images).
 
 ## Deploying
 
@@ -129,7 +129,7 @@ Vercel builds from `main`. Environment variables in Vercel mirror `.env.example`
 - The proposal wording lives once, in `lib/proposal.ts`; the on-screen view and the PDF both render it. A signed proposal's PDF is drawn again from that wording on each download, so check for signed proposals before changing a clause.
 - Anything a visitor or client reads (the public pages, the emails, the signing page, `docs/client-onboarding.txt`) never names the tools the studio runs on: it says "our payment provider" or "a separate email with the invoice". Tools a client signs up for themselves are named in their proposal. On `/work`, a project still on its host's shared address is captioned "Live demo" instead of the address.
 - The questionnaire's questions live in `app/q/[token]/questions.ts`; `docs/client-onboarding.txt` carries the same list as a document.
-- The logo is drawn from the outlines in `lib/logo.ts`, on the site and in the PDF, so the site loads one font weight. The PNGs in `public/brand` are rendered from the same outlines.
+- The logo is drawn from the outlines in `lib/logo.ts`, on the site and in the PDF, so the site loads one font weight. The PNGs in `public/brand`, the two SVGs in `public` and the favicon are rendered from the same outlines by `npm run brand`; run it after changing the logo, then `npm run og`.
 - Favicon and Apple icon are cut from `public/brand/oce-icon.png`. `oce-avatar.png` is the profile picture (safe under a round crop); `oce-workspace-logo.png` is the organisation logo for the Google Admin console.
 - Work previews are a 2400×1500 still and a 12-second 1600×1000 clip per project, same name, in `public/work`. Optimised stills are cached for up to four hours, so a replaced file can take that long to show.
 
