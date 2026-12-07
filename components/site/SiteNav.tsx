@@ -63,6 +63,16 @@ type Turn = Spine & {
 /** Home, as a page turn: the intro's ink. */
 const HOME: Spine = { href: "/", label: "", no: "", c: "#161514", t: "#efede8" };
 
+/**
+ * Where a link goes, as a spine: a page with a colour of its own, or home.
+ * Other pages (a case study, the terms) have no spine and no page turn.
+ */
+const spineFor = (url: URL): Spine | null =>
+  spines.find((s) => s.href === url.pathname + url.hash) ??
+  (url.pathname === "/"
+    ? HOME
+    : (spines.find((s) => s.href === url.pathname) ?? null));
+
 const EXIT = {
   right: "inset(0px 0px 0px 100%)",
   down: "inset(100% 0px 0px 0px)",
@@ -276,6 +286,16 @@ export default function SiteNav() {
 
   /* ── The page turn ─────────────────────────────────────────── */
 
+  /** Opens a page turn: the page's colour grows out of what was clicked. */
+  const begin = useCallback(
+    (s: Spine, from: DOMRect, exit: Turn["exit"]) => {
+      router.prefetch(s.href);
+      setOpenOn(null);
+      setTurn({ ...s, from, exit, mark: s === HOME });
+    },
+    [router],
+  );
+
   const goTo = (s: Spine) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!plainClick(e) || turn) return;
     const url = new URL(s.href, window.location.href);
@@ -291,13 +311,37 @@ export default function SiteNav() {
       return;
     }
     e.preventDefault();
-    router.prefetch(s.href);
-    setTurn({
-      ...s,
-      from: e.currentTarget.getBoundingClientRect(),
-      exit: phone ? "down" : "right",
-    });
+    begin(s, e.currentTarget.getBoundingClientRect(), phone ? "down" : "right");
   };
+
+  // Every other link to one of those pages (the footer, a call to action,
+  // "Take a look at Starter") turns the same way: the colour is the page's,
+  // not the button's. It grows out of the link and pulls back towards the
+  // nearer edge; home is always the intro's ink, lifting off upward. Caught
+  // on the way down, before the link's own navigation, which then stands aside.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (turn || e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement) || a.closest(".s-nav")) return;
+      if ((a.target && a.target !== "_self") || a.hasAttribute("download"))
+        return;
+      const url = new URL(a.href);
+      if (url.origin !== window.location.origin) return;
+      const s = spineFor(url);
+      // Not a spine's page, or already on it: the link does what it does.
+      if (!s || url.pathname === window.location.pathname) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
+      e.preventDefault();
+      const from = a.getBoundingClientRect();
+      const low = from.top + from.height / 2 > window.innerHeight / 2;
+      begin(s, from, s === HOME ? "up" : low ? "down" : "up");
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [turn, begin]);
 
   const left = useRef<string | null>(null);
   const safety = useRef(0);
@@ -389,10 +433,8 @@ export default function SiteNav() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
         return router.push("/");
       if (turn) return;
-      setOpenOn(null);
-      router.prefetch("/");
       // Home opens out of the name in the intro's ink, and lifts off upward.
-      setTurn({ ...HOME, from, exit: "up", mark: true });
+      begin(HOME, from, "up");
     }, DOUBLE);
   };
 

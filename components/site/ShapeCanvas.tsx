@@ -110,8 +110,9 @@ export default function ShapeCanvas() {
       // No WebGL: the page is complete without the shape.
       return;
     }
-    // Phones draw at 1.5x at most: their screens are dense enough, and their GPUs are not desktop ones.
-    let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 2);
+    // Drawn at the screen's own density, up to 2x; if a device can't keep up,
+    // it steps down (see the measuring at the end of a frame).
+    let ratio = Math.min(window.devicePixelRatio, 2);
     renderer.setPixelRatio(ratio);
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,7 +142,7 @@ export default function ShapeCanvas() {
     const U = material.uniforms;
     // Indexed, so each point of the sphere is shaded once rather than once for
     // every triangle that shares it (about six): the noise runs per point.
-    const sphere = new THREE.IcosahedronGeometry(1, small ? 32 : 52);
+    const sphere = new THREE.IcosahedronGeometry(1, small ? 32 : 64);
     sphere.deleteAttribute('normal');
     sphere.deleteAttribute('uv');
     const geometry = mergeVertices(sphere);
@@ -233,7 +234,8 @@ export default function ShapeCanvas() {
     let W = 0;
     let H = 0;
     const resize = () => {
-      const w = window.innerWidth;
+      // The page's width, not the window's: a scrollbar would otherwise squeeze the drawing.
+      const w = document.documentElement.clientWidth;
       const h = window.innerHeight;
       if (w === W && h <= H) return;
       H = w === W ? Math.max(h, H) : h;
@@ -310,18 +312,28 @@ export default function ShapeCanvas() {
       if (!canvas.dataset.ready) introReady();
       canvas.dataset.ready = 'true';
 
-      // If it still can't keep up (an older phone), it draws at 1x: once, after a couple of seconds' measuring.
-      if (ratio > 1 && slow.n < 120) {
-        slow.n++;
-        slow.sum += deltaMs;
-        if (slow.n === 120 && slow.sum / slow.n > 24) {
-          ratio = 1;
-          renderer.setPixelRatio(1);
-          renderer.setSize(W, H, false);
+      // If a device can't keep up (an older phone), it draws half a step less
+      // sharp, and measures again. Measured only once the page has settled
+      // (the intro gone, a second of drawing done), by the median frame, so
+      // the page's busy first moments and a single hitch never count.
+      if (ratio > 1 && !slow.done && !holding()) {
+        if (slow.skip > 0) slow.skip--;
+        else {
+          slow.times.push(deltaMs);
+          if (slow.times.length === 90) {
+            const median = slow.times.sort((a, b) => a - b)[45];
+            slow.times = [];
+            if (median > 24) {
+              ratio = Math.max(1, ratio - 0.5);
+              renderer.setPixelRatio(ratio);
+              renderer.setSize(W, H, false);
+              slow.skip = 30;
+            } else slow.done = true;
+          }
         }
       }
     };
-    const slow = { n: 0, sum: 0 };
+    const slow = { skip: 60, times: [] as number[], done: false };
     gsap.ticker.add(frame);
 
     return () => {
