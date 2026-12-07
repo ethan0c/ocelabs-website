@@ -1402,6 +1402,27 @@ main:focus {
   mask-position: left bottom;
 }
 
+/* The mark on a closed spine (Ada Palm): cut off by the edge, faint, behind
+   the name. It goes when the spine opens, where the panel's own mark takes over. */
+.s-spine-emblem {
+  position: absolute;
+  z-index: 0;
+  left: -10%;
+  right: -10%;
+  top: 9%;
+  height: 34%;
+  background: var(--t);
+  opacity: 0.12;
+  -webkit-mask: var(--mark) center top / contain no-repeat;
+  mask: var(--mark) center top / contain no-repeat;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.s-spine[data-open='true'] .s-spine-emblem {
+  opacity: 0;
+}
+
 /* A spine made of a picture (Semli's sky). Sized to the open spine and pinned
    to its left edge, so it does not zoom while the spine opens and closes. */
 .s-spine:is([data-texture], [data-glow])::before {
@@ -1858,6 +1879,7 @@ main:focus {
   .s-spine-txt { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .s-spine-txt p { margin-top: 0; }
   .sc-film { --fa: 40cqw; }
+  .s-spine-emblem { left: auto; right: -8px; top: -38%; height: 190%; width: 46%; -webkit-mask-position: right top; mask-position: right top; }
   .s-spine[data-texture]::before { width: auto; right: 0; min-width: 0; }
   .sc-reel { width: 100%; }
   .sc-dwg { width: 100%; }

@@ -34,6 +34,7 @@ export default function WorkTray({ projects }: { projects: Project[] }) {
       glow: p.glow,
       mark: p.mark,
       markAt: p.markAt,
+      markClosed: p.markClosed,
     };
   });
   return <Tray items={items} />;

@@ -34,6 +34,8 @@ export type TrayItem = {
   /** The project's mark, faint behind the open spine (file in /public/work). */
   mark?: string;
   markAt?: 'left' | 'right';
+  /** The mark, faint, on the closed spine too. */
+  markClosed?: boolean;
   /** The spine's colour, and the type on it (dark or light, whichever reads). */
   pigment: string;
   ink: string;
@@ -152,6 +154,14 @@ export default function Tray({ items }: { items: TrayItem[] }) {
               <span className="n s-mono">{no}</span>
               <span className="t">{p.name}</span>
             </button>
+
+            {p.mark && p.markClosed && (
+              <i
+                className="s-spine-emblem"
+                aria-hidden="true"
+                style={{ '--mark': `url(/work/${p.mark})` } as React.CSSProperties}
+              />
+            )}
 
             <div className="s-spine-panel" id={`spine-${i}`}>
               {p.mark && (

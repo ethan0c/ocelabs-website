@@ -41,6 +41,9 @@ export type Project = {
   mark?: string;
   /** Which side the mark sits on: right (the default), or left where the scene would hide it. */
   markAt?: 'left' | 'right';
+  /** The mark also shows, faint, on the closed spine. For a spine that is otherwise one flat colour
+   *  with nothing of the brand in it (Ada Palm); the others already have a sky, a glow or a scene. */
+  markClosed?: boolean;
   /** A light in the spine's ground, as a CSS image laid over its colour (Helthy's violet glow). */
   glow?: string;
   /** A picture the spine is made of, in place of flat colour. File in /public/work. */
@@ -60,6 +63,7 @@ export const projects: Project[] = [
     name: 'Ada Palm',
     mark: 'adapalm/palm.svg',
     markAt: 'left',
+    markClosed: true,
     // Their chartreuse (--chartreuse in their globals.css), on the black their site is.
     pigment: '#6ebc1a',
     scene: 'reel',
