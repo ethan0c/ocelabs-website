@@ -166,8 +166,8 @@ html[data-surface='site'] :focus-visible {
   user-select: none;
 }
 
-/* The icon in 3D, full screen, on a studio sweep: lit a little behind it,
-   falling off to near-black at the edges. */
+/* The icon in 3D, full screen, on a studio sweep lit from the same softbox
+   as the card: a pool of light from above, falling to near-black below. */
 .s-logo3d {
   position: fixed;
   inset: 0;
@@ -178,7 +178,7 @@ html[data-surface='site'] :focus-visible {
   margin: 0;
   padding: 0;
   border: 0;
-  background: radial-gradient(ellipse 70% 60% at 50% 42%, #3a3733 0%, #1d1b19 55%, #0e0d0c 100%);
+  background: radial-gradient(ellipse 85% 75% at 50% -8%, #3d3a36 0%, #1e1c1a 52%, #0c0b0a 100%);
   color: #efede8;
   animation: s-logo3d-in 0.4s var(--ease) both;
 }
