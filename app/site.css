@@ -794,6 +794,27 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   border-top: 1px solid var(--line);
 }
 
+/* For keyboard users: the first Tab offers a jump past the navigation. Out of sight until focused. */
+.s-skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-200%);
+}
+
+.s-skip:focus-visible {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 .s-hero-say {
   grid-column: 1 / span 4;
   max-width: 340px;
@@ -1883,6 +1904,7 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
    straight under the work, so it needs less air above. */
 .s-words {
   padding-top: 0;
+  padding-bottom: 0;
 }
 
 .s-rows--quotes li {

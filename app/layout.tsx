@@ -34,7 +34,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ocelabs.xyz'),
+  metadataBase: new URL('https://www.ocelabs.xyz'),
   title: 'OCE Labs',
   description:
     'A small studio that gives websites a look and feel of their own. Brands, websites and apps, from first idea to launch.',
@@ -65,13 +65,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             those pages never flash at the site's display sizes. Also drops the
             theme choice older visits may have stored, and on the first page of
             a visit (not the tools, not with reduced motion) turns on the intro,
-            the .s-intro below, pure CSS so it covers the very first paint. It
+            the .s-intro below (only when the visit starts on the home page, so
+            someone sent straight to Contact or Starter isn't kept waiting),
+            pure CSS so it covers the very first paint. It
             holds while the shape builds underneath, and lifts once the shape
             has drawn (ShapeCanvas calls __oceIntroReady), after 1.8s at the
             least and 4.5s at the most. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-motion','');setTimeout(function(){if(!window.__oceMotion)d.removeAttribute('data-motion')},8000);if(!sessionStorage.getItem('oce-intro')){d.setAttribute('data-intro','hold');sessionStorage.setItem('oce-intro','1');var t0=Date.now(),lift=function(){if(d.getAttribute('data-intro')!=='hold')return;d.setAttribute('data-intro','lift');setTimeout(function(){d.removeAttribute('data-intro')},1400)};window.__oceIntroReady=function(){setTimeout(lift,Math.max(0,1800-(Date.now()-t0)))};setTimeout(lift,4500);}}}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-motion','');setTimeout(function(){if(!window.__oceMotion)d.removeAttribute('data-motion')},8000);if(location.pathname==='/'&&!sessionStorage.getItem('oce-intro')){d.setAttribute('data-intro','hold');sessionStorage.setItem('oce-intro','1');var t0=Date.now(),lift=function(){if(d.getAttribute('data-intro')!=='hold')return;d.setAttribute('data-intro','lift');setTimeout(function(){d.removeAttribute('data-intro')},1400)};window.__oceIntroReady=function(){setTimeout(lift,Math.max(0,1800-(Date.now()-t0)))};setTimeout(lift,4500);}}}catch(e){}})();`,
           }}
         />
       </head>
@@ -83,8 +85,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <Motion />
         <SurfaceSync />
+        <a href="#main" className="s-skip">
+          Skip to content
+        </a>
         <SiteNav />
-        <main>{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

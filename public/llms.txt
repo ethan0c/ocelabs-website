@@ -4,7 +4,7 @@
 
 What we're known for: websites that don't look like a template. Each one gets an experience built for that business: a photo studio's site opens on a strip of film rolling to a stop, a planner's site tells your own time, an engineering firm's site is drawn before it is built. The look, the motion and the feel are designed together, then made fast and easy to find.
 
-Contact: hello@ocelabs.xyz · https://ocelabs.xyz/contact
+Contact: hello@ocelabs.xyz · https://www.ocelabs.xyz/contact
 
 ## What we do
 
@@ -17,7 +17,7 @@ Contact: hello@ocelabs.xyz · https://ocelabs.xyz/contact
 
 - [AxDflicks](https://axdflicks.com): logo, brand and website for a photo studio run by two college students.
 - [Ada Palm](https://adapalm.com): website for a New York marketing consultancy, built around their showreel.
-- [Semli](https://ocelabs.xyz/work/semli): brand, iPhone app and website for a planner for college students.
+- [Semli](https://www.ocelabs.xyz/work/semli): brand, iPhone app and website for a planner for college students.
 - [Helthy](https://helthy.app): brand, app design and website for an AI fitness and nutrition app.
 - [Temegs Engineering](https://temegsengineering.com/): website and logo for a civil engineering contractor in Port Harcourt, Nigeria.
 - [JobScout](https://jobscout-pi-pied.vercel.app): an AI career agent, built as a web app.
@@ -25,8 +25,8 @@ Contact: hello@ocelabs.xyz · https://ocelabs.xyz/contact
 
 ## Pages
 
-- [Home](https://ocelabs.xyz/)
-- [Work](https://ocelabs.xyz/work)
-- [Semli case study](https://ocelabs.xyz/work/semli)
-- [Starter: a website for a local business](https://ocelabs.xyz/starter)
-- [Contact](https://ocelabs.xyz/contact)
+- [Home](https://www.ocelabs.xyz/)
+- [Work](https://www.ocelabs.xyz/work)
+- [Semli case study](https://www.ocelabs.xyz/work/semli)
+- [Starter: a website for a local business](https://www.ocelabs.xyz/starter)
+- [Contact](https://www.ocelabs.xyz/contact)

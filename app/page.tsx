@@ -73,8 +73,8 @@ export default function HomePage() {
         <div className="s-grid s-hero-foot">
           <div className="s-hero-say">
             <p>
-              For founders and small businesses. We design brands and build websites and apps, and you talk directly
-              with the people who make them.
+              For founders and small businesses, we give each project a look of its own, build the site or app, and
+              get it live.
             </p>
             <Link href="/contact" className="s-hero-cta">
               Start a project <Arrow />

@@ -8,7 +8,7 @@ import { projects, type Project } from './projects';
  * or our page about it. Facts only: nothing here that is not on the site.
  */
 
-export const SITE = 'https://ocelabs.xyz';
+export const SITE = 'https://www.ocelabs.xyz';
 const STUDIO = `${SITE}/#studio`;
 const WEBSITE = `${SITE}/#website`;
 

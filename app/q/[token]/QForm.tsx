@@ -74,11 +74,11 @@ export default function QForm({
         <legend className="eyebrow">For the paperwork</legend>
         <div className="field">
           <label htmlFor="contact_name">Your name</label>
-          <input id="contact_name" name="contact_name" type="text" defaultValue={name} />
+          <input id="contact_name" name="contact_name" type="text" autoComplete="name" defaultValue={name} />
         </div>
         <div className="field">
           <label htmlFor="company">Legal business name, as it should read on the agreement</label>
-          <input id="company" name="company" type="text" defaultValue={company} />
+          <input id="company" name="company" type="text" autoComplete="organization" defaultValue={company} />
         </div>
       </fieldset>
       {QUESTIONS.map((g, gi) => (

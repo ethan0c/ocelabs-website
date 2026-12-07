@@ -1404,6 +1404,22 @@ a {
   gap: 0.6rem;
 }
 
+/* On a phone the proposal is long: Download and Sign ride along at the foot of
+   the screen instead of staying at the top. */
+@media (max-width: 800px) {
+  .prop-bar-actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .prop-bar-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+  .prop { padding-bottom: 9rem; }
+  .sign-wrap { padding-bottom: 9rem; }
+}
+
 /* The signing block under the client's copy. */
 .sign-wrap {
   max-width: 40rem;
