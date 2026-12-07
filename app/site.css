@@ -445,16 +445,19 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
 }
 
 /* The intro draws its mark slower than the page turn home does. */
-.s-intro .s-mark-bands path {
+.s-intro .s-band,
+.s-intro .s-band > svg {
   animation-duration: 0.95s;
   animation-delay: 0.2s;
 }
 
-.s-intro .s-mark-bands path:nth-child(2) {
+.s-intro .s-band:nth-child(2),
+.s-intro .s-band:nth-child(2) > svg {
   animation-delay: 0.38s;
 }
 
-.s-intro .s-mark-bands path:nth-child(3) {
+.s-intro .s-band:nth-child(3),
+.s-intro .s-band:nth-child(3) > svg {
   animation-delay: 0.56s;
 }
 
@@ -471,29 +474,65 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   }
 }
 
+/* 80px: twice the mark's 40-unit drawing, so every straight edge of a band
+   lands on a whole pixel, on any screen. Placed on whole pixels too. */
 .s-mark-bands {
-  width: 54px;
-  height: 54px;
-  overflow: visible;
+  --size: 80px;
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  left: round(down, 50% - var(--size) / 2, 1px);
+  top: calc(50% - var(--size) / 2);
+  top: round(down, 50% - var(--size) / 2, 1px);
+  width: var(--size);
+  height: var(--size);
 }
 
-.s-mark-bands path {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: s-band 0.7s var(--ease) 0.1s both;
+.s-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  animation: s-wipe 0.7s var(--ease) 0.1s both;
 }
 
-.s-mark-bands path:nth-child(2) {
+/* The middle band is the short one (17 of 40 units): its window is its own
+   width, and the band moves back by that much, not by the whole mark. */
+.s-band:nth-child(2) {
+  width: 42.5%;
+}
+
+.s-band:nth-child(2) > svg {
+  --back: 42.5%;
+}
+
+.s-band > svg {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  animation: s-wipe-back 0.7s var(--ease) 0.1s both;
+}
+
+.s-band:nth-child(2),
+.s-band:nth-child(2) > svg {
   animation-delay: 0.19s;
 }
 
-.s-mark-bands path:nth-child(3) {
+.s-band:nth-child(3),
+.s-band:nth-child(3) > svg {
   animation-delay: 0.28s;
 }
 
-@keyframes s-band {
+@keyframes s-wipe {
   from {
-    transform: scaleX(0);
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes s-wipe-back {
+  from {
+    transform: translateX(var(--back, 100%));
   }
 }
 
@@ -2084,7 +2123,7 @@ html[data-surface='site'] .h2 {
   .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-end, .s-rail-home, .s-rail-menu .n { transition: none; animation: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
-  .s-mark-bands path { animation: none; }
+  .s-band, .s-band > svg { animation: none; }
   .s-send[data-sending='true'] .arrow, .s-sent *, .s-sent, .s-form form[data-leaving] > * { animation: none; }
   .s-send[data-sending='true'] .s-send-bar { animation: none; transform: none; width: 100%; }
 }
