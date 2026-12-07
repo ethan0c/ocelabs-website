@@ -18,9 +18,9 @@ html[data-surface='site'] {
      badge that follows the pointer. Anywhere else it stops meaning anything. */
   --accent: #ff4a1c;
 
-  --pad: clamp(18px, 2.4vw, 40px);
+  --pad: clamp(18px, calc(var(--u) * 2.4), 40px);
   --gutter: var(--pad);
-  --col-gap: 2vw;
+  --col-gap: calc(var(--u) * 2);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -100,48 +100,205 @@ html[data-surface='site'] :focus-visible {
   transition: transform 0.18s ease-out;
 }
 
-/* ─── Nav ───────────────────────────────────────────────────── */
+/* ─── Nav ─────────────────────────────────────────────────────
+   The name top left; the pages as a rail of spines down the right edge,
+   the same object as the work tray. The page keeps the rail's width clear
+   (--rail-space), and every vw-like size is taken from the width that is
+   left (--u), so the display type is set to the page, not to the window.
 
-.s-nav {
+   Laptops and wider: four spines. Narrower, and on the studio's tools and
+   the documents clients open: one Menu spine that brings them out. While
+   the tray or the footer is on screen the full rail folds to that Menu
+   spine too, and the two run on under where it was (--rail-give), so the
+   rail never stands beside the tray. Phones: a strip along the bottom. */
+
+html[data-surface='site'] {
+  --spine: 44px;
+  --rail-space: var(--spine);
+  --rail-give: 0px;
+  --u: calc((100vw - var(--rail-space)) / 100);
+}
+
+@media (min-width: 1100px) {
+  html[data-surface='site']:not([data-tool]) {
+    --rail-space: calc(var(--spine) * 4);
+    --rail-give: calc(var(--spine) * 3);
+  }
+}
+
+@media (max-width: 800px) {
+  html[data-surface='site'] {
+    --rail-space: 0px;
+  }
+}
+
+html[data-surface='site'] body {
+  padding-right: var(--rail-space);
+}
+
+/* The name, on a small plate of paper once it is away from the top. */
+.s-nav-plate {
   position: fixed;
-  inset: 0 0 auto;
   z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
+  top: 10px;
+  left: calc(var(--pad) - 10px);
+  display: flex;
   align-items: center;
-  padding: 18px var(--pad);
+  gap: 14px;
+  padding: 8px 10px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--text);
-  border-bottom: 1px solid transparent;
   transition:
     transform 0.5s var(--ease),
     background-color 0.3s,
     color 0.3s,
-    border-color 0.3s;
+    box-shadow 0.3s;
 }
 
-/* Away from the top it is a bar of its own, so nothing shows through it. */
-.s-nav[data-top='false'] {
+.s-nav[data-top='false'] .s-nav-plate {
   background: var(--bg);
-  border-bottom-color: var(--line);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
-.s-nav[data-dark='true'] {
-  background: #161514;
+.s-nav[data-dark='true'] .s-nav-plate {
   color: #efede8;
-  border-bottom-color: rgba(239, 237, 232, 0.2);
 }
 
-/* A page short enough to open on the footer still needs a readable nav. */
-.s-nav[data-top='true'][data-dark='true'] {
-  background: transparent;
-  border-bottom-color: transparent;
+.s-nav[data-top='false'][data-dark='true'] .s-nav-plate {
+  background: #161514;
+  box-shadow: 0 0 0 1px rgba(239, 237, 232, 0.2);
 }
 
-.s-nav[data-hidden='true'] {
-  transform: translateY(-101%);
+.s-nav[data-hidden='true'] .s-nav-plate {
+  transform: translateY(calc(-100% - 12px));
+}
+
+.s-rail {
+  position: fixed;
+  z-index: 21;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.s-rail > * {
+  pointer-events: auto;
+}
+
+.s-rail-spines {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  transition: transform 0.6s var(--ease);
+}
+
+.s-rail-spine,
+.s-rail-menu {
+  width: var(--spine);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0 24px;
+  border: 0;
+  background: var(--c);
+  color: var(--t);
+  font: inherit;
+  text-decoration: none;
+  box-shadow: -1px 0 0 rgba(22, 21, 20, 0.5);
+  cursor: pointer;
+  transition: width 0.5s var(--ease);
+}
+
+.s-rail .n {
+  font-size: 11px;
+}
+
+/* Read from the foot up, like the tray's spines. */
+.s-rail .t {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* The page you're on: a dot under its number. */
+.s-rail-spine[aria-current='page'] .n::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 9px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Pointed at, a spine opens a little, as the tray's do. */
+@media (hover: hover) {
+  .s-rail-spine:hover {
+    width: calc(var(--spine) + 18px);
+  }
+}
+
+.s-rail-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  --c: #161514;
+  --t: #efede8;
+  transform: translateX(101%);
+  transition: transform 0.6s var(--ease);
+}
+
+.s-nav[data-collapsed='true'] .s-rail-menu {
+  transform: none;
+}
+
+/* Over the footer, the same black, so it keeps an edge. */
+.s-nav[data-dark='true'] .s-rail-menu {
+  box-shadow: -1px 0 0 rgba(239, 237, 232, 0.18);
+}
+
+/* Folded: the spines wait off the edge, beside the Menu spine, and come out
+   wider than they stand in the rail. */
+.s-nav[data-collapsed='true'] .s-rail-spines {
+  right: var(--spine);
+  transform: translateX(calc(100% + var(--spine) + 2px));
+}
+
+.s-nav[data-collapsed='true'][data-open='true'] .s-rail-spines {
+  transform: none;
+}
+
+.s-nav[data-collapsed='true'] .s-rail-spine {
+  width: 72px;
+}
+
+.s-rail-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgba(22, 21, 20, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.s-nav[data-open='true'] .s-rail-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The tray and the footer run on under the folded rail. */
+.s-footer {
+  margin-right: calc(var(--rail-give) * -1);
 }
 
 .s-nav-brand {
@@ -237,21 +394,6 @@ html[data-surface='site'] :focus-visible {
   opacity: 0;
 }
 
-.s-nav-links {
-  grid-column: 7 / span 4;
-  display: flex;
-  gap: 26px;
-}
-
-.s-nav-end {
-  grid-column: 11 / span 2;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  white-space: nowrap;
-}
-
 .s-nav .profile-btn {
   color: inherit;
   opacity: 0.6;
@@ -291,7 +433,7 @@ html[data-surface='site'] :focus-visible {
 
 .s-display {
   font-weight: 400;
-  font-size: clamp(54px, 11.6vw, 230px);
+  font-size: clamp(54px, calc(var(--u) * 11.6), 230px);
   line-height: 0.86;
   letter-spacing: -0.058em;
 }
@@ -319,13 +461,13 @@ html[data-surface='site'] :focus-visible {
 
 .s-h2 {
   font-weight: 400;
-  font-size: clamp(40px, 7.2vw, 140px);
+  font-size: clamp(40px, calc(var(--u) * 7.2), 140px);
   line-height: 0.9;
   letter-spacing: -0.055em;
 }
 
 .s-h2 sup {
-  font: 400 clamp(11px, 1vw, 15px) var(--mono);
+  font: 400 clamp(11px, calc(var(--u) * 1), 15px) var(--mono);
   letter-spacing: 0;
   vertical-align: top;
   position: relative;
@@ -352,13 +494,13 @@ html[data-surface='site'] :focus-visible {
 }
 
 .s-hero h1 .l:nth-child(2) { text-align: right; }
-.s-hero h1 .l:nth-child(3) { padding-left: 12vw; }
+.s-hero h1 .l:nth-child(3) { padding-left: calc(var(--u) * 12); }
 
 .s-hero-slot {
   position: absolute;
   left: 50%;
   top: 47%;
-  width: min(46vw, 74svh);
+  width: min(calc(var(--u) * 46), 74svh);
   aspect-ratio: 1;
   transform: translate(-42%, -50%);
   pointer-events: none;
@@ -430,14 +572,14 @@ html[data-surface='site'] :focus-visible {
 
 .s-work {
   background: var(--bg);
-  padding: clamp(80px, 12vw, 200px) var(--pad) 6vw;
+  padding: clamp(80px, calc(var(--u) * 12), 200px) var(--pad) calc(var(--u) * 6);
   font-size: 15px;
   line-height: 1.4;
 }
 
 .s-work-top {
   align-items: end;
-  margin-bottom: clamp(40px, 6vw, 110px);
+  margin-bottom: clamp(40px, calc(var(--u) * 6), 110px);
 }
 
 .s-work-top > :first-child {
@@ -542,7 +684,7 @@ html[data-surface='site'] :focus-visible {
 
 /* The way through to the rest, under the work. */
 .s-more {
-  font-size: clamp(26px, 3.2vw, 60px);
+  font-size: clamp(26px, calc(var(--u) * 3.2), 60px);
   line-height: 1;
   letter-spacing: -0.045em;
 }
@@ -570,7 +712,7 @@ html[data-surface='site'] :focus-visible {
   display: flex;
   height: min(86svh, 820px);
   min-height: 560px;
-  margin: 0 calc(var(--pad) * -1);
+  margin: 0 calc(var(--pad) * -1 - var(--rail-give)) 0 calc(var(--pad) * -1);
   border-block: 1px solid var(--line);
 }
 
@@ -619,7 +761,7 @@ html[data-surface='site'] :focus-visible {
   bottom: 16px;
   writing-mode: vertical-rl;
   transform: translateX(-50%) rotate(180deg);
-  font-size: clamp(32px, 4vw, 64px);
+  font-size: clamp(32px, calc(var(--u) * 4), 64px);
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -644,7 +786,7 @@ html[data-surface='site'] :focus-visible {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 14px;
-  padding: 14px clamp(16px, 1.8vw, 28px) 18px;
+  padding: 14px clamp(16px, calc(var(--u) * 1.8), 28px) 18px;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s, visibility 0s 0.3s;
@@ -1331,13 +1473,13 @@ html[data-surface='site'] :focus-visible {
 .s-spine-txt {
   display: grid;
   grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-  gap: 0 clamp(16px, 2vw, 32px);
+  gap: 0 clamp(16px, calc(var(--u) * 2), 32px);
   align-items: end;
 }
 
 .s-spine-txt h3 {
   font-weight: 400;
-  font-size: clamp(52px, 6.4vw, 120px);
+  font-size: clamp(52px, calc(var(--u) * 6.4), 120px);
   line-height: 0.9;
   letter-spacing: -0.055em;
   margin-left: -0.04em;
@@ -1346,7 +1488,7 @@ html[data-surface='site'] :focus-visible {
 .s-spine-txt p {
   margin-top: 12px;
   max-width: 40ch;
-  font-size: clamp(14.5px, 1.05vw, 17px);
+  font-size: clamp(14.5px, calc(var(--u) * 1.05), 17px);
   line-height: 1.38;
   text-wrap: pretty;
 }
@@ -1367,7 +1509,7 @@ html[data-surface='site'] :focus-visible {
 
 .s-shelf + .s-more {
   display: inline-block;
-  margin-top: clamp(40px, 6vw, 100px);
+  margin-top: clamp(40px, calc(var(--u) * 6), 100px);
 }
 
 @media (max-width: 800px) {
@@ -1378,7 +1520,7 @@ html[data-surface='site'] :focus-visible {
   .s-spine > button { position: relative; display: flex; align-items: baseline; gap: 14px; padding: 14px var(--pad) 10px; text-align: left; }
   .s-spine > button .n,
   .s-spine > button .t { position: static; transform: none; writing-mode: horizontal-tb; }
-  .s-spine > button .t { font-size: min(44px, 10.5vw); white-space: normal; line-height: 0.95; }
+  .s-spine > button .t { font-size: min(44px, calc(var(--u) * 10.5)); white-space: normal; line-height: 0.95; }
   .s-spine[data-open='true'] > button { pointer-events: auto; }
   .s-spine[data-open='true'] > button .t,
   .s-spine[data-open='true'] > button .n { opacity: 1; }
@@ -1416,8 +1558,8 @@ html[data-surface='site'] :focus-visible {
 
 .s-say {
   background: var(--bg);
-  padding: clamp(70px, 10vw, 180px) var(--pad);
-  row-gap: 5vw;
+  padding: clamp(70px, calc(var(--u) * 10), 180px) var(--pad);
+  row-gap: calc(var(--u) * 5);
   font-size: 15px;
   line-height: 1.4;
   scroll-margin-top: 0;
@@ -1430,7 +1572,7 @@ html[data-surface='site'] :focus-visible {
 
 .s-say-big {
   grid-column: 3 / span 10;
-  font-size: clamp(26px, 4.3vw, 84px);
+  font-size: clamp(26px, calc(var(--u) * 4.3), 84px);
   line-height: 1.02;
   letter-spacing: -0.045em;
   text-wrap: pretty;
@@ -1463,7 +1605,7 @@ html[data-surface='site'] :focus-visible {
 .s-rows h3 {
   grid-column: 2 / span 4;
   font-weight: 400;
-  font-size: clamp(19px, 1.9vw, 32px);
+  font-size: clamp(19px, calc(var(--u) * 1.9), 32px);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -1482,15 +1624,15 @@ html[data-surface='site'] :focus-visible {
 
 /* A page's opening: the same display type as the home page, a size down. */
 .s-head {
-  padding: clamp(120px, 15vw, 260px) var(--pad) clamp(36px, 5vw, 90px);
-  row-gap: clamp(20px, 3vw, 44px);
+  padding: clamp(120px, calc(var(--u) * 15), 260px) var(--pad) clamp(36px, calc(var(--u) * 5), 90px);
+  row-gap: clamp(20px, calc(var(--u) * 3), 44px);
   font-size: 15px;
   line-height: 1.4;
 }
 
 .s-head .s-display {
   grid-column: 1 / -1;
-  font-size: clamp(50px, 9.6vw, 190px);
+  font-size: clamp(50px, calc(var(--u) * 9.6), 190px);
 }
 
 .s-head p {
@@ -1507,18 +1649,18 @@ html[data-surface='site'] :focus-visible {
    only clear the fixed nav and bring their headings up to the new scale. */
 html[data-surface='site'] .page-head,
 html[data-surface='site'] .cs-head {
-  padding-top: clamp(120px, 15vw, 230px);
+  padding-top: clamp(120px, calc(var(--u) * 15), 230px);
 }
 
 html[data-surface='site'] .h1 {
-  font-size: clamp(2.6rem, 7.4vw, 8.5rem);
+  font-size: clamp(2.6rem, calc(var(--u) * 7.4), 8.5rem);
   line-height: 0.92;
   letter-spacing: -0.052em;
   max-width: 16ch;
 }
 
 html[data-surface='site'] .h2 {
-  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
+  font-size: clamp(1.75rem, calc(var(--u) * 3.6), 3.5rem);
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -1544,9 +1686,9 @@ html[data-surface='site'] .h2 {
 
 .s-footer-slot {
   position: absolute;
-  right: 4vw;
+  right: calc(var(--u) * 4);
   top: 12%;
-  width: min(38vw, 60svh);
+  width: min(calc(var(--u) * 38), 60svh);
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -1559,7 +1701,7 @@ html[data-surface='site'] .h2 {
 .s-footer-ask {
   margin-top: auto;
   font-weight: 400;
-  font-size: clamp(54px, 11.6vw, 230px);
+  font-size: clamp(54px, calc(var(--u) * 11.6), 230px);
   line-height: 0.86;
   letter-spacing: -0.058em;
 }
@@ -1608,17 +1750,54 @@ html[data-surface='site'] .h2 {
 /* ─── Small screens ─────────────────────────────────────────── */
 
 @media (max-width: 800px) {
-  .s-nav-brand { grid-column: 1 / span 5; }
-  .s-nav-links { grid-column: 6 / span 3; justify-content: flex-end; }
-  .s-nav-links a:not(:first-child) { display: none; }
-  .s-nav-end { grid-column: 9 / span 4; }
   .s-nav .profile-btn { display: none; }
 
+  /* The spines lie down along the bottom, out of the way while scrolling down. */
+  .s-rail {
+    top: auto;
+    left: 0;
+    height: calc(58px + env(safe-area-inset-bottom));
+    transition: transform 0.5s var(--ease);
+  }
+  .s-nav[data-hidden='true'] .s-rail { transform: translateY(101%); }
+  .s-rail-spines,
+  .s-nav[data-collapsed='true'] .s-rail-spines {
+    position: static;
+    height: 100%;
+    transform: none;
+  }
+  .s-rail-spine,
+  .s-nav[data-collapsed='true'] .s-rail-spine,
+  .s-rail-spine:hover {
+    flex: 1 1 0;
+    width: auto;
+    align-items: flex-start;
+    padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+  }
+  .s-rail-spine:last-child { flex-grow: 1.5; }
+  .s-rail .t {
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .s-rail .n { font-size: 10px; }
+  .s-rail-spine[aria-current='page'] .n::after {
+    display: inline-block;
+    margin: 0 0 1px 6px;
+    vertical-align: middle;
+  }
+  .s-rail-menu,
+  .s-rail-scrim { display: none; }
+  .s-footer { padding-bottom: calc(22px + 58px + env(safe-area-inset-bottom)); }
+  /* The opening screen keeps its foot clear of the strip. */
+  .s-hero { padding-bottom: calc(22px + 58px + env(safe-area-inset-bottom)); }
+
   .s-display,
-  .s-footer-ask { font-size: 16.6vw; }
-  .s-head .s-display { font-size: 15vw; }
+  .s-footer-ask { font-size: calc(var(--u) * 16.6); }
+  .s-head .s-display { font-size: calc(var(--u) * 15); }
   .s-hero h1 .l:nth-child(3) { padding-left: 0; }
-  .s-hero-slot { width: 86vw; top: 36%; transform: translate(-50%, -50%); }
+  .s-hero-slot { width: calc(var(--u) * 86); top: 36%; transform: translate(-50%, -50%); }
   .s-hero-foot > p { grid-column: 1 / -1; margin-bottom: 18px; }
   .s-pick { grid-column: 1 / -1; }
 
@@ -1636,7 +1815,7 @@ html[data-surface='site'] .h2 {
   .s-rows p,
   .s-rows a { grid-column: 2; }
 
-  .s-footer-slot { width: 70vw; right: -10vw; top: 10%; }
+  .s-footer-slot { width: calc(var(--u) * 70); right: -10vw; top: 10%; }
   .s-cursor { display: none; }
 }
 
@@ -1648,21 +1827,21 @@ html[data-surface='site'] .h2 {
   .s-display .l > span { animation: none; }
   .s-phone { transition: none; }
   .s-fluid i { animation: none; }
-  .s-nav { transition: none; }
+  .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-menu { transition: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
   .s-logo3d { animation: none; }
 }
 
 /* The older pages' lede was spaced for a smaller heading. */
 html[data-surface='site'] .page-head .lede {
-  margin-top: clamp(1.4rem, 2.4vw, 2.6rem);
+  margin-top: clamp(1.4rem, calc(var(--u) * 2.4), 2.6rem);
 }
 
 /* ─── Page openings with a label and a note ─────────────────── */
 
 .s-head .s-head-k {
   grid-column: 1 / -1;
-  margin-bottom: calc(clamp(20px, 3vw, 44px) * -0.5);
+  margin-bottom: calc(clamp(20px, calc(var(--u) * 3), 44px) * -0.5);
 }
 
 .s-head-note {
@@ -1689,7 +1868,7 @@ html[data-surface='site'] .page-head .lede {
 }
 
 .s-say--tight {
-  padding-block: clamp(40px, 5vw, 90px);
+  padding-block: clamp(40px, calc(var(--u) * 5), 90px);
 }
 
 .s-say--next {
@@ -1713,7 +1892,7 @@ html[data-surface='site'] .page-head .lede {
 /* The one number on the page, at the size of a headline. */
 .s-say-big .s-price {
   font-weight: 400;
-  font-size: clamp(80px, 17vw, 330px);
+  font-size: clamp(80px, calc(var(--u) * 17), 330px);
   line-height: 0.8;
   letter-spacing: -0.065em;
   margin: 0 0 0.16em -0.05em;
@@ -1739,7 +1918,7 @@ html[data-surface='site'] .page-head .lede {
 
 .s-rows--facts dd {
   grid-column: 3 / span 7;
-  font-size: clamp(17px, 1.5vw, 24px);
+  font-size: clamp(17px, calc(var(--u) * 1.5), 24px);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -1800,7 +1979,7 @@ html[data-surface='site'] .page-head .lede {
 /* ─── The enquiry form ──────────────────────────────────────── */
 
 .s-ask {
-  padding: clamp(30px, 4vw, 70px) var(--pad) clamp(80px, 11vw, 190px);
+  padding: clamp(30px, calc(var(--u) * 4), 70px) var(--pad) clamp(80px, calc(var(--u) * 11), 190px);
   row-gap: 48px;
   font-size: 15px;
   line-height: 1.4;
@@ -1822,7 +2001,7 @@ html[data-surface='site'] .page-head .lede {
 
 .s-ask-title {
   font-weight: 400;
-  font-size: clamp(30px, 3.6vw, 68px);
+  font-size: clamp(30px, calc(var(--u) * 3.6), 68px);
   line-height: 0.96;
   letter-spacing: -0.05em;
   margin-bottom: 6px;
@@ -1830,7 +2009,7 @@ html[data-surface='site'] .page-head .lede {
 
 .s-ask-mail {
   margin-top: 10px;
-  font-size: clamp(22px, 2.3vw, 40px);
+  font-size: clamp(22px, calc(var(--u) * 2.3), 40px);
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
@@ -1877,7 +2056,7 @@ html[data-surface='site'] .page-head .lede {
 .s-form .field select {
   border-bottom: 0;
   padding: 0;
-  font-size: clamp(20px, 2vw, 34px);
+  font-size: clamp(20px, calc(var(--u) * 2), 34px);
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
@@ -1901,7 +2080,7 @@ html[data-surface='site'] .s-form .field :focus-visible {
   width: 100%;
   justify-content: space-between;
   padding: 22px 24px;
-  font-size: clamp(20px, 2vw, 34px);
+  font-size: clamp(20px, calc(var(--u) * 2), 34px);
   letter-spacing: -0.035em;
 }
 
@@ -1932,7 +2111,7 @@ html[data-surface='site'] .s-form .field :focus-visible {
 
 /* Each clause is a hairline row: its heading in the margin, the text beside it. */
 .s-legal {
-  padding: 0 var(--pad) clamp(80px, 11vw, 190px);
+  padding: 0 var(--pad) clamp(80px, calc(var(--u) * 11), 190px);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -1946,7 +2125,7 @@ html[data-surface='site'] .s-form .field :focus-visible {
   grid-column: 3 / span 3;
   border-top: 1px solid var(--line);
   font-weight: 400;
-  font-size: clamp(19px, 1.9vw, 32px);
+  font-size: clamp(19px, calc(var(--u) * 1.9), 32px);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -1991,18 +2170,18 @@ html[data-tool] main {
 }
 
 html[data-tool] .page-head {
-  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-top: clamp(2.5rem, calc(var(--u) * 5), 4.5rem);
 }
 
 html[data-tool] .h1 {
-  font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+  font-size: clamp(2.5rem, calc(var(--u) * 5.4), 5.5rem);
   line-height: 0.94;
   letter-spacing: -0.05em;
   max-width: none;
 }
 
 html[data-tool] .h2 {
-  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  font-size: clamp(1.4rem, calc(var(--u) * 2.2), 2.1rem);
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
@@ -2054,7 +2233,7 @@ html[data-tool] .tbl-link {
 
 html[data-tool] .stat-value {
   font-weight: 400;
-  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  font-size: clamp(2rem, calc(var(--u) * 3.4), 3.5rem);
   letter-spacing: -0.05em;
   line-height: 1;
 }
@@ -2064,7 +2243,7 @@ html[data-tool] .stat-value {
   display: inline-flex;
   align-items: baseline;
   gap: 0.3em;
-  font-size: clamp(22px, 2.3vw, 38px);
+  font-size: clamp(22px, calc(var(--u) * 2.3), 38px);
   line-height: 1.1;
   letter-spacing: -0.035em;
   border-bottom: 1px solid currentColor;

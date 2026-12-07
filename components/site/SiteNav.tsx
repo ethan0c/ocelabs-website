@@ -6,48 +6,76 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Logo from '@/components/Logo';
 import { LOCKUP_WIDTH, LOGO_SIZE } from '@/lib/logo';
+import { isTool } from '@/lib/surface';
 import ProfileButton from '@/components/ProfileButton';
 
-/** The logo's height in the nav, in px. */
+/** The logo's height, in px. */
 const LOGO = 22;
 /** How long after a click on the logo a second one counts as a double tap, in ms. */
 const DOUBLE = 280;
+/** Wide enough for the full rail of spines, and a phone: the same widths as in site.css. */
+const WIDE = '(min-width: 1100px)';
+const PHONE = '(max-width: 800px)';
 
-// three.js and the mark's 3D view load only when someone asks for them.
+// three.js and the icon's 3D view load only when someone asks for them.
 const load3D = () => import('./Logo3D');
 const Logo3D = dynamic(load3D, { ssr: false });
 
-const links = [
-  { href: '/work', label: 'Work' },
-  { href: '/#studio', label: 'Studio' },
-  { href: '/starter', label: 'Starter' },
+/** The pages, as spines: each its own colour, like the work tray's folders. */
+const spines = [
+  { href: '/work', label: 'Work', no: '01', c: '#161514', t: '#efede8' },
+  { href: '/#studio', label: 'Studio', no: '02', c: '#2a2826', t: '#efede8' },
+  { href: '/starter', label: 'Starter', no: '03', c: '#d9d5cc', t: '#161514' },
+  { href: '/contact', label: 'Start a project', no: '↗', c: '#ff4a1c', t: '#161514' },
 ];
 
 /**
- * At the top of a page it sits bare over the heading's clear space. Past
- * that it gets out of the way: gone while reading down, back on its own
- * solid bar when the visitor scrolls up, so it never lies across content.
- * The bar takes the footer's colours once the footer is under it.
+ * The nav is two things: the name, top left, and the pages as a rail of
+ * spines standing down the right edge of the screen. The rail is the same
+ * object as the work tray, so the site's navigation and its portfolio read
+ * as one system.
  *
- * The name shows in full at the top of every page, where everyone sees it.
- * When the bar comes back further down, the visitor has already read it, so
- * the bar carries the mark alone: tidier, and the mark comes to stand for
- * the name.
+ * The rail never stands beside the tray. Whenever the work tray (or the
+ * footer, which is its own call to start a project) is on screen, the rail
+ * folds away to a single Menu spine and the tray runs on into the space it
+ * gave up. On narrower laptops, and on the studio's tools and the documents
+ * clients open, it is that Menu spine all the time. On a phone the spines
+ * lie down along the bottom as a strip, out of the way while scrolling down
+ * and back on the way up.
  *
- * A click on the logo goes home, as everywhere. A double tap (or double
+ * The name shows in full at the top of every page. Further down it goes
+ * while reading and comes back on scrolling up, as the mark alone on a
+ * small plate of paper. A click on it goes home; a double tap (or double
  * click) opens the icon in 3D (Logo3D) instead, so a single click waits a
- * moment to see whether a second is coming before it goes. Keyboard and
- * new-tab clicks go straight through as an ordinary link.
+ * moment to see whether a second is coming. Keyboard and new-tab clicks go
+ * straight through as an ordinary link.
  *
- * State goes straight onto the element: a scroll handler that set React
- * state would re-render the nav on every frame of a scroll.
+ * Scroll state goes straight onto the element: a scroll handler that set
+ * React state would re-render the nav on every frame of a scroll.
  */
 export default function SiteNav() {
   const pathname = usePathname();
-  const ref = useRef<HTMLElement>(null);
   const router = useRouter();
+  const tool = isTool(pathname);
+  const ref = useRef<HTMLElement>(null);
+  const plate = useRef<HTMLDivElement>(null);
   const [mark3D, setMark3D] = useState(false);
   const first = useRef(0);
+  // Wide: room for the full rail. Phone: the strip. Fold: the tray or footer is on screen.
+  // It starts as the Menu spine, so on a wide screen the rail slides out once the page is up.
+  const [wide, setWide] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const [fold, setFold] = useState(false);
+
+  // Down to the Menu spine; the spines then come out only when it is opened.
+  const collapsed = !phone && (!wide || tool || fold);
+
+  // Open for the page and the fold it was opened on: a new page, or the
+  // rail folding back out, closes it.
+  const here = `${pathname} ${collapsed}`;
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === here;
+  const setOpen = (on: boolean) => setOpenOn(on ? here : null);
 
   const onBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.detail === 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -68,6 +96,53 @@ export default function SiteNav() {
   useEffect(() => () => window.clearTimeout(first.current), []);
 
   useEffect(() => {
+    const w = window.matchMedia(WIDE);
+    const p = window.matchMedia(PHONE);
+    const sync = () => {
+      setWide(w.matches);
+      setPhone(p.matches);
+    };
+    sync();
+    w.addEventListener('change', sync);
+    p.addEventListener('change', sync);
+    return () => {
+      w.removeEventListener('change', sync);
+      p.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // The rail folds while the tray or the footer is on screen, starting a
+  // little before either arrives so the rail is out of the way when it does.
+  useEffect(() => {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) seen.add(e.target);
+          else seen.delete(e.target);
+        }
+        setFold(seen.size > 0);
+      },
+      { rootMargin: '0px 0px 30% 0px' },
+    );
+    // Once the new page is in the document.
+    const id = window.setTimeout(() => {
+      document.querySelectorAll('.s-shelf, .s-footer').forEach((el) => io.observe(el));
+    }, 0);
+    return () => {
+      window.clearTimeout(id);
+      io.disconnect();
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     const nav = ref.current;
     if (!nav) return;
     let last = window.scrollY;
@@ -82,7 +157,8 @@ export default function SiteNav() {
       else if (y > last + 4) nav.dataset.hidden = 'true';
       nav.dataset.top = String(top);
       const footer = document.querySelector('.s-footer');
-      nav.dataset.dark = String(Boolean(footer && footer.getBoundingClientRect().top <= nav.offsetHeight / 2));
+      const h = plate.current ? plate.current.offsetTop + plate.current.offsetHeight / 2 : 40;
+      nav.dataset.dark = String(Boolean(footer && footer.getBoundingClientRect().top <= h));
       last = y;
     };
     const onScroll = () => {
@@ -105,33 +181,64 @@ export default function SiteNav() {
   }, [pathname]);
 
   return (
-    <nav ref={ref} className="s-nav" aria-label="Main" data-top="true" data-hidden="false" data-dark="false">
-      <Link
-        href="/"
-        className="s-nav-brand"
-        aria-label="OCE Labs, home"
-        onClick={onBrandClick}
-        style={
-          { '--lockup': `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`, '--mark': `${LOGO}px` } as React.CSSProperties
-        }
-      >
-        <Logo size={LOGO} />
-      </Link>
-      {mark3D && <Logo3D onClose={() => setMark3D(false)} />}
-
-      <div className="s-nav-links">
-        {links.map(({ href, label }) => (
-          <Link key={href} href={href} className="s-link" aria-current={pathname === href ? 'page' : undefined}>
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="s-nav-end">
-        <Link href="/contact" className="s-link" aria-current={pathname === '/contact' ? 'page' : undefined}>
-          Start a project
+    <nav
+      ref={ref}
+      className="s-nav"
+      aria-label="Main"
+      data-top="true"
+      data-hidden="false"
+      data-dark="false"
+      data-collapsed={collapsed}
+      data-open={open}
+    >
+      <div className="s-nav-plate" ref={plate}>
+        <Link
+          href="/"
+          className="s-nav-brand"
+          aria-label="OCE Labs, home"
+          onClick={onBrandClick}
+          style={
+            { '--lockup': `${(LOGO * LOCKUP_WIDTH) / LOGO_SIZE}px`, '--mark': `${LOGO}px` } as React.CSSProperties
+          }
+        >
+          <Logo size={LOGO} />
         </Link>
         <ProfileButton />
+      </div>
+      {mark3D && <Logo3D onClose={() => setMark3D(false)} />}
+
+      <div className="s-rail-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
+      <div className="s-rail">
+        <div className="s-rail-spines" id="s-rail-spines" inert={collapsed && !open}>
+          {spines.map((s) => (
+            <Link
+              key={s.href}
+              href={s.href}
+              className="s-rail-spine"
+              aria-current={s.href === pathname ? 'page' : undefined}
+              onClick={() => setOpen(false)}
+              style={{ '--c': s.c, '--t': s.t } as React.CSSProperties}
+            >
+              <span className="n s-mono" aria-hidden="true">
+                {s.no}
+              </span>
+              <span className="t">{s.label}</span>
+            </Link>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="s-rail-menu"
+          aria-expanded={open}
+          aria-controls="s-rail-spines"
+          inert={!collapsed}
+          onClick={() => setOpen(!open)}
+        >
+          <span className="n s-mono" aria-hidden="true">
+            {open ? '×' : '≡'}
+          </span>
+          <span className="t">{open ? 'Close' : 'Menu'}</span>
+        </button>
       </div>
     </nav>
   );
