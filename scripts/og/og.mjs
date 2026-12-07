@@ -42,7 +42,7 @@ const CARDS = {
     label: 'ocelabs.xyz',
     lines: ['Websites with a look', 'and feel of their own.'],
     open: 'AxDflicks',
-    wait: 6500,
+    wait: 8000,
   },
   work: {
     page: '/work',

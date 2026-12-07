@@ -7,10 +7,10 @@ import { useEffect, useRef, useState } from 'react';
  * AxDflicks, the way their site opens: a strip of film runs through, slows,
  * and stops on one of their photos. Their leader runs up a dark screen; here
  * it runs across, the way their closeup strip runs on a phone. The leader
- * with their name on its red label sits in the middle and holds for a moment,
- * then the film runs through their strongest frames in the order their wall
- * shows them, each with its frame code under it. It stops on a different
- * photo each time the spine opens.
+ * with their name on its red label sits in the middle for a beat, then the
+ * film runs past at an easy pace through their strongest frames, in the
+ * order their wall shows them, each with its frame code under it. It stops on
+ * a different photo each time the spine opens.
  *
  * Transform only, so it runs on the compositor. With reduced motion the film
  * is simply there, stopped.
@@ -31,10 +31,15 @@ const FRAMES = [
   { code: 'ST04', at: '50% 55%' },
   { code: 'ED04' },
 ];
-/** Blank film at the head, the leader with their name, the frames, and two more so the film carries on past the stop. */
+/**
+ * Blank film at the head, the leader with their name, the frames, and the first
+ * few again, so the film still fills a wide panel past the last stop.
+ */
 const BLANK = 'blank';
 const LEADER = 'leader';
-const RUN = [BLANK, BLANK, LEADER, ...FRAMES, FRAMES[0], FRAMES[1]] as const;
+const RUN = [BLANK, BLANK, LEADER, ...FRAMES, ...FRAMES.slice(0, 8)] as const;
+/** Where the leader sits, in the middle, before the film runs. */
+const LEADER_AT = RUN.indexOf(LEADER);
 /** Where it may stop: far enough in to be a proper roll, never the leader or the spares. */
 const STOPS = [8, 9, 10, 11, 12, 13];
 
@@ -80,7 +85,7 @@ export default function Film({ on }: { on: boolean }) {
       <div
         className="sc-film-strip"
         data-rolled={stop !== null}
-        style={{ '--i': stop ?? 0 } as React.CSSProperties}
+        style={{ '--i': stop ?? 0, '--run': stop === null ? 0 : stop - LEADER_AT } as React.CSSProperties}
         onTransitionEnd={(e) => e.target === e.currentTarget && stop !== null && setLanded(true)}
       >
         {RUN.map((f, i) =>

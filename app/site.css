@@ -674,8 +674,9 @@ html[data-surface='site'] :focus-visible {
 /* Quick away, long slow stop, as on their site. */
 .sc-film-strip[data-rolled='true'] {
   transform: translateX(calc(50cqw - var(--gap) - var(--i) * var(--step) - var(--fw) / 2));
-  /* Holds on their name for a moment once the panel is up, then runs. */
-  transition: transform 2.8s cubic-bezier(0.25, 1, 0.5, 1) 2.6s;
+  /* A beat on their name once the panel is up, then the film runs past at an
+     easy, even pace, about half a second a frame, and settles on the photo. */
+  transition: transform calc(var(--run) * 0.5s) cubic-bezier(0.45, 0, 0.2, 1) 1s;
 }
 
 .sc-film-cell {
