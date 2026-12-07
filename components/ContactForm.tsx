@@ -174,7 +174,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
         </span>
       </div>
 
-      <button type="submit" className="block block--primary s-send" data-sending={sending} disabled={sending}>
+      <button type="submit" className="block block--primary s-send" data-sending={sending} disabled={sending} data-lean="6">
         {/* The word turns over to Sending; the arrow keeps leaving, and a line runs along the foot. */}
         <span className="s-send-t">
           <span aria-hidden={sending}>Send</span>

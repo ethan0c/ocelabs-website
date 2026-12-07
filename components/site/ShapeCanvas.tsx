@@ -149,7 +149,11 @@ export default function ShapeCanvas() {
     sphere.dispose();
     const blob = new THREE.Mesh(geometry, material);
     const scene = new THREE.Scene();
-    scene.add(blob);
+    // The blob sits in a body that carries its place on screen and the stretch
+    // scrolling gives it, so the stretch stays upright while the blob turns.
+    const body = new THREE.Group();
+    body.add(blob);
+    scene.add(body);
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
     camera.position.z = 6;
 
@@ -172,6 +176,14 @@ export default function ShapeCanvas() {
     const to = { a: new THREE.Color(first.a), b: new THREE.Color(first.b), c: new THREE.Color(first.c) };
     let spin = 0;
     let rot = 0;
+    // Scrolling: the blob rolls with the page like a ball under a hand, and
+    // stretches along the way it is going, the faster the more, on a spring,
+    // so it wobbles back into shape once the page stops.
+    let lastY = window.scrollY;
+    let vel = 0;
+    let roll = 0;
+    let stretch = 0;
+    let stretchV = 0;
     let auto = true;
     // 0 to 1 over the first second or so: the shape grows in rather than popping.
     let intro = still ? 1 : 0;
@@ -292,7 +304,7 @@ export default function ShapeCanvas() {
       const u = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / H;
       px += (mx - px) * k;
       py += (my - py) * k;
-      blob.position.set(
+      body.position.set(
         (rect.left + rect.width / 2 - W / 2) * u + px * 0.12,
         -(rect.top + rect.height / 2 - H / 2) * u - py * 0.08,
         0,
@@ -301,6 +313,19 @@ export default function ShapeCanvas() {
       if (!holding()) intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
       const radius = rect.height * 0.5 * 0.72;
       blob.scale.setScalar(radius * u * (0.82 + 0.18 * intro));
+
+      // A jump (a page change, a link to a section) is not a scroll.
+      const sy = window.scrollY;
+      const moved = Math.abs(sy - lastY) < H ? sy - lastY : 0;
+      lastY = sy;
+      if (!still) {
+        vel += (Math.max(-6000, Math.min(6000, moved / Math.max(dt, 1 / 240))) - vel) * (1 - Math.exp(-dt * 10));
+        roll += (moved / radius) * 0.35;
+        stretchV += (Math.min(Math.abs(vel) / 5000, 1) * 0.1 - stretch) * 120 * dt;
+        stretchV *= Math.exp(-dt * 9);
+        stretch += stretchV * dt;
+        body.scale.set(1 - stretch * 0.5, 1 + stretch, 1 - stretch * 0.5);
+      }
 
       // The box: room for the deepest bulge (about 1.5 radii) and some more,
       // in steps of 16px so it is resized only when the slot really changes.
@@ -322,14 +347,14 @@ export default function ShapeCanvas() {
 
       if (!still) U.uTime.value += dt;
       rot += (spin - rot) * k * 0.6;
-      blob.rotation.set(py * 0.35 + 0.15, rot + U.uTime.value * 0.12 + px * 0.5 - (1 - intro) * 1.4, 0);
+      blob.rotation.set(py * 0.35 + 0.15 + roll, rot + U.uTime.value * 0.12 + px * 0.5 - (1 - intro) * 1.4, 0);
 
       let onIt = false;
       if (!still && cx >= 0) {
-        blob.updateMatrixWorld();
+        body.updateMatrixWorld();
         ndc.set(((cx - bx) / side) * 2 - 1, -(((cy - by) / side) * 2 - 1));
         ray.setFromCamera(ndc, camera);
-        ball.set(blob.position, blob.scale.x);
+        ball.set(body.position, blob.scale.x);
         if (ray.ray.intersectSphere(ball, hit)) {
           onIt = true;
           blob.worldToLocal(hit).normalize();

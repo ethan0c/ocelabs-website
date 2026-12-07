@@ -10,6 +10,7 @@ import Film from './scenes/Film';
 import HelthyWords from './scenes/HelthyWords';
 import SemliToday from './scenes/SemliToday';
 import TemegsDrawing from './scenes/TemegsDrawing';
+import Arrow from './Arrow';
 
 export type TrayItem = {
   name: string;
@@ -96,7 +97,7 @@ export default function Tray({ items }: { items: TrayItem[] }) {
   useEffect(() => () => badge(false), []);
 
   return (
-    <div className="s-shelf" ref={shelf} style={{ '--n': items.length } as React.CSSProperties}>
+    <div className="s-shelf" data-in="tray" ref={shelf} style={{ '--n': items.length } as React.CSSProperties}>
       {items.map((p, i) => {
         const on = i === open;
         const no = String(i + 1).padStart(2, '0');
@@ -247,7 +248,7 @@ export default function Tray({ items }: { items: TrayItem[] }) {
                     <dd>
                       {go(
                         <>
-                          {p.link} <span aria-hidden="true">&#8599;</span>
+                          {p.link} <Arrow />
                         </>,
                         's-link',
                       )}

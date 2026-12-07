@@ -22,6 +22,13 @@ let lenis: Lenis | null = null;
  * of 120, or deltaMode in lines. When unsure, it guesses trackpad: native
  * scrolling is the safe way to be wrong.
  */
+/**
+ * Whether trackpads get the glide too. Off while the frames are being
+ * checked: once a trackpad scroll in Safari never stutters, turning this on
+ * gives trackpads the same weighted glide as a mouse wheel.
+ */
+const SMOOTH_TRACKPADS = false;
+
 function looksLikeTrackpad(e: WheelEvent) {
   if (e.deltaMode !== 0) return false;
   const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
@@ -75,7 +82,7 @@ export default function SmoothScroll() {
           const now = event.timeStamp;
           if (now - last > 200) native = false;
           last = now;
-          if (!native && looksLikeTrackpad(event)) native = true;
+          if (!native && !SMOOTH_TRACKPADS && looksLikeTrackpad(event)) native = true;
           instance.options.smoothWheel = !native;
         }
         return true;

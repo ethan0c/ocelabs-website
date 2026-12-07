@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Ask from '@/components/site/Ask';
+import Arrow from '@/components/site/Arrow';
 
 export const metadata: Metadata = {
   title: 'Contact — OCE Labs',
@@ -29,7 +30,7 @@ export default function ContactPage() {
         <p className="s-mute">
           Run a local business?{' '}
           <Link href="/starter" className="s-link">
-            Take a look at Starter <span aria-hidden="true">&rarr;</span>
+            Take a look at Starter <Arrow to="e" />
           </Link>
         </p>
       </Ask>

@@ -5,6 +5,7 @@ import ShapePicker from '@/components/site/ShapePicker';
 import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
 import { share } from '@/lib/share';
+import Arrow from '@/components/site/Arrow';
 
 const title = 'OCE Labs — Brand, website and app design studio';
 const description =
@@ -67,8 +68,8 @@ export default function HomePage() {
           </p>
         </div>
         <WorkTray projects={featured} />
-        <Link href="/work" className="s-more">
-          All the work <em aria-hidden="true">&#8599;</em>
+        <Link href="/work" className="s-more" data-in="lines" data-lean="">
+          All the work <Arrow />
         </Link>
       </section>
 
@@ -80,7 +81,7 @@ export default function HomePage() {
             <span>You work with the same two people from start to finish.</span>
           </p>
         </Reveal>
-        <Reveal as="ul" stagger className="s-rows">
+        <Reveal as="ul" kind="rows" className="s-rows">
           {steps.map(({ name, desc }, i) => (
             <li key={name}>
               <span className="s-mono s-mute">{String(i + 1).padStart(2, '0')}</span>

@@ -4,6 +4,7 @@ import Reveal from '@/components/Reveal';
 import Ask from '@/components/site/Ask';
 import { PACKAGES, STARTER_WARRANTY_DAYS, WARRANTY_DAYS, usd, weeksLabel } from '@/lib/pricing';
 import { share } from '@/lib/share';
+import Arrow from '@/components/site/Arrow';
 
 /*
  * The small business tier, under the studio's name so it shares the
@@ -79,7 +80,7 @@ export default function StarterPage() {
             in {weeksLabel(pkg.weeks)}.
           </p>
           <a href="#start" className="s-link">
-            Get started <span aria-hidden="true">&darr;</span>
+            Get started <Arrow to="s" />
           </a>
         </div>
       </header>
@@ -93,7 +94,7 @@ export default function StarterPage() {
             <span>You pay half when you sign and half when the site is ready to go live.</span>
           </p>
         </Reveal>
-        <Reveal as="ul" stagger className="s-rows">
+        <Reveal as="ul" kind="rows" className="s-rows">
           {included.map(({ num, name, desc }) => (
             <li key={num}>
               <span className="s-mono s-mute">{num}</span>
@@ -113,7 +114,7 @@ export default function StarterPage() {
         <Reveal className="s-say-big">
           <h2>The Website Package adds</h2>
         </Reveal>
-        <Reveal as="ul" stagger className="s-rows s-rows--names">
+        <Reveal as="ul" kind="rows" className="s-rows s-rows--names">
           {adds.map((c, i) => (
             <li key={c}>
               <span className="s-mono s-mute">{String(i + 1).padStart(2, '0')}</span>
@@ -130,7 +131,7 @@ export default function StarterPage() {
       </section>
 
       <Ask id="start" label="Start" budgets={BUDGETS}>
-        <h2 className="s-ask-title">Tell us about your business.</h2>
+        <h2 className="s-ask-title" data-in="lines">Tell us about your business.</h2>
         <p>Tell us what your business does, where you are and whether you have a site already. One of us will reply within a day.</p>
       </Ask>
     </>

@@ -6,6 +6,7 @@ import { domainOf, featured, listed } from '@/lib/projects';
 import JsonLd from '@/components/JsonLd';
 import { share } from '@/lib/share';
 import { workList } from '@/lib/seo';
+import Arrow from '@/components/site/Arrow';
 
 const title = 'Work — OCE Labs';
 const description =
@@ -36,8 +37,8 @@ export default function WorkPage() {
 
       <section className="s-work s-work--page">
         <WorkTray projects={featured} />
-        <Link href="/contact" className="s-more">
-          Have something in mind? <em aria-hidden="true">&#8599;</em>
+        <Link href="/contact" className="s-more" data-in="lines" data-lean="">
+          Have something in mind? <Arrow />
         </Link>
       </section>
 
@@ -45,7 +46,7 @@ export default function WorkPage() {
       {listed.length > 0 && (
         <section className="s-grid s-say">
           <p className="s-mono s-mute">(Also)</p>
-          <Reveal as="ul" stagger className="s-rows">
+          <Reveal as="ul" kind="rows" className="s-rows">
             {listed.map(({ name, kind, client, href }, i) => (
               <li key={name}>
                 <span className="s-mono s-mute">{String(featured.length + i + 1).padStart(2, '0')}</span>

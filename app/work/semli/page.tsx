@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { projects, SEMLI_SKY } from '@/lib/projects';
 import { breadcrumbs, SITE, work } from '@/lib/seo';
 import { share } from '@/lib/share';
+import Arrow from '@/components/site/Arrow';
 
 /*
  * Semli's app, site, and identity use assets from the Semli project. The
@@ -122,12 +123,12 @@ export default function SemliPage() {
             schedule. We designed and built the iPhone app, its brand and the website.
           </p>
           <a className="s-link" href={SITE_SEMLI} target="_blank" rel="noopener noreferrer">
-            Open the site <span aria-hidden="true">&#8599;</span>
+            Open the site <Arrow />
           </a>
         </div>
       </header>
 
-      <section className="s-shot">
+      <section className="s-shot" data-in="wipe">
         <Image
           src="/work/semli/site.png"
           alt="Semli website"
@@ -153,7 +154,7 @@ export default function SemliPage() {
 
       <section className="s-grid s-say s-say--tight">
         <p className="s-mono s-mute">(Brief)</p>
-        <dl className="s-rows s-rows--facts">
+        <dl className="s-rows s-rows--facts" data-in="rows">
           {facts.map(([term, detail]) => (
             <div key={term}>
               <dt className="s-mono s-mute">{term}</dt>
@@ -174,7 +175,7 @@ export default function SemliPage() {
             </span>
           </h2>
         </Reveal>
-        <div className="s-wide s-field">
+        <div className="s-wide s-field" data-in="stack">
           <Fluid colors={SEMLI_SKY} />
           {screens.map(({ file, name, note }) => (
             <figure key={file}>
@@ -207,7 +208,7 @@ export default function SemliPage() {
             </span>
           </h2>
         </Reveal>
-        <Reveal stagger className="s-wide cs-row">
+        <Reveal kind="stack" className="s-wide cs-row">
           {marks.map(({ file, w, h, name, note, wide, icon }) => (
             <figure key={file}>
               <div className={`cs-tile cs-tile--mark${wide ? ' cs-tile--wordmark' : ''}`}>
@@ -240,7 +241,7 @@ export default function SemliPage() {
             </span>
           </h2>
         </Reveal>
-        <Reveal stagger className="s-wide cs-row">
+        <Reveal kind="stack" className="s-wide cs-row">
           {store.map(({ file, name }) => (
             <figure key={file}>
               <div className="cs-tile">
@@ -266,7 +267,7 @@ export default function SemliPage() {
         <Reveal className="s-say-big">
           <h2>Brand, app, website and launch.</h2>
         </Reveal>
-        <Reveal as="ul" stagger className="s-rows">
+        <Reveal as="ul" kind="rows" className="s-rows">
           {role.map(({ num, name, desc }) => (
             <li key={num}>
               <span className="s-mono s-mute">{num}</span>
@@ -275,8 +276,8 @@ export default function SemliPage() {
             </li>
           ))}
         </Reveal>
-        <Link href="/work" className="s-wide s-more">
-          All the work <em aria-hidden="true">&#8599;</em>
+        <Link href="/work" className="s-wide s-more" data-in="lines" data-lean="">
+          All the work <Arrow />
         </Link>
       </section>
     </>

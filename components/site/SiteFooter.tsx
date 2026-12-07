@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isTool } from '@/lib/surface';
+import Arrow from './Arrow';
 
 /**
  * Every page of the site ends on the same ask, with the shape beside it.
@@ -21,10 +22,10 @@ export default function SiteFooter() {
           <div className="s-footer-slot" data-shape-slot="over" />
           <p className="s-mono s-footer-k">(Next)</p>
           <h2 className="s-footer-ask">
-            <Link href="/contact">
+            <Link href="/contact" data-in="lines" data-lean="14">
               Start a
               <br />
-              project <em aria-hidden="true">&#8599;</em>
+              project <Arrow />
             </Link>
           </h2>
         </>
@@ -33,10 +34,10 @@ export default function SiteFooter() {
       <div className="s-footer-bar s-mono">
         <span>&copy; {new Date().getFullYear()} OCE Labs</span>
         <span className="s-footer-links">
-          <Link href="/starter">Starter</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <a href="mailto:hello@ocelabs.xyz">hello@ocelabs.xyz</a>
+          <Link href="/starter" className="s-link">Starter</Link>
+          <Link href="/privacy" className="s-link">Privacy</Link>
+          <Link href="/terms" className="s-link">Terms</Link>
+          <a href="mailto:hello@ocelabs.xyz" className="s-link">hello@ocelabs.xyz</a>
           {/* Internal estimator. Icon only, PIN-gated; rel=nofollow keeps it
               out of search alongside the page's own noindex. */}
           <Link href="/pricing" className="s-footer-internal" rel="nofollow" aria-label="Internal: pricing estimator" title="Estimator">

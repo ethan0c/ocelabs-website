@@ -10,6 +10,7 @@ import SiteFooter from '@/components/site/SiteFooter';
 import MarkBands from '@/components/site/MarkBands';
 import JsonLd from '@/components/JsonLd';
 import { studio, website } from '@/lib/seo';
+import Motion from '@/components/Motion';
 
 /*
  * One typeface, one weight. Instrument Sans is a clean grotesque, a little
@@ -70,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             least and 4.5s at the most. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!sessionStorage.getItem('oce-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-intro','hold');sessionStorage.setItem('oce-intro','1');var t0=Date.now(),lift=function(){if(d.getAttribute('data-intro')!=='hold')return;d.setAttribute('data-intro','lift');setTimeout(function(){d.removeAttribute('data-intro')},1400)};window.__oceIntroReady=function(){setTimeout(lift,Math.max(0,1800-(Date.now()-t0)))};setTimeout(lift,4500);}}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-motion','');setTimeout(function(){if(!window.__oceMotion)d.removeAttribute('data-motion')},8000);if(!sessionStorage.getItem('oce-intro')){d.setAttribute('data-intro','hold');sessionStorage.setItem('oce-intro','1');var t0=Date.now(),lift=function(){if(d.getAttribute('data-intro')!=='hold')return;d.setAttribute('data-intro','lift');setTimeout(function(){d.removeAttribute('data-intro')},1400)};window.__oceIntroReady=function(){setTimeout(lift,Math.max(0,1800-(Date.now()-t0)))};setTimeout(lift,4500);}}}catch(e){}})();`,
           }}
         />
       </head>
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <JsonLd graph={[studio, website]} />
         <SmoothScroll />
+        <Motion />
         <SurfaceSync />
         <SiteNav />
         <main>{children}</main>
