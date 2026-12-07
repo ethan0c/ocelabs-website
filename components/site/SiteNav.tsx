@@ -39,14 +39,14 @@ type Spine = { href: string; label: string; no: string; c: string; t: string };
 
 /** The pages, as spines: each its own colour, like the work tray's folders. */
 const spines: Spine[] = [
-  { href: "/work", label: "Work", no: "01", c: "#0c0d10", t: "#f3f4f6" },
-  { href: "/#studio", label: "Studio", no: "02", c: "#24262c", t: "#f3f4f6" },
-  { href: "/starter", label: "Starter", no: "03", c: "#dcdee3", t: "#0c0d10" },
+  { href: "/work", label: "Work", no: "01", c: "#0a0a0a", t: "#ffffff" },
+  { href: "/#studio", label: "Studio", no: "02", c: "#2a2a2a", t: "#ffffff" },
+  { href: "/starter", label: "Starter", no: "03", c: "#ececec", t: "#0a0a0a" },
   {
     href: "/contact",
     label: "Start a project",
     no: "04",
-    c: "#2a3dff",
+    c: "#d6157a",
     t: "#ffffff",
   },
 ];
@@ -61,7 +61,7 @@ type Turn = Spine & {
 };
 
 /** Home, as a page turn: the intro's ink. */
-const HOME: Spine = { href: "/", label: "", no: "", c: "#0c0d10", t: "#f3f4f6" };
+const HOME: Spine = { href: "/", label: "", no: "", c: "#0a0a0a", t: "#ffffff" };
 
 /**
  * Where a link goes, as a spine: a page with a colour of its own, or home.
