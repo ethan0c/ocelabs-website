@@ -8,7 +8,7 @@ import { share } from '@/lib/share';
 import { workList } from '@/lib/seo';
 import Arrow from '@/components/site/Arrow';
 
-const title = 'Work: every project gets its own look — OCE Labs';
+const title = 'Our work — OCE Labs';
 const description =
   'Websites, apps and brands made by OCE Labs: AxDflicks, Ada Palm, Semli, Helthy, Temegs Engineering, JobScout and Concepta.';
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/work' },
-  ...share(title, description, 'work', 'Every project gets its own look and feel: the OCE Labs work tray, open on Ada Palm'),
+  ...share(title, description, 'work', 'The OCE Labs work tray, open on Ada Palm'),
 };
 
 export default function WorkPage() {
@@ -26,13 +26,13 @@ export default function WorkPage() {
       <header className="s-grid s-head">
         <h1 className="s-display">
           <span className="l">
-            <span>Our work</span>
+            <span>Things we&apos;ve</span>
           </span>{' '}
           <span className="l">
-            <span>so far.</span>
+            <span>made together.</span>
           </span>
         </h1>
-        <p>Websites, apps and brands for all kinds of teams. Take a closer look or visit a project live.</p>
+        <p>Websites, apps, and brands for teams with very different ideas. Explore a project or visit the live site.</p>
       </header>
 
       <section className="s-work s-work--page">

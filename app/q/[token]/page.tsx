@@ -37,8 +37,8 @@ export default async function QuestionnairePage({ params }: { params: Promise<{ 
         <h1 className="h1 rise rise-1">{done ? 'Thanks, we have your answers.' : 'A few questions.'}</h1>
         <p className="lede rise rise-2">
           {done
-            ? 'Within two business days you will get a fixed quote, a launch date, and a short agreement to sign.'
-            : `Short answers are fine, and skip anything that doesn\u2019t apply.${prefilled ? ' We\u2019ve filled in a few from our call; change anything that\u2019s off.' : ''} Your answers save on this device as you type, so you can come back to it later.`}
+            ? 'We’ll send your fixed quote, launch date, and a short agreement to sign within two business days.'
+            : `Short answers are fine. Skip anything that doesn\u2019t apply.${prefilled ? ' We\u2019ve added a few answers from our call; please change anything we got wrong.' : ''} Your answers save on this device as you type, so you can come back later.`}
         </p>
       </header>
 
@@ -51,24 +51,21 @@ export default async function QuestionnairePage({ params }: { params: Promise<{ 
       <section className="shell legal q-how">
         <h2>Before we start</h2>
         <p>
-          We start work, and the timeline starts counting, once four things are in: the deposit,
-          this questionnaire, your logo and any photos, and any existing text you want to keep. If
-          something is still missing a week after we start, the launch date moves back by the same
-          number of days.
+          We can start once we have your deposit, this questionnaire, your logo and photos, and any
+          existing text you want to keep. That&apos;s when the project timeline begins. If something is
+          still missing after a week, we&apos;ll move the launch date back by the same number of days.
         </p>
         <h2>How we work</h2>
         <p>
-          We build every site from scratch for you, so it loads fast and reads well to both people
-          and Google. There&rsquo;s no website-builder subscription. Hosting usually costs nothing
-          or a few dollars a month, the web address is registered in your name, and the site is
-          yours outright.
+          We build your site from scratch so it loads quickly and is easy for people and Google to
+          understand. Your web address is registered in your name, and you own the site. There&apos;s no
+          website-builder subscription; hosting usually costs nothing or a few dollars a month.
         </p>
         <h2>When it&rsquo;s done</h2>
         <p>
-          You get the live site on your own web address, logins to everything it runs on, and a
-          short guide to making updates. We fix anything we missed for a set time after launch
-          (your proposal says how long). After that, you can keep us on a monthly plan to look
-          after it.
+          We&apos;ll give you the live site on your own web address, the logins, and a short guide to
+          making updates. We&apos;ll fix anything we missed for the period listed in your proposal.
+          After that, you can ask us to look after the site on a monthly plan.
         </p>
         <p>Questions? <a href="mailto:hello@ocelabs.xyz" className="text-link">hello@ocelabs.xyz</a></p>
       </section>

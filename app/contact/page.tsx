@@ -6,7 +6,7 @@ import { share } from '@/lib/share';
 
 const title = 'Start a project — OCE Labs';
 const description =
-  "Tell us what you're building. Start a brand, website or app project with OCE Labs, or write to hello@ocelabs.xyz.";
+  "Have a website, app, or brand in mind? Tell OCE Labs a little about it, or email hello@ocelabs.xyz.";
 
 export const metadata: Metadata = {
   title,
@@ -30,10 +30,10 @@ export default function ContactPage() {
       </header>
 
       <Ask label="Contact">
-        <p>Tell us a little about the project. We reply within a day.</p>
+        <p>A few sentences is plenty to start. Tell us what you&apos;re working on and one of us will reply within a day.</p>
         <p className="s-mute">Projects usually start from $5,000.</p>
         <p className="s-mute">
-          Run a local business?{' '}
+          Need a site for your local business?{' '}
           <Link href="/starter" className="s-link">
             Take a look at Starter <Arrow to="e" />
           </Link>

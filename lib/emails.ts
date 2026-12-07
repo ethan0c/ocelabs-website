@@ -19,12 +19,12 @@ export function first(name?: string | null) {
 }
 
 /**
- * "Best regards," then the person and the studio. A signer that already names
+ * "Best," then the person and the studio. A signer that already names
  * the studio ("The OCE Labs team") stands on its own.
  */
 const sign = (signer: string) => {
   const who = signer.trim() || 'The OCE Labs team';
-  return `\n\nBest regards,\n${who}${/oce labs/i.test(who) ? '' : '\nOCE Labs'}\nocelabs.xyz`;
+  return `\n\nBest,\n${who}${/oce labs/i.test(who) ? '' : '\nOCE Labs'}\nocelabs.xyz`;
 };
 
 /** "September 29", or "September 29, 2027" when it isn't this year. */
@@ -42,10 +42,10 @@ export function emailA(o: { name?: string | null; topic: string; calLink: string
     subject: 'Re: your project',
     text:
       `Hi ${first(o.name)},\n\n` +
-      `Thank you for getting in touch with us about ${o.topic}.\n\n` +
-      `The best next step is a short 30-minute call. I'll ask a few questions about what you need, let you know honestly whether we're a good fit for the project, and give you a rough price range before we hang up. You can book a time here:\n\n` +
+      `Thanks for telling us about ${o.topic}.\n\n` +
+      `Let's have a 30-minute call. I'd like to hear what you need, talk through whether we're a good fit, and give you a rough price range. You can pick a time here:\n\n` +
       `${o.calLink}\n\n` +
-      `If none of those times suit you, reply with a few that do and I'll make it work.` +
+      `If none of those times work, reply with a few that do and I'll find one that works for us both.` +
       sign(o.signer),
   };
 }
@@ -55,9 +55,9 @@ export function emailA2(o: { name?: string | null; calLink: string; signer: stri
     subject: 'Re: your project',
     text:
       `Hi ${first(o.name)},\n\n` +
-      `I wanted to follow up in case my last email got lost in your inbox. If you'd still like to talk, you can book a call here:\n\n` +
+      `I wanted to make sure my last email reached you. If you'd still like to talk, you can book a call here:\n\n` +
       `${o.calLink}\n\n` +
-      `And if the timing no longer works on your end, that's completely fine. Just let me know.` +
+      `If now isn't the right time, no worries. Just let me know.` +
       sign(o.signer),
   };
 }
@@ -78,11 +78,11 @@ export function emailB(o: {
     subject: 'Recap from our call',
     text:
       `Hi ${first(o.name)},\n\n` +
-      `Thank you for your time today. Here's a summary of what we discussed. Please let me know if I've missed or misunderstood anything:\n\n` +
+      `Thanks for talking with me today. Here's what I took away from our call. Let me know if I missed anything:\n\n` +
       bullets(o.bullets) +
-      `\n\nBased on this, I'd recommend our ${o.packageLabel}. Projects like this typically cost ${o.range} and take ${o.weeks} from the start date.\n\n` +
+      `\n\nI think our ${o.packageLabel} is the right fit. Projects like this usually cost ${o.range} and take ${o.weeks} from the start date.\n\n` +
       `Next steps:\n` +
-      `1. Complete this short questionnaire. ${o.prefilled ? "I've already filled in what we covered on the call, so please check those answers and add the rest" : 'It takes about fifteen minutes, and brief answers are fine'}: ${o.questionnaireLink}\n` +
+      `1. Fill out this short questionnaire. ${o.prefilled ? "I've added what we covered on the call, so please check those answers and fill in the rest" : 'It takes about fifteen minutes, and short answers are fine'}: ${o.questionnaireLink}\n` +
       `2. Within two business days of receiving it, I'll send you a fixed price, a launch date, and a short agreement you can sign online.\n` +
       `3. Once the agreement is signed and the deposit is paid, we begin.\n\n` +
       `The questionnaire page also explains how we work and what you'll receive at the end.` +
@@ -95,7 +95,7 @@ export function emailQuestionnaireNudge(o: { name?: string | null; questionnaire
     subject: 'Re: Recap from our call',
     text:
       `Hi ${first(o.name)},\n\n` +
-      `A quick reminder about the questionnaire. Once it's in, I can send you a fixed price and a launch date:\n\n` +
+      `Just checking in about the questionnaire. Once you send it, I can give you a fixed price and launch date:\n\n` +
       `${o.questionnaireLink}\n\n` +
       `Brief answers are fine, and feel free to skip anything that doesn't apply.` +
       sign(o.signer),
@@ -122,7 +122,7 @@ export function emailC(o: {
     subject: `Proposal for ${o.company}`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      (o.questionnaireDone === false ? `Thank you for your time. Your proposal is ready:\n\n` : `Thank you for completing the questionnaire. It was very helpful. Your proposal is ready:\n\n`) +
+      (o.questionnaireDone === false ? `Thanks for talking through your project with me. Your proposal is ready:\n\n` : `Thanks for filling out the questionnaire. Your proposal is ready:\n\n`) +
       `${o.proposalLink}\n\n` +
       `In summary:\n` +
       bullets([
@@ -131,7 +131,7 @@ export function emailC(o: {
         `Timeline: ${o.timeline || `${weeksLabel(q.weeks)} from the start date`}`,
         `Payment: ${pay}`,
       ]) +
-      `\n\nYou can review the proposal, download a PDF copy, and sign it on the same page in about a minute. This price and start date are held until ${typeof o.validUntil === 'string' ? o.validUntil : fmtDate(o.validUntil)}.\n\n` +
+      `\n\nThe page has everything you need to review, download, or sign the proposal. The price and start date are held until ${typeof o.validUntil === 'string' ? o.validUntil : fmtDate(o.validUntil)}.\n\n` +
       `If you have questions or would like to adjust anything, reply to this email or book a call: ${o.calLink}` +
       sign(o.signer),
   };
@@ -184,7 +184,7 @@ export function emailCNudge(o: {
       `Hi ${first(o.name)},\n\n` +
       (o.last
         ? `A final reminder that the price and start date in your proposal are held until ${fmtDate(o.validUntil)}. After that, I'd need to prepare a new quote. If you'd like to go ahead, you can sign here:\n\n${o.proposalLink}\n\nWhatever you decide, thank you for considering us.`
-        : `I wanted to check in on the proposal. If you have any questions or would like to change anything, just reply to this email. If everything looks right, signing takes about a minute:\n\n${o.proposalLink}`) +
+        : `Just checking in on the proposal. If you have questions or want to change anything, reply here and we'll talk it through. If you're ready to go ahead, you can sign here:\n\n${o.proposalLink}`) +
       sign(o.signer),
   };
 }
@@ -242,7 +242,7 @@ export function emailE(o: {
     subject: `Work on ${o.company} has started`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      `We have everything we need, so work officially begins today, ${fmtDate(o.kickoff)}. Here are the key dates:\n\n` +
+      `We have everything we need, so we're getting started today, ${fmtDate(o.kickoff)}. Here are the dates to keep handy:\n\n` +
       bullets([
         ...(o.firstLook ? [`First design: by ${fmtDate(o.firstLook)}`] : []),
         `Launch: ${fmtDate(o.launch)}`,
@@ -278,9 +278,9 @@ export function emailG(o: { name?: string | null; company: string; amount: numbe
     subject: `${o.company} is ready to launch`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      `Thank you for approving the site. The final invoice for ${usd.format(o.amount)} will arrive shortly in a separate email` +
+      `Thanks for approving the site. The final invoice for ${usd.format(o.amount)} will arrive shortly in a separate email` +
       (o.changeOrders ? `. It includes the additions we agreed on during the project: ${o.changeOrders}.` : '.') +
-      `\n\nOnce it's paid, we'll connect your domain and take the site live, usually on the same day. If you'd prefer a particular day or time for the launch, just let me know.` +
+      `\n\nOnce it's paid, we'll connect your domain and put the site live, usually on the same day. If you have a day or time in mind for launch, just let me know.` +
       sign(o.signer),
   };
 }
@@ -304,7 +304,7 @@ export function emailH(o: {
     subject: `${o.domain} is live`,
     text:
       `Hi ${first(o.name)},\n\n` +
-      `Congratulations, ${o.domain} is now live. Here's everything that now belongs to you:\n\n` +
+      `${o.domain} is live! Here are your links and access details:\n\n` +
       bullets([
         line('The website, secured and with visitor analytics set up', o.analyticsLink),
         line('The source code, shared with your email address', o.repoLink),
@@ -312,8 +312,8 @@ export function emailH(o: {
         line('Google Search Console, with your site submitted to Google', o.searchConsoleLink),
         ...(o.guideLink ? [line('A short guide to updating your content', o.guideLink)] : []),
       ]) +
-      `\n\nIf you notice anything that isn't right before ${fmtDate(o.until)}, we'll fix it at no charge. Just reply to this email.\n\n` +
-      `Thank you for working with us.` +
+      `\n\nIf you spot anything we missed before ${fmtDate(o.until)}, reply here and we'll fix it at no charge.\n\n` +
+      `Thanks for trusting us with your site.` +
       sign(o.signer),
   };
 }
@@ -328,8 +328,8 @@ export function emailI(o: { name?: string | null; domain: string; days?: number;
     text:
       `Hi ${first(o.name)},\n\n` +
       `It's been ${span} since ${o.domain} went live. [One real observation from analytics or Search Console.]\n\n` +
-      `Your free fix period ends today. If you'd like us to continue looking after the site, including content updates, monitoring, and a quarterly search review, ${o.monthly ? `the retainer is ${usd.format(o.monthly)} a month` : 'the retainer starts at $300 a month'}, and you can cancel at any time. Just reply and I'll set it up.\n\n` +
-      `If you've been happy with our work, I'd also be grateful for either of the following:\n` +
+      `The included fix period ends today. If you'd like us to keep looking after the site, we offer content updates, monitoring, and a quarterly search review for ${o.monthly ? `${usd.format(o.monthly)} a month` : 'plans starting at $300 a month'}. You can cancel any time. Reply here if you'd like to set it up.\n\n` +
+      `If you've been happy with our work, I'd be grateful for either of these:\n` +
       bullets(['A sentence or two we could quote on our website', 'An introduction to anyone you know who needs a website']) +
       `\n\nThank you again for trusting us with this project.` +
       sign(o.signer),
@@ -361,7 +361,7 @@ export function emailJEnd(o: { name?: string | null; until: Date; signer: string
     subject: 'Re: Your retainer is set up',
     text:
       `Hi ${first(o.name)},\n\n` +
-      `This confirms that your retainer has been cancelled. It remains active until ${fmtDate(o.until)}, the end of the month already paid, and you won't be invoiced again.\n\n` +
+      `Your retainer is cancelled. We'll keep looking after the site until ${fmtDate(o.until)}, the end of the month you've already paid for. You won't receive another invoice.\n\n` +
       `Thank you for letting us look after your site. If you need anything in the future, we're always happy to help.` +
       sign(o.signer),
   };

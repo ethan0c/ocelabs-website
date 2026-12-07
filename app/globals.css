@@ -78,6 +78,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The page stops at the footer: no rubber-band showing paper past its foot. */
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -3806,4 +3808,191 @@ a {
   align-items: center;
   padding: 0.45rem 0;
   border-top: 1px solid var(--line);
+}
+
+/* ─── Studio density ─────────────────────────────────────────── */
+/*
+ * The studio and the calculator are tools, read up close and used all day,
+ * so they run a size down from the site: 14px working text, page titles at
+ * 36px instead of display size, tighter padding. Same font, same hairlines.
+ * The proposal and questionnaire clients open keep the site's reading size
+ * (their own prop-* and q-* styles aren't touched here).
+ */
+html[data-tool] .studio {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+html[data-tool] .studio .page-head {
+  padding-block: 2.25rem 1.75rem;
+}
+
+html[data-tool] .studio .h1 {
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+html[data-tool] .studio .h2 {
+  font-size: 1.625rem;
+  letter-spacing: -0.03em;
+}
+
+html[data-tool] .studio .lede,
+html[data-tool] .studio .page-head .lede {
+  font-size: 0.875rem;
+  margin-top: 0.6rem;
+}
+
+html[data-tool] .studio .page-head .eyebrow + .h1 {
+  margin-top: 0.6rem;
+}
+
+/* Remove the arrival stagger on titles: a tool shouldn't make you wait to read. */
+html[data-tool] .studio .rise {
+  animation-duration: 0.3s;
+}
+
+.studio .btn {
+  font-size: 0.8125rem;
+  padding: 0.45rem 0.8rem;
+}
+
+.studio .btn--sm {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.studio .field input,
+.studio .field textarea,
+.studio .field select,
+.studio .act select,
+.studio .act textarea,
+.studio .act input[type='text'],
+.studio .act input[type='number'],
+.studio .act input[type='datetime-local'],
+.studio .est-text,
+.studio .est-num,
+.studio .qt-find input,
+.studio .qt-textarea,
+.studio .draft-body {
+  font-size: 0.875rem;
+}
+
+.studio .tbl,
+.studio .studio-list li,
+.studio .studio-check li,
+.studio .now-quote,
+.studio .card > p,
+.studio .studio-summary,
+.studio .studio-msg,
+.studio .lead-next summary,
+.studio .lead-tabs a,
+.studio .qt-terms-line,
+.studio .qt-diff li,
+.studio .qt-group > summary,
+.studio .est-row-label,
+.studio .qt-pkg-name,
+.studio .pipe-row,
+.studio .today-lead,
+.studio .draft-count {
+  font-size: 0.875rem;
+}
+
+.studio .est-row-note,
+.studio .tbl-sub,
+.studio .qt-hint,
+.studio .qt-note,
+.studio .today-why,
+.studio .lead-contact,
+.studio .pipe-sum,
+.studio .pipe-auto,
+.studio .qt-pkg-blurb {
+  font-size: 0.8125rem;
+}
+
+/* Lead header */
+.studio .lead-head {
+  padding-top: 1.75rem;
+}
+
+.studio .lead-contact {
+  margin: 0.35rem 0 1rem;
+}
+
+.studio .lead-next {
+  margin-bottom: 1.25rem;
+}
+
+.studio .lead-next summary {
+  padding: 0.5rem 0.7rem;
+}
+
+.studio .lead-tabs {
+  gap: 1.5rem;
+}
+
+.studio .lead-tabs a {
+  padding: 0.5rem 0 0.6rem;
+}
+
+.studio .lead-body {
+  padding-top: 1.5rem;
+}
+
+/* Rows and cards */
+.studio .card {
+  padding: 1rem 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.studio .today-row {
+  padding: 0.7rem 0;
+}
+
+.studio .pipe-row {
+  padding: 0.6rem 0;
+}
+
+.studio .qt-row,
+.studio .est-row {
+  padding-block: 0.6rem;
+}
+
+.studio .qt-block {
+  margin-bottom: 2.25rem;
+}
+
+.studio .qt-pkg {
+  padding: 0.7rem 0.75rem 0.8rem;
+}
+
+/* Figures: still the biggest thing in their box, a step smaller. */
+.studio .qt-pkg-price {
+  font-size: 1rem;
+}
+
+.studio .qt-total {
+  font-size: 2.25rem;
+}
+
+.studio .pipe-count {
+  font-size: 1.375rem;
+}
+
+html[data-tool] .studio .stat-value {
+  font-size: 2rem;
+}
+
+.studio .meter-figure {
+  font-size: 2rem;
+}
+
+.studio .dash-charts {
+  margin: 2.5rem 0;
+}
+
+.studio .today,
+.studio .today-empty {
+  margin-bottom: 2.5rem;
 }

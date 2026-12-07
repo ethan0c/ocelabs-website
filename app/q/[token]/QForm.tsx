@@ -60,8 +60,8 @@ export default function QForm({
       <div className="q-done">
         <h2 className="h2">Thank you.</h2>
         <p className="lede">
-          We have your answers. Within two business days you will get a fixed quote, a launch
-          date, and a short agreement to sign.
+          We have your answers. We&apos;ll send your fixed quote, launch date, and a short agreement
+          to sign within two business days.
         </p>
       </div>
     );

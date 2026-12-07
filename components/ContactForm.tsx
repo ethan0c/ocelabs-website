@@ -115,7 +115,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
             <span>Thanks, {first}.</span>
           </span>{' '}
           <span className="l">
-            <span>It&apos;s with us.</span>
+            <span>We got your message.</span>
           </span>
         </h3>
         <dl className="s-sent-rows">
@@ -132,8 +132,8 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           </a>
         )}
         <p className="s-sent-note">
-          {book ? 'Or wait for our reply' : 'One of us will reply'} within a day, from hello@ocelabs.xyz. If it
-          hasn&apos;t arrived by tomorrow, have a look in spam.
+          {book ? 'You can also expect an email from us within a day.' : 'One of us will reply within a day.'} Look for a message from hello@ocelabs.xyz.
+          If you don&apos;t see it, check your spam folder.
         </p>
       </div>
     );
@@ -180,7 +180,7 @@ export default function ContactForm({ budgets = BUDGETS }: { budgets?: string[] 
           id="message"
           name="message"
           rows={5}
-          placeholder="Tell us a little about your project"
+          placeholder="What are you hoping to make?"
           value={message}
           {...flag('message')}
           onChange={(e) => setMessage(e.target.value)}

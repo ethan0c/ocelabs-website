@@ -38,14 +38,14 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.ocelabs.xyz'),
   title: 'OCE Labs',
   description:
-    'A small studio that gives websites a look and feel of their own. Brands, websites and apps, from first idea to launch.',
+    'OCE Labs designs brands and builds websites and apps for founders and small businesses, from the first sketch to launch.',
   /* Favicon and Apple touch icon come from app/icon.png and app/apple-icon.png,
      both cut from public/brand/oce-icon.png. */
   ...share(
     'OCE Labs',
-    'The whole thing, not just the website. A studio for brands, websites and apps.',
+    'From idea to launch, together. Brands, websites, and apps by OCE Labs.',
     'home',
-    'OCE Labs. The whole thing, not just the website.',
+    'OCE Labs. From idea to launch, together.',
   ),
 };
 

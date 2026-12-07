@@ -13,7 +13,7 @@ const STUDIO = `${SITE}/#studio`;
 const WEBSITE = `${SITE}/#website`;
 
 export const DESCRIPTION =
-  'OCE Labs is a small studio that gives websites a look and feel of their own. We design brands and build websites and apps, from first idea to launch.';
+  'OCE Labs designs brands and builds websites and apps for founders and small businesses, from the first sketch to launch.';
 
 export const studio = {
   '@type': 'Organization',
@@ -23,7 +23,7 @@ export const studio = {
   logo: { '@type': 'ImageObject', url: `${SITE}/brand/oce-icon.png` },
   image: `${SITE}/og/home.jpg`,
   email: 'hello@ocelabs.xyz',
-  slogan: 'The whole thing, not just the website.',
+  slogan: 'From idea to launch, together.',
   description: DESCRIPTION,
   knowsAbout: [
     'Custom website design',

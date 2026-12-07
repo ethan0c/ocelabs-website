@@ -15,7 +15,7 @@ import Arrow from '@/components/site/Arrow';
 const pkg = PACKAGES.starter;
 
 const title = `A website for your local business in ${weeksLabel(pkg.weeks)} — OCE Labs`;
-const description = `A website for your local business, built from a tested layout and ready in ${weeksLabel(pkg.weeks)}.`;
+const description = `A website for your local business, made with your words, photos, and colours. Ready in ${weeksLabel(pkg.weeks)}.`;
 
 export const metadata: Metadata = {
   title,
@@ -28,12 +28,12 @@ const included = [
   {
     num: '01',
     name: `Up to ${pkg.pages} pages`,
-    desc: 'Start with a home page, a page for what you offer and a way for customers to reach you. We can add another page if you need it.',
+    desc: 'A home page, a page for what you offer, and a way for customers to reach you. There is room for one more page if you need it.',
   },
   {
     num: '02',
     name: 'A layout that fits your business',
-    desc: 'Choose a layout you like. We will set it up with your colours, words and photos.',
+    desc: 'Pick a layout you like. We will make it yours with your colours, words, and photos.',
   },
   {
     num: '03',
@@ -65,10 +65,10 @@ export default function StarterPage() {
         <p className="s-mono s-mute s-head-k">Starter, by OCE Labs</p>
         <h1 className="s-display">
           <span className="l">
-            <span>A website made</span>
+            <span>A website for</span>
           </span>{' '}
           <span className="l">
-            <span>for your restaurant,</span>
+            <span>your restaurant,</span>
           </span>{' '}
           <span className="l">
             <span>shop or salon.</span>
@@ -76,8 +76,8 @@ export default function StarterPage() {
         </h1>
         <div className="s-head-note">
           <p>
-            We take a layout we&apos;ve already built and tested, add your words, photos and colours, and launch in{' '}
-             {weeksLabel(pkg.weeks)}. You see a first version within {FIRST_LOOK_DAYS} working days of starting.
+            We start with a layout we&apos;ve already tested, then make it fit your business. Your site can be live in{' '}
+            {weeksLabel(pkg.weeks)}, and you&apos;ll see a first version within {FIRST_LOOK_DAYS} working days.
           </p>
           <a href="#start" className="s-link">
             Get started <Arrow to="s" />
@@ -90,7 +90,7 @@ export default function StarterPage() {
         <Reveal className="s-say-big">
           <h2 className="s-price">{usd.format(pkg.base)}</h2>
           <p>
-            That covers your site, one round of changes, and fixes for the first {STARTER_WARRANTY_DAYS} days after launch.{' '}
+            That includes your site, one round of changes, and fixes for {STARTER_WARRANTY_DAYS} days after launch.{' '}
             <span>You pay half when you sign and half when the site is ready to go live.</span>
           </p>
         </Reveal>
@@ -104,8 +104,8 @@ export default function StarterPage() {
           ))}
         </Reveal>
         <p className="s-wide s-note">
-          After launch, you can update your own hours, prices and photos, or send changes to us. We&apos;ll help you choose
-          what works best.
+          Once it&apos;s live, you can update your hours, prices, and photos yourself, or ask us to do it. We&apos;ll show
+          you how either way works.
         </p>
       </section>
 
@@ -132,7 +132,7 @@ export default function StarterPage() {
 
       <Ask id="start" label="Start" budgets={BUDGETS}>
         <h2 className="s-ask-title" data-in="lines">Tell us about your business.</h2>
-        <p>Tell us what your business does, where you are and whether you have a site already. One of us will reply within a day.</p>
+        <p>What does your business do, where are you based, and do you have a site already? Tell us a little and one of us will reply within a day.</p>
       </Ask>
     </>
   );
