@@ -342,7 +342,12 @@ export default function ShapeCanvas() {
       U.uTouch.value.copy(touch);
       U.uPress.value = press;
       renderer.render(scene, camera);
-      if (!canvas.dataset.ready) introReady();
+      if (!canvas.dataset.ready) {
+        // Under the intro's ink there is no need to fade up: it is simply
+        // there, whole, the moment the ink starts to lift.
+        if (holding()) canvas.style.transition = 'none';
+        introReady();
+      }
       canvas.dataset.ready = 'true';
 
       // If a device can't keep up (an older phone), it draws half a step less
