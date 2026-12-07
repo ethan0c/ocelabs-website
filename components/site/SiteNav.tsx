@@ -15,7 +15,6 @@ import { scrollTo } from "@/components/SmoothScroll";
 import { LOCKUP_WIDTH, LOGO_SIZE, MARK_PATH } from "@/lib/logo";
 import { isTool } from "@/lib/surface";
 import MarkBands from "./MarkBands";
-import ProfileButton from "@/components/ProfileButton";
 
 /** The logo's height, in px. */
 const LOGO = 22;
@@ -471,7 +470,6 @@ export default function SiteNav() {
         >
           <Logo size={LOGO} />
         </Link>
-        <ProfileButton />
       </div>
       {mark3D && <Logo3D onClose={() => setMark3D(false)} />}
 

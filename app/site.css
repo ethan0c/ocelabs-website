@@ -676,19 +676,6 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   opacity: 0;
 }
 
-.s-nav .profile-btn {
-  color: inherit;
-  opacity: 0.6;
-}
-
-.s-nav .profile-btn:hover {
-  opacity: 1;
-}
-
-.s-nav .profile-btn[data-in] {
-  border-color: currentColor;
-}
-
 /* A rule that draws in from the left and leaves to the right. */
 .s-link {
   position: relative;
@@ -2149,8 +2136,6 @@ html[data-surface='site'] .h2 {
 /* ─── Small screens ─────────────────────────────────────────── */
 
 @media (max-width: 800px) {
-  .s-nav .profile-btn { display: none; }
-
   /* The spines lie down along the bottom, out of the way while scrolling down. */
   .s-rail {
     top: auto;
