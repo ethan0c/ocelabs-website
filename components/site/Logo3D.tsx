@@ -87,12 +87,12 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     const pmrem = keep(new THREE.PMREMGenerator(renderer));
     const room = keep(new RoomEnvironment());
     scene.environment = keep(pmrem.fromScene(room, 0.04)).texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.6;
     const key = new THREE.DirectionalLight('#ffffff', 1.3);
     key.position.set(2.5, 4, 5);
-    const rim = new THREE.DirectionalLight('#ff4a1c', 5);
+    const rim = new THREE.DirectionalLight('#ff4a1c', 1.8);
     rim.position.set(-4, 1.2, -3.5);
-    const rim2 = new THREE.DirectionalLight('#ff4a1c', 2.5);
+    const rim2 = new THREE.DirectionalLight('#ff4a1c', 0.9);
     rim2.position.set(4, -1, -3.5);
     scene.add(key, rim, rim2);
 
@@ -125,8 +125,8 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     const ground = keep(
       paint(512, (g) => {
         const grad = g.createRadialGradient(0.293 * 512, 0.225 * 512, 0, 0.293 * 512, 0.225 * 512, 0.9 * 512);
-        grad.addColorStop(0, '#2a2a2a');
-        grad.addColorStop(1, '#0c0c0c');
+        grad.addColorStop(0, '#202020');
+        grad.addColorStop(1, '#070707');
         g.fillStyle = grad;
         g.fillRect(0, 0, 512, 512);
       }),
@@ -134,7 +134,7 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     // The faces' UVs are their x and y in scene units; this maps the card's square onto the texture.
     ground.repeat.set(1 / SIZE, 1 / SIZE);
     ground.offset.set(0.5, 0.5);
-    const lacquer = { roughness: 0.38, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06 };
+    const lacquer = { roughness: 0.24, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 };
     const faces = keep(new THREE.MeshPhysicalMaterial({ ...lacquer, map: ground }));
     const edges = keep(new THREE.MeshPhysicalMaterial({ ...lacquer, color: '#121212', roughness: 0.3 }));
     const card = new THREE.Mesh(slab, [faces, edges]);
@@ -202,8 +202,9 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     // Turned by hand on springs: rot is where it is, vel how fast it turns (radians a second).
     const rot = { x: 0, y: still ? 0 : -2.6 };
     const vel = { x: 0, y: 0 };
-    // Where a tap (or the opening) sent it; otherwise it settles on the nearer face.
-    let aim: number | null = 0;
+    // The face it is headed for, a whole number of half turns: set by a tap, by
+    // where a fling would carry it, and at the opening (the front, after a spin in).
+    let aim = 0;
     let drag: { id: number; x: number; y: number; sx: number; sy: number; t: number; at: number; moved: boolean } | null =
       null;
     let grow = still ? 1 : 0;
@@ -213,7 +214,6 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
     const down = (e: PointerEvent) => {
       if (drag) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, at: e.timeStamp, moved: false };
-      aim = null;
       vel.x = vel.y = 0;
       el.setPointerCapture(e.pointerId);
     };
@@ -240,9 +240,11 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
         vel.x = 0;
         if (still) rot.y = aim;
         else vel.y += side * 4;
-      } else if (still || e.timeStamp - drag.at > 80) {
+      } else {
         // Held still before letting go: no fling.
-        vel.x = vel.y = 0;
+        if (still || e.timeStamp - drag.at > 80) vel.x = vel.y = 0;
+        // The nearer face to where the fling would carry it.
+        aim = Math.round((rot.y + vel.y * 0.22) / HALF) * HALF;
       }
       drag = null;
     };
@@ -266,13 +268,10 @@ export default function Logo3D({ onClose }: { onClose: () => void }) {
 
       if (!drag) {
         const sway = still ? 0 : Math.sin(t * 0.55) * 0.2;
-        // Where a fling would carry it, then the nearer face from there.
-        const target = aim ?? Math.round((rot.y + vel.y * 0.22) / HALF) * HALF;
-        vel.y += ((target + sway - rot.y) * K - vel.y * C) * dt;
+        vel.y += ((aim + sway - rot.y) * K - vel.y * C) * dt;
         vel.x += (((still ? 0 : Math.sin(t * 0.4) * 0.1) - rot.x) * K - vel.x * C) * dt;
         rot.y += vel.y * dt;
         rot.x += vel.x * dt;
-        if (aim !== null && Math.abs(rot.y - aim) < 0.25) aim = null;
       }
 
       // Pressed, it gives a little; let go, it springs back past where it was.
