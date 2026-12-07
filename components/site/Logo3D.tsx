@@ -117,8 +117,8 @@ function studio() {
   panel(14, 7, '#ffffff', 1.5, [0, 1.6, 8], fall); // a graded sweep in front
   // Low in front, what the face itself reflects head on: a soft sheen, bright at the top of the card, dark at its foot.
   panel(9, 3.2, '#ffffff', 3.2, [0, -0.7, 8], fall);
-  panel(0.5, 7, '#d6157a', 3.6, [-5.5, 0.5, -3.5]); // magenta strips behind, left and right
-  panel(0.5, 7, '#d6157a', 2.2, [5.5, 0, -3.5]);
+  panel(0.5, 7, '#c0106b', 3.6, [-5.5, 0.5, -3.5]); // magenta strips behind, left and right
+  panel(0.5, 7, '#c0106b', 2.2, [5.5, 0, -3.5]);
   panel(16, 16, '#2a2a2a', 0.5, [0, -5, 0]); // the floor's bounce
   return { room, dispose: () => parts.forEach((p) => p.dispose()) };
 }

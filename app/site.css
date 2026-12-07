@@ -16,7 +16,7 @@ html[data-surface='site'] {
   --line-strong: rgba(10, 10, 10, 0.48);
   /* Used twice on the whole site: the dot beside the chosen project and the
      badge that follows the pointer. Anywhere else it stops meaning anything. */
-  --accent: #d6157a;
+  --accent: #c0106b;
   --on-accent: #ffffff;
 
   --pad: clamp(18px, calc(var(--u) * 2.4), 40px);
