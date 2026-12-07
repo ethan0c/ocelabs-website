@@ -93,8 +93,11 @@ export default async function StudioHome({ searchParams }: { searchParams: Promi
         </Reveal>
 
         <div className="pipe-head">
-          <h2 className="qt-label">
-            Pipeline · {open.length} open · {usd.format(quoted)} quoted
+          <h2 className="pipe-title">
+            <span className="qt-label">Pipeline</span>
+            <span>
+              {open.length} open · {usd.format(quoted)} quoted
+            </span>
           </h2>
           <Link href={showClosed ? '/studio' : '/studio?closed=1'} className="ulink ulink--muted">
             {showClosed ? 'Hide closed' : `Show closed (${closed.length})`}

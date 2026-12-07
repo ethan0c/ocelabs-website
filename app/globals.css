@@ -78,6 +78,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* One weight is loaded. Never let the browser fake a bold from it: emphasis is ink against grey, as on the site. */
+  font-synthesis-weight: none;
   /* The page stops at the footer: no rubber-band showing paper past its foot. */
   overscroll-behavior-y: none;
 }
@@ -1612,7 +1614,6 @@ a {
 [data-overdue] .tbl-sub,
 .tbl-sub[data-overdue] {
   color: var(--text);
-  font-weight: 500;
 }
 
 .pill-stage {
@@ -2136,7 +2137,6 @@ a {
 .stat-value {
   margin-top: 0.35rem;
   font-size: 2rem;
-  font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -2373,7 +2373,6 @@ a {
 
 .phase-track li[data-state='now'] {
   color: var(--text);
-  font-weight: 500;
 }
 
 /* The current step's own stretch of the line is ink, with the accent mark. */
@@ -2644,7 +2643,6 @@ a {
   border-bottom: 1px solid var(--line);
   padding: 0.7rem 0.8rem;
   font: inherit;
-  font-weight: 500;
   background: none;
   color: var(--text);
 }
@@ -4142,4 +4140,191 @@ li.reveal {
 .today:empty,
 .auto-list:empty {
   display: none;
+}
+
+/* ─── The studio, in the site's voice ────────────────────────── */
+/*
+ * Same paper, same type, same habits as the public site: page titles set
+ * as display type (tight, one weight), labels as the site's bracketed mono,
+ * figures large, and hairline rules instead of boxes. The working text stays
+ * at 14px; only the things you glance at take the site's scale. Pointing at
+ * a row moves it, as rows do on the site.
+ */
+.studio strong,
+.studio b {
+  font-weight: 400;
+  color: var(--text);
+}
+
+html[data-tool] .studio .page-head {
+  padding-block: 2.75rem 2.25rem;
+}
+
+html[data-tool] .studio .page-head .h1 {
+  font-size: clamp(48px, calc(var(--u) * 6.2), 112px);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+}
+
+html[data-tool] .studio .page-head .eyebrow + .h1 {
+  margin-top: 1rem;
+}
+
+html[data-tool] .studio .page-head .lede {
+  margin-top: 1rem;
+}
+
+/* "(Studio)", as the site labels its sections. */
+html[data-tool] .studio .page-head .eyebrow::before {
+  content: '(';
+}
+
+html[data-tool] .studio .page-head .eyebrow::after {
+  content: ')';
+}
+
+html[data-tool] .studio .lead-title .h2 {
+  font-size: clamp(36px, calc(var(--u) * 4.4), 80px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+/* Figures: big and tight, like the price on Starter. */
+.studio .qt-total {
+  font-size: clamp(44px, calc(var(--u) * 4), 72px);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+html[data-tool] .studio .stat-value,
+.studio .meter-figure {
+  font-size: clamp(40px, calc(var(--u) * 3.6), 64px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.studio .pipe-count {
+  font-size: clamp(30px, calc(var(--u) * 2.6), 44px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+/* Hairlines, not boxes. */
+.studio .card {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  padding: 0.9rem 0 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.studio .card--quiet {
+  border-top-style: dashed;
+}
+
+.studio .lead-next {
+  border: 0;
+  border-block: 1px solid var(--line);
+}
+
+.studio .lead-next[data-overdue] {
+  border-color: var(--text);
+}
+
+.studio .lead-next summary,
+.studio .lead-next .act {
+  padding-inline: 0;
+}
+
+.studio .pipe-strip {
+  gap: 0 1.25rem;
+}
+
+.studio .pipe-strip a,
+.studio .pipe-strip li[data-empty] a {
+  background: none;
+  outline: 0;
+  border-top: 1px solid var(--line-strong);
+  padding: 0.7rem 0 0.9rem;
+}
+
+.studio .pipe-strip li[data-empty] a {
+  border-top-color: var(--line);
+}
+
+/* ─── Studio hover ───────────────────────────────────────────── */
+.studio .pipe-name,
+.studio .today-lead,
+.studio .pipe-count,
+.studio .qt-add .est-row-label,
+.studio .qt-add-plus {
+  display: inline-block;
+  transition:
+    transform 0.5s var(--ease, ease),
+    color 0.25s ease;
+}
+
+.studio .pipe-row,
+.studio .today-row {
+  transition: border-color 0.3s ease;
+}
+
+.studio .btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.studio .stat-value {
+  transition: transform 0.5s var(--ease, ease);
+}
+
+@media (hover: hover) {
+  .studio .pipe-row:hover .pipe-name {
+    text-decoration: none;
+    transform: translateX(0.5rem);
+  }
+
+  .studio .pipe-row:hover,
+  .studio .today-row:hover {
+    border-bottom-color: var(--line-strong);
+  }
+
+  .studio .today-row:hover .today-lead {
+    transform: translateX(0.4rem);
+  }
+
+  .studio .pipe-strip a:hover .pipe-count {
+    transform: translateX(0.35rem);
+  }
+
+  .studio .pipe-strip a:hover {
+    border-top-color: var(--text);
+  }
+
+  .studio .qt-add:hover .est-row-label {
+    transform: translateX(0.4rem);
+  }
+
+  .studio .qt-add:hover .qt-add-plus {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+
+  .studio .qt-pkg:not([aria-checked='true']):hover {
+    border-color: var(--text);
+  }
+
+  .studio .stat:hover .stat-value {
+    transform: translateX(0.35rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .pipe-name,
+  .studio .today-lead,
+  .studio .pipe-count,
+  .studio .qt-add .est-row-label,
+  .studio .qt-add-plus,
+  .studio .stat-value {
+    transition: none;
+    transform: none !important;
+  }
 }

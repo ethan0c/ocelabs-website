@@ -59,6 +59,8 @@ export default function HomePage() {
   return (
     <>
       <section className="s-hero">
+        {/* The shape is sized to the space above the hero's foot, so it never sits on the project list. */}
+        <div className="s-hero-stage">
         <div className="s-hero-slot" data-shape-slot="hero" />
         <h1 className="s-display">
           <span className="l">
@@ -71,6 +73,7 @@ export default function HomePage() {
             <span>together.</span>
           </span>
         </h1>
+        </div>
         <div className="s-grid s-hero-foot">
           <div className="s-hero-say">
             <p>
@@ -112,7 +115,7 @@ export default function HomePage() {
               <blockquote>
                 <p>&ldquo;{quote}&rdquo;</p>
               </blockquote>
-              <p className="s-mono">
+              <p className="s-by">
                 {who}
                 <br />
                 <span className="s-mute">{what}</span>

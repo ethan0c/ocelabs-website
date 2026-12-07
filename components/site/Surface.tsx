@@ -45,7 +45,7 @@ function Cursor() {
   }, []);
 
   return (
-    <div className="s-cursor s-mono" aria-hidden="true">
+    <div className="s-cursor" aria-hidden="true">
       View
     </div>
   );

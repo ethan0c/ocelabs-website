@@ -31,7 +31,7 @@ export default function SiteFooter() {
         </>
       )}
 
-      <div className="s-footer-bar s-mono">
+      <div className="s-footer-bar">
         <span>&copy; {new Date().getFullYear()} OCE Labs</span>
         <span className="s-footer-links">
           <Link href="/starter" className="s-link">Starter</Link>

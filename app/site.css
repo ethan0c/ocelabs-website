@@ -245,7 +245,7 @@ html[data-surface='site'] main > :first-child {
 }
 
 .s-rail-spine[aria-current='page'] .t {
-  font-weight: 500;
+  color: inherit;
 }
 
 @keyframes s-cell-in {
@@ -822,7 +822,6 @@ main:focus {
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 500;
   transition: background 0.25s;
 }
 
@@ -1936,7 +1935,7 @@ main:focus {
   color: var(--text);
 }
 
-.s-rows--quotes > li > p.s-mono {
+.s-rows--quotes > li > p.s-by {
   grid-column: 8 / span 3;
   color: var(--text);
   font-size: 11px;
@@ -2209,8 +2208,8 @@ html[data-surface='site'] .h2 {
   .s-say-big,
   .s-rows { grid-column: 1 / -1; }
   .s-rows--quotes blockquote,
-  .s-rows--quotes > li > p.s-mono { grid-column: 1 / -1; }
-  .s-rows--quotes > li > p.s-mono { margin-top: 12px; }
+  .s-rows--quotes > li > p.s-by { grid-column: 1 / -1; }
+  .s-rows--quotes > li > p.s-by { margin-top: 12px; }
   .s-rows li { grid-template-columns: 2.4rem minmax(0, 1fr); row-gap: 4px; }
   .s-rows h3 { grid-column: 2; }
   .s-rows p,
@@ -3154,4 +3153,294 @@ html[data-surface='site'] [data-lean][data-leaning] {
 @media (prefers-reduced-motion: reduce) {
   .s-arr > span { transition: none; }
   :is(a, button):is(:hover, :focus-visible) .s-arr > span { translate: none; }
+}
+
+/* ─── One scale ─────────────────────────────────────────────────
+   The site talks in two sizes: display and the 11px mono label. Anything
+   in between should lean to the big side, with air around it, so a list
+   reads like the statement above it instead of a table under it. These
+   bring the rows, the clients' words and the hero's project index up to
+   that scale, and give everything you can point at a little motion. */
+
+/* Rows (the studio's steps, Starter's lists): names at a statement's size, notes at reading size. */
+.s-rows li {
+  padding: clamp(18px, calc(var(--u) * 1.9), 34px) 0;
+}
+
+.s-rows h3 {
+  grid-column: 2 / span 5;
+  font-size: clamp(24px, calc(var(--u) * 3), 56px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.s-rows li > p,
+.s-rows li > a {
+  grid-column: 7 / span 4;
+  font-size: clamp(15px, calc(var(--u) * 1.15), 19px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.s-rows--names h3 {
+  grid-column: 2 / span 9;
+}
+
+/* The clients' words: as large as the statement, one to a row, who said it under. */
+.s-words {
+  padding-top: clamp(40px, calc(var(--u) * 7), 130px);
+  padding-bottom: clamp(20px, calc(var(--u) * 3), 60px);
+}
+
+.s-rows--quotes li {
+  padding: clamp(28px, calc(var(--u) * 3.4), 64px) 0;
+}
+
+.s-rows--quotes blockquote {
+  grid-column: 1 / span 9;
+  font-size: clamp(28px, calc(var(--u) * 4.3), 84px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+/* The opening mark hangs in the margin, so the words line up with the rows' edge. */
+.s-rows--quotes blockquote p {
+  text-indent: -0.42em;
+}
+
+.s-rows--quotes > li > p.s-by {
+  grid-column: 1 / span 9;
+  margin-top: clamp(14px, calc(var(--u) * 1.5), 26px);
+  transition: color 0.3s ease;
+}
+
+/* The hero's project index: the names set large, stacked, one to a line. */
+.s-pick ul {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.s-pick button {
+  font-size: clamp(22px, min(calc(var(--u) * 2.5), 4.2svh), 46px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  gap: 10px;
+  padding: 0;
+  transition:
+    color 0.3s ease,
+    transform 0.5s var(--ease);
+}
+
+.s-pick button i {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  align-self: flex-start;
+  margin-top: 0.55em;
+  min-width: 2ch;
+  transition: color 0.3s ease;
+}
+
+.s-pick button[aria-pressed='true']::before {
+  width: 8px;
+  height: 8px;
+  align-self: center;
+}
+
+.s-pick-head {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 800px) {
+  .s-rows h3,
+  .s-rows--names h3,
+  .s-rows li > p,
+  .s-rows li > a { grid-column: 2; }
+  .s-rows--quotes blockquote,
+  .s-rows--quotes > li > p.s-by { grid-column: 1 / -1; }
+  .s-pick button { font-size: calc(var(--u) * 7); }
+  .s-rows h3 { font-size: calc(var(--u) * 6.4); }
+  .s-rows--quotes blockquote { font-size: calc(var(--u) * 7.4); }
+}
+
+/* ─── Hover ─────────────────────────────────────────────────────
+   Pointing at something answers: a row's name steps in and its number
+   turns pink, its rule darkens; a project's name steps aside; a quote's
+   speaker lights up. Transform only, so nothing reflows. */
+
+.s-rows h3,
+.s-rows--quotes blockquote {
+  transition: transform 0.55s var(--ease);
+}
+
+.s-rows li > .s-mono {
+  transition: color 0.3s ease;
+}
+
+.s-rows > *::after {
+  transition: background-color 0.35s ease;
+}
+
+@media (hover: hover) {
+  .s-rows li:hover h3 {
+    transform: translateX(calc(var(--u) * 0.7));
+  }
+
+  .s-rows li:hover > .s-mono {
+    color: var(--accent);
+  }
+
+  .s-rows > li:hover::after {
+    background-color: var(--line-strong);
+  }
+
+  .s-rows--quotes li:hover blockquote {
+    transform: translateX(calc(var(--u) * 0.5));
+  }
+
+  .s-rows--quotes li:hover > p.s-mono {
+    color: var(--accent);
+  }
+
+  .s-pick button:hover {
+    transform: translateX(0.25em);
+  }
+
+  .s-pick button:hover i,
+  .s-pick button[aria-pressed='true'] i {
+    color: var(--accent);
+  }
+
+  /* The links set in display type ("All the work") step forward with their arrow. */
+  .s-more {
+    display: inline-block;
+    transition: transform 0.55s var(--ease);
+  }
+
+  .s-more:hover {
+    transform: translateX(calc(var(--u) * 0.6));
+  }
+
+  .s-hero-cta {
+    transition:
+      background 0.25s,
+      transform 0.45s var(--ease);
+  }
+
+  .s-hero-cta:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-rows h3,
+  .s-rows--quotes blockquote,
+  .s-pick button,
+  .s-more,
+  .s-hero-cta {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* ─── Hero: the shape keeps above the foot ──────────────────────
+   The headline and the shape share a stage that ends at the foot's rule;
+   the shape is as tall as that stage allows (and no wider than before),
+   so the project index under it always stays clear, on any screen height. */
+.s-hero-stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.s-hero-stage .s-hero-slot {
+  top: 50%;
+  width: auto;
+  height: min(94%, calc(var(--u) * 46));
+  aspect-ratio: 1;
+}
+
+@media (max-width: 800px) {
+  .s-hero-stage .s-hero-slot {
+    height: auto;
+    width: min(calc(var(--u) * 86), 94%);
+    top: 55%;
+  }
+}
+
+/* ─── Where the mono goes ───────────────────────────────────────
+   Geist Mono does two jobs, on the site and in the studio alike:
+     1. labels: the name of a section or a field ("(Clients)", "Total",
+        "Name", "For"), small and uppercase;
+     2. numbering: 01, 02, "01 / 05", (05).
+   Anything read as content is in the sans, whatever its size: names,
+   links, navigation, dates, durations, tags, the footer line. A label
+   sits beside its value in the sans, as in the work tray's facts. */
+
+/* Who said it: their name in ink, what they do in grey, at reading size. */
+.s-rows--quotes > li > p.s-by {
+  font: 400 clamp(15px, calc(var(--u) * 1.15), 19px) / 1.35 var(--font-sans, inherit);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* The footer's closing line and the cursor badge. */
+.s-footer-bar,
+.s-cursor {
+  font: 400 13.5px/1.35 var(--font-sans, inherit);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Studio: the navigation, as on the site's rail, and every value in the sans. */
+html[data-tool] .studio-nav-links,
+html[data-tool] .pill-stage,
+.studio .qt-label-aside,
+.studio .qt-pkg-meta,
+.studio .today-when,
+.studio .auto-when,
+.studio .pipe-tag,
+.studio .studio-dev {
+  font-family: var(--font-sans, inherit);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-tool] .studio-nav-links {
+  font-size: 14px;
+}
+
+.studio .qt-label-aside,
+.studio .qt-pkg-meta,
+.studio .today-when,
+.studio .auto-when {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio .qt-label-aside {
+  color: var(--dim);
+  opacity: 1;
+}
+
+.studio .pipe-tag,
+.studio .studio-dev {
+  font-size: 0.75rem;
+}
+
+.studio .pipe-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--dim);
+}
+
+.studio .pipe-title .qt-label {
+  margin: 0;
 }
