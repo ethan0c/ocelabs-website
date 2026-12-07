@@ -198,7 +198,8 @@ export default function ShapeCanvas() {
       // The terrace count can't ease, so a new count is set at once and the
       // terracing fades in; leaving, the old count stays while it fades out.
       if (target.steps > 0) U.uSteps.value = target.steps;
-      spin += 1.2;
+      // A small turn with each change, not a spin.
+      spin += 0.5;
       if (byHand) auto = false;
     });
 
@@ -211,7 +212,7 @@ export default function ShapeCanvas() {
           if ((auto || phone.matches) && !document.hidden && window.scrollY < window.innerHeight * 0.5 && document.querySelector('[data-shape-slot="hero"]')) {
             setShape(getShape() + 1);
           }
-        }, 2600);
+        }, 5000);
 
     let mx = 0;
     let my = 0;
@@ -283,9 +284,9 @@ export default function ShapeCanvas() {
       if (!compiled) return;
       const dt = Math.min(deltaMs / 1000, 0.05);
       const k = 1 - Math.exp(-dt * 3.2);
-      // Slower for one project turning into the next: about a second and a
-      // half, so the change reads as a morph rather than a swap.
-      const km = 1 - Math.exp(-dt * 2);
+      // Slow for one project turning into the next: most of it over about
+      // two seconds, the rest settling, so it reads as a calm morph.
+      const km = 1 - Math.exp(-dt * 1.1);
 
       let rect: DOMRect | null = null;
       let over = false;

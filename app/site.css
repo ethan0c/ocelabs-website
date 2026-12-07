@@ -349,10 +349,12 @@ html[data-surface='site'] main > :first-child {
     transform: none;
   }
 
-  /* No plate behind the name here: it only stays until the mark takes over. */
+  /* The name only stays until the mark takes over on the spine, but in
+     that stretch the page is already moving under it: it keeps a plate of
+     the page's own paper, so no line of text ever runs into the mark. No
+     outline, since it is about to leave. */
   .s-nav[data-top='false'] .s-nav-plate,
   .s-nav[data-top='false'][data-dark='true'] .s-nav-plate {
-    background: none;
     box-shadow: none;
   }
 
