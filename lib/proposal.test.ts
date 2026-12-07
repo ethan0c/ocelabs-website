@@ -78,7 +78,7 @@ test('custom phase payments change the signed table and add to the quote total e
   const q = computeQuote({ ...defaultInput('webapp'), client: 'Captiva Solutions, LLC', customAmount: 2500 });
   const payments = [
     { label: 'Phase 1 start', amount: 4000, trigger: 'On Phase 1 approval', dueDays: 0 },
-    { label: 'Phase 1 launch', amount: 5500, trigger: 'When the library launches', dueDays: 7 },
+    { label: 'Phase 1 launch', amount: 8500, trigger: 'When the library launches', dueDays: 7 },
   ];
   const edits = sanitiseEdits({ payments }, buildProposal(q), q.total);
   assert.deepEqual(edits?.payments, payments);
@@ -98,7 +98,7 @@ test('proposal email edits keep the live link and use custom payment amounts', (
   const q = computeQuote({ ...defaultInput('website'), client: 'Captiva Solutions, LLC' });
   const priced = quoteWithProposalEdits(q, { payments: [
     { label: 'Phase start', amount: 1000, trigger: 'On approval', dueDays: 0 },
-    { label: 'Phase finish', amount: 2000, trigger: 'On launch', dueDays: 7 },
+    { label: 'Phase finish', amount: 4000, trigger: 'On launch', dueDays: 7 },
   ] });
   const template = emailCTemplate({ name: 'Eberechi Ugwu-Amole', company: 'Captiva Solutions, LLC', q: priced, signer: 'Chibudom', timeline: '3 to 6 weeks from kickoff' });
   assert.match(template.text, /\{\{proposal_link\}\}/);

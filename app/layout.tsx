@@ -63,11 +63,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Same rule as isTool in lib/surface.ts, applied before first paint so
             those pages never flash at the site's display sizes. Also drops the
             theme choice older visits may have stored, and on the first page of
-            a visit (not the tools, not with reduced motion) turns on the intro:
-            <Intro /> below, which is pure CSS so it covers the very first paint. */}
+            a visit (not the tools, not with reduced motion) turns on the intro,
+            the .s-intro below, pure CSS so it covers the very first paint. It
+            holds while the shape builds underneath, and lifts once the shape
+            has drawn (ShapeCanvas calls __oceIntroReady), after 1.8s at the
+            least and 4.5s at the most. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!sessionStorage.getItem('oce-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-intro','');sessionStorage.setItem('oce-intro','1');setTimeout(function(){d.removeAttribute('data-intro')},2200);}}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');var d=document.documentElement;if(/^\\/(studio|pricing|p|q)(\\/|$)/.test(location.pathname))d.setAttribute('data-tool','');else if(!sessionStorage.getItem('oce-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-intro','hold');sessionStorage.setItem('oce-intro','1');var t0=Date.now(),lift=function(){if(d.getAttribute('data-intro')!=='hold')return;d.setAttribute('data-intro','lift');setTimeout(function(){d.removeAttribute('data-intro')},1400)};window.__oceIntroReady=function(){setTimeout(lift,Math.max(0,1800-(Date.now()-t0)))};setTimeout(lift,4500);}}catch(e){}})();`,
           }}
         />
       </head>

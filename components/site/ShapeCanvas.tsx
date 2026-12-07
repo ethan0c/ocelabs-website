@@ -73,6 +73,17 @@ const EASED = [
  * A slot marked `data-shape-slot="over"` sits on an opaque section, so the
  * canvas lifts above the page for it.
  */
+declare global {
+  interface Window {
+    /** Set by the intro script in app/layout.tsx: tells the intro it may lift. */
+    __oceIntroReady?: () => void;
+  }
+}
+
+/** Under the first visit's intro, which waits for the shape before it lifts. */
+const holding = () => document.documentElement.dataset.intro === 'hold';
+const introReady = () => window.__oceIntroReady?.();
+
 export default function ShapeCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
@@ -265,7 +276,8 @@ export default function ShapeCanvas() {
         -(rect.top + rect.height / 2 - H / 2) * u - py * 0.08,
         0,
       );
-      intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
+      // Under the intro's ink it waits, so it grows in as the ink lifts.
+      if (!holding()) intro += (1 - intro) * (1 - Math.exp(-dt * 2.4));
       blob.scale.setScalar(rect.height * u * 0.5 * 0.72 * (0.82 + 0.18 * intro));
 
       for (const [key, uniform] of EASED) U[uniform].value += (target[key] - U[uniform].value) * k;
@@ -295,6 +307,7 @@ export default function ShapeCanvas() {
       U.uTouch.value.copy(touch);
       U.uPress.value = press;
       renderer.render(scene, camera);
+      if (!canvas.dataset.ready) introReady();
       canvas.dataset.ready = 'true';
 
       // If it still can't keep up (an older phone), it draws at 1x: once, after a couple of seconds' measuring.
@@ -344,6 +357,8 @@ export default function ShapeCanvas() {
     const run = () => {
       if (cancelled || stop) return;
       stop = start();
+      // No WebGL: nothing to wait for.
+      if (!stop) introReady();
     };
     const begin = () => {
       watch = window.setInterval(() => {
@@ -353,8 +368,19 @@ export default function ShapeCanvas() {
         else window.setTimeout(run, 200);
       }, 250);
     };
-    if (document.readyState === 'complete') begin();
-    else window.addEventListener('load', begin, { once: true });
+    // Under the intro the ink already hides the work, so a shape on the
+    // first screen is built straight away and the intro lifts once it has
+    // drawn. Without one on screen, the intro has nothing to wait for.
+    const onFirstScreen = [...document.querySelectorAll('[data-shape-slot]')].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    });
+    if (holding() && onFirstScreen) requestAnimationFrame(run);
+    else {
+      introReady();
+      if (document.readyState === 'complete') begin();
+      else window.addEventListener('load', begin, { once: true });
+    }
 
     return () => {
       cancelled = true;

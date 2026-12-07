@@ -414,8 +414,13 @@ html[data-surface='site'] main > :first-child {
   display: none;
 }
 
+/* The headline waits under the ink and rises as it lifts. */
 html[data-intro] {
-  --intro: 1.02s;
+  --intro: 0.15s;
+}
+
+html[data-intro='hold'] .s-display .l > span {
+  animation-play-state: paused;
 }
 
 html[data-intro] .s-intro {
@@ -428,12 +433,29 @@ html[data-intro] .s-intro {
   color: #efede8;
   pointer-events: none;
   will-change: transform;
-  /* On the compositor, so it stays smooth while the page under it loads. */
-  animation: s-intro-lift 0.8s cubic-bezier(0.65, 0, 0.25, 1) 0.85s forwards;
 }
 
-html[data-intro] .s-intro .s-mark-bands {
-  animation: s-intro-mark 0.8s cubic-bezier(0.65, 0, 0.25, 1) 0.85s forwards;
+/* On the compositor, so it stays smooth while the page under it finishes. */
+html[data-intro='lift'] .s-intro {
+  animation: s-intro-lift 1s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+
+html[data-intro='lift'] .s-intro .s-mark-bands {
+  animation: s-intro-mark 0.7s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+
+/* The intro draws its mark slower than the page turn home does. */
+.s-intro .s-mark-bands path {
+  animation-duration: 0.95s;
+  animation-delay: 0.2s;
+}
+
+.s-intro .s-mark-bands path:nth-child(2) {
+  animation-delay: 0.38s;
+}
+
+.s-intro .s-mark-bands path:nth-child(3) {
+  animation-delay: 0.56s;
 }
 
 @keyframes s-intro-lift {
