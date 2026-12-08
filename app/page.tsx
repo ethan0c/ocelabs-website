@@ -42,7 +42,8 @@ const words = [
     what: 'Fitness app',
   },
   {
-    quote: 'Super fast, and brought my vision to life. I love my website and talk about it everywhere.',
+    quote:
+      'Super fast, and brought my vision to life. It’s so unique and it looks so clean, and you’re able to fully capture my brand, and I love that.',
     who: 'Founder, Ada Palm',
     what: 'Marketing consultancy',
   },
