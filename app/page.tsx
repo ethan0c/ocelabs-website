@@ -32,7 +32,7 @@ const steps = [
   { name: 'After launch', desc: `We fix anything we missed for ${WARRANTY_DAYS} days on custom projects and ${STARTER_WARRANTY_DAYS} days on Starter. Monthly support is optional.` },
 ];
 
-/* What clients said, in their own words (spelling fixed, one word starred out, "Google Console" completed as Google Search Console, nothing else reworded; longer quotes cut to whole sentences, never mid-sentence).
+/* What clients said, in their own words (spelling fixed, "Google Console" completed as Google Search Console, nothing else reworded; longer quotes cut to whole sentences, never mid-sentence).
    Helthy leads because it names a result; one quote per client, each from the founder. */
 const words = [
   {
@@ -57,7 +57,7 @@ const words = [
     who: 'Founder, Concepta',
     what: 'IT and cybersecurity',
   },
-  { quote: 'Had a peek at the website, u cooked 🔥', who: 'Founder, AxDflicks', what: 'Photo studio' },
+  { quote: 'Had a peek at the website, u cooked 🔥 It’s so interactive, and sexy.', who: 'Founder, AxDflicks', what: 'Photo studio' },
 ];
 
 const count = String(featured.length).padStart(2, '0');
