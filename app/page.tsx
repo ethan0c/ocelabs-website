@@ -33,31 +33,31 @@ const steps = [
 ];
 
 /* What clients said, in their own words (spelling fixed, one word starred out, "Google Console" completed as Google Search Console, nothing else reworded).
-   Helthy leads because it names a result; one quote per client. */
+   Helthy leads because it names a result; one quote per client, each from the founder. */
 const words = [
   {
     quote:
       "Our old website wasn’t great, but the new one looks so much cleaner and more professional. The SEO and blog system you built have made a real difference too. AI search referrals are now one of our biggest sources of new users, which is something we weren’t even tapping into before.",
-    who: 'Helthy',
+    who: 'Founder, Helthy',
     what: 'Fitness app',
   },
   {
     quote: 'Super fast, and brought my vision to life. I love my website and talk about it everywhere.',
-    who: 'Ada Palm',
+    who: 'Founder, Ada Palm',
     what: 'Marketing consultancy',
   },
   {
     quote:
       "I’m really happy with how my app and website turned out. You took the idea I had in mind and brought it to life. I had no clue how to set up Google Search Console or handle the technical side of things, but you made the whole process really easy for me.",
-    who: 'Semli',
+    who: 'Founder, Semli',
     what: 'Student planner app',
   },
   {
     quote: 'I love how professional and clean it looks. You did an amazing job.',
-    who: 'Concepta',
+    who: 'Founder, Concepta',
     what: 'IT and cybersecurity',
   },
-  { quote: 'Had a peek at the website, u cooked 🔥', who: 'AxDflicks', what: 'Photo studio' },
+  { quote: 'Had a peek at the website, u cooked 🔥', who: 'Founder, AxDflicks', what: 'Photo studio' },
 ];
 
 const count = String(featured.length).padStart(2, '0');
