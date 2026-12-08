@@ -32,12 +32,12 @@ const steps = [
   { name: 'After launch', desc: `We fix anything we missed for ${WARRANTY_DAYS} days on custom projects and ${STARTER_WARRANTY_DAYS} days on Starter. Monthly support is optional.` },
 ];
 
-/* What clients said, in their own words (spelling fixed, one word starred out, "Google Console" completed as Google Search Console, nothing else reworded).
+/* What clients said, in their own words (spelling fixed, one word starred out, "Google Console" completed as Google Search Console, nothing else reworded; longer quotes cut to whole sentences, never mid-sentence).
    Helthy leads because it names a result; one quote per client, each from the founder. */
 const words = [
   {
     quote:
-      "Our old website wasn’t great, but the new one looks so much cleaner and more professional. The SEO and blog system you built have made a real difference too. AI search referrals are now one of our biggest sources of new users, which is something we weren’t even tapping into before.",
+      "The SEO and blog system you built have made a real difference. AI search referrals are now one of our biggest sources of new users, which is something we weren’t even tapping into before.",
     who: 'Founder, Helthy',
     what: 'Fitness app',
   },
@@ -48,7 +48,7 @@ const words = [
   },
   {
     quote:
-      "I’m really happy with how my app and website turned out. You took the idea I had in mind and brought it to life. I had no clue how to set up Google Search Console or handle the technical side of things, but you made the whole process really easy for me.",
+      "I had no clue how to set up Google Search Console or handle the technical side of things, but you made the whole process really easy for me.",
     who: 'Founder, Semli',
     what: 'Student planner app',
   },
