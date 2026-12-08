@@ -93,7 +93,8 @@ export const projects: Project[] = [
     ink: '#ffffff',
     glow: 'radial-gradient(120% 75% at 68% 112%, #372e3f 0%, #211a2b 42%, transparent 78%)',
     scene: 'everyset',
-    desc: 'Helthy brings workouts and food tracking into one app. We designed the brand and app, then built a site to introduce them.',
+    // 64%: from Helthy's founder, cleared for publishing, as of Dec 2026. Re-check it now and then.
+    desc: 'Helthy brings workouts and food tracking into one app. We designed the brand and app, then built a site with SEO and a blog. AI search now brings in 64% of its new users.',
     client: 'Fitness and nutrition app',
     kind: 'App design, website and brand',
     href: 'https://helthy.app',
