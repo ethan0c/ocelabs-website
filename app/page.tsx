@@ -6,6 +6,7 @@ import WorkTray from '@/components/site/WorkTray';
 import { featured } from '@/lib/projects';
 import { share } from '@/lib/share';
 import Arrow from '@/components/site/Arrow';
+import Words, { type Quote } from '@/components/site/Words';
 import { FIRST_LOOK_DAYS, STARTER_WARRANTY_DAYS, WARRANTY_DAYS } from '@/lib/pricing';
 
 const title = 'OCE Labs — Brands, websites, and apps from idea to launch';
@@ -34,7 +35,7 @@ const steps = [
 
 /* What clients said, in their own words (spelling fixed, "Google Console" completed as Google Search Console, nothing else reworded; longer quotes cut to whole sentences, never mid-sentence).
    Helthy leads because it names a result; one quote per client, each from the founder. */
-const words = [
+const words: Quote[] = [
   {
     quote:
       "The SEO and blog system you built have made a real difference. AI search referrals are now one of our biggest sources of new users, which is something we weren’t even tapping into before.",
@@ -112,24 +113,11 @@ export default function HomePage() {
         </Link>
       </section>
 
-      <section className="s-grid s-say s-words" aria-labelledby="clients-k">
+      <section className="s-grid s-say s-say--ink s-words" aria-labelledby="clients-k">
         <h2 className="s-mono s-mute" id="clients-k">
           (Clients)
         </h2>
-        <Reveal as="ul" kind="rows" className="s-rows s-rows--quotes">
-          {words.map(({ quote, who, what }) => (
-            <li key={quote}>
-              <blockquote>
-                <p>&ldquo;{quote}&rdquo;</p>
-              </blockquote>
-              <p className="s-by">
-                {who}
-                <br />
-                <span className="s-mute">{what}</span>
-              </p>
-            </li>
-          ))}
-        </Reveal>
+        <Words words={words} />
       </section>
 
       <section className="s-grid s-say" id="studio">
@@ -140,7 +128,8 @@ export default function HomePage() {
             <span>Here&apos;s what working with us looks like.</span>
           </p>
         </Reveal>
-        <Reveal as="ul" kind="rows" className="s-rows">
+        {/* The steps as a grid, all in view at once: four across, two down, and the last cell is where you start. */}
+        <Reveal as="ul" kind="rows" className="s-steps">
           {steps.map(({ name, desc }, i) => (
             <li key={name}>
               <span className="s-mono s-mute">{String(i + 1).padStart(2, '0')}</span>
@@ -148,6 +137,11 @@ export default function HomePage() {
               <p>{desc}</p>
             </li>
           ))}
+          <li className="s-steps-go">
+            <Link href="/contact">
+              Start a project <Arrow />
+            </Link>
+          </li>
         </Reveal>
       </section>
     </>

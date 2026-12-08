@@ -600,76 +600,6 @@ html[data-intro='lift'] .s-intro .s-mark-bands {
   transition: opacity 0.3s;
 }
 
-/* Two quick taps open the icon in 3D: no double-tap zoom on a phone, and no
-   text selection on a double click. */
-.s-nav-brand {
-  touch-action: manipulation;
-  user-select: none;
-}
-
-/* The icon in 3D, full screen, on a studio sweep lit from the same softbox
-   as the card: a pool of light from above, falling to near-black below. */
-.s-logo3d {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: radial-gradient(ellipse 85% 75% at 50% -8%, #3d3a36 0%, #1e1c1a 52%, #0c0b0a 100%);
-  color: #ffffff;
-  animation: s-logo3d-in 0.4s var(--ease) both;
-}
-
-.s-logo3d::backdrop {
-  background: #0a0a0a;
-}
-
-.s-logo3d canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  touch-action: none;
-}
-
-.s-logo3d canvas:active {
-  cursor: grabbing;
-}
-
-.s-logo3d-hint {
-  position: absolute;
-  left: var(--pad);
-  bottom: var(--pad);
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.s-logo3d-close {
-  position: absolute;
-  top: 18px;
-  right: var(--pad);
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-@keyframes s-logo3d-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .s-nav[data-top='false'] .s-nav-brand {
   width: var(--mark);
 }
@@ -1889,7 +1819,7 @@ main:focus {
 
 .s-say {
   background: var(--bg);
-  padding: clamp(70px, calc(var(--u) * 10), 180px) var(--pad);
+  padding: clamp(56px, calc(var(--u) * 7), 130px) var(--pad);
   row-gap: calc(var(--u) * 5);
   font-size: 15px;
   line-height: 1.4;
@@ -1913,37 +1843,244 @@ main:focus {
   color: #8a8a8a;
 }
 
-/* What clients said: the quote set large, who said it in the margin. Sits
-   straight under the work, so it needs less air above. */
-.s-words {
-  padding-top: 0;
-  padding-bottom: 0;
+/* What clients said: one client at a time, picked from an index under the
+   words, like the hero's project list. Every client's words share one
+   cell, so the stage is as tall as the longest and nothing moves when they
+   change. Sits straight under the work, so it needs less air above. */
+
+.s-words-body {
+  grid-column: 3 / span 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(calc(var(--u) * 24), 34%);
+  column-gap: var(--col-gap);
+  row-gap: clamp(28px, calc(var(--u) * 3.4), 64px);
 }
 
-.s-rows--quotes li {
-  padding: 22px 0 26px;
+.s-words-stage {
+  grid-area: 1 / 1;
+  display: grid;
 }
 
-.s-rows--quotes blockquote {
-  grid-column: 1 / span 7;
+/* Beside the words, the quote mark (QuoteMark) in the colour of whoever is speaking. */
+.s-words-slot {
+  grid-area: 1 / 2;
+  align-self: center;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.s-quote3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.s-words-stage figure {
+  grid-area: 1 / 1;
   margin: 0;
-  font-size: clamp(22px, calc(var(--u) * 2.6), 46px);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  display: grid;
+  align-content: start;
+  font-size: clamp(28px, calc(var(--u) * 4.3), 84px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.s-words-stage blockquote {
+  margin: 0;
   text-wrap: pretty;
 }
 
-.s-rows--quotes blockquote p {
+/* The opening mark hangs in the margin, so the words line up with the index's edge. */
+.s-words-stage blockquote p {
+  text-indent: -0.42em;
+}
+
+/* Changing hands: the quote going fades quickly; the one coming rises into place. */
+.s-words-stage figure[data-on='false'] {
+  visibility: hidden;
+  transition: visibility 0s linear 0.25s;
+}
+
+.s-words-stage figure[data-on='false'] blockquote {
+  opacity: 0;
+  translate: 0 0.35em;
+  transition:
+    opacity 0.25s ease,
+    translate 0s linear 0.25s;
+}
+
+/* Before it has been in view: the first quote waits to rise, like a picked one. */
+html[data-motion] .s-words-body:not([data-shown]) .s-words-stage blockquote {
+  opacity: 0;
+  translate: 0 0.35em;
+}
+
+.s-words-stage figure[data-on='true'] blockquote {
+  transition:
+    opacity 0.6s ease 0.2s,
+    translate 0.9s var(--ease) 0.2s;
+}
+
+/* The index: whose words, one hairline over a row of names. A choice, so it
+   shows its ring before it is picked; picked, the ring fills pink. */
+.s-words-who {
+  grid-column: 1 / -1;
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: var(--col-gap);
+}
+
+.s-words-who::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+
+.s-words-who button {
+  font: 400 clamp(15px, calc(var(--u) * 1.15), 19px) / 1.35 var(--font-sans, inherit);
+  letter-spacing: -0.01em;
+  color: var(--dim);
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: clamp(16px, calc(var(--u) * 1.5), 26px) 0 4px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  transition: color 0.25s ease;
+}
+
+.s-words-who button > i {
+  grid-row: 1 / span 2;
+  font: 400 11px/1.3 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.s-words-who button > i::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.s-words-who button > span {
+  grid-column: 2;
+}
+
+.s-words-who button[aria-pressed='true'] {
   color: var(--text);
 }
 
-.s-rows--quotes > li > p.s-by {
-  grid-column: 8 / span 3;
+.s-words-who button[aria-pressed='true'] > i::before {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+@media (hover: hover) {
+  .s-words-who button:hover {
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-words-stage figure,
+  .s-words-stage blockquote {
+    transition: none !important;
+    translate: none !important;
+  }
+}
+
+/* A section turned to ink, for the page's rhythm: the same tokens, swapped,
+   so everything in it (labels, rules, the filled tile) follows. */
+.s-say--ink {
+  --bg: #0a0a0a;
+  --text: #ffffff;
+  --dim: rgba(255, 255, 255, 0.62);
+  --line: rgba(255, 255, 255, 0.2);
   color: var(--text);
-  font-size: 11px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+}
+
+/* The studio's steps: a grid, all in view at once, so the section fits one
+   screen. Each cell hangs from its own hairline (drawn, so it draws in with
+   the rows' entrance); the last cell is the way in, filled in ink. */
+.s-steps {
+  grid-column: 3 / span 10;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: clamp(28px, calc(var(--u) * 2.8), 52px);
+}
+
+.s-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, calc(var(--u) * 0.8), 14px);
+  padding-top: clamp(14px, calc(var(--u) * 1.2), 22px);
+}
+
+.s-steps > li::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+
+.s-steps h3 {
+  font-weight: 400;
+  font-size: clamp(20px, calc(var(--u) * 2), 36px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.s-steps p {
+  color: var(--dim);
+  font-size: clamp(14px, calc(var(--u) * 1.05), 17px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.s-steps li.s-steps-go {
+  padding-top: 0;
+}
+
+.s-steps-go::after {
+  display: none;
+}
+
+.s-steps-go a {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 100%;
+  padding: clamp(14px, calc(var(--u) * 1.2), 22px);
+  background: var(--text);
+  color: var(--bg);
+  font-size: clamp(20px, calc(var(--u) * 2), 36px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 
 /* Hairline rows: number, name, the one thing worth knowing about it. */
@@ -2209,9 +2346,15 @@ html[data-surface='site'] .h2 {
   .s-say > .s-mono,
   .s-say-big,
   .s-rows { grid-column: 1 / -1; }
-  .s-rows--quotes blockquote,
-  .s-rows--quotes > li > p.s-by { grid-column: 1 / -1; }
-  .s-rows--quotes > li > p.s-by { margin-top: 12px; }
+  .s-words-body { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .s-words-stage { grid-area: 2 / 1; }
+  /* On a phone the shape stands small at the top right, level with the label. */
+  .s-words-slot { grid-area: 1 / 1; justify-self: end; width: 26vw; margin: calc(-1 * var(--u) * 5 - 26vw + 16px) 0 0; }
+  .s-steps { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 20px; }
+  .s-steps li { gap: 6px; padding-top: 12px; }
+  .s-steps h3 { font-size: 18px; }
+  .s-steps p { font-size: 13.5px; }
+  .s-steps-go a { font-size: 18px; min-height: 110px; padding: 12px; }
   .s-rows li { grid-template-columns: 2.4rem minmax(0, 1fr); row-gap: 4px; }
   .s-rows h3 { grid-column: 2; }
   .s-rows p,
@@ -2231,7 +2374,6 @@ html[data-surface='site'] .h2 {
   .s-fluid i { animation: none; }
   .s-nav-plate, .s-rail, .s-rail-spines, .s-rail-spine, .s-rail-end, .s-rail-home, .s-rail-menu .n { transition: none; animation: none; }
   .s-nav-brand, .s-nav-brand .logo-word { transition: none; }
-  .s-logo3d { animation: none; }
   .s-band, .s-band > svg { animation: none; }
   .s-send[data-sending='true'] .arrow, .s-sent *, .s-sent, .s-form form[data-leaving] > * { animation: none; }
   .s-send[data-sending='true'] .s-send-bar { animation: none; transform: none; width: 100%; }
@@ -3182,34 +3324,6 @@ html[data-surface='site'] [data-lean][data-leaning] {
   grid-column: 2 / span 9;
 }
 
-/* The clients' words: as large as the statement, one to a row, who said it under. */
-.s-words {
-  padding-top: clamp(40px, calc(var(--u) * 7), 130px);
-  padding-bottom: clamp(20px, calc(var(--u) * 3), 60px);
-}
-
-.s-rows--quotes li {
-  padding: clamp(28px, calc(var(--u) * 3.4), 64px) 0;
-}
-
-.s-rows--quotes blockquote {
-  grid-column: 1 / span 9;
-  font-size: clamp(28px, calc(var(--u) * 4.3), 84px);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-
-/* The opening mark hangs in the margin, so the words line up with the rows' edge. */
-.s-rows--quotes blockquote p {
-  text-indent: -0.42em;
-}
-
-.s-rows--quotes > li > p.s-by {
-  grid-column: 1 / span 9;
-  margin-top: clamp(14px, calc(var(--u) * 1.5), 26px);
-  transition: color 0.3s ease;
-}
-
 /* The hero's project index: the names set large, stacked, one to a line. */
 .s-pick ul {
   flex-direction: column;
@@ -3252,11 +3366,9 @@ html[data-surface='site'] [data-lean][data-leaning] {
   .s-rows--names h3,
   .s-rows li > p,
   .s-rows li > a { grid-column: 2; }
-  .s-rows--quotes blockquote,
-  .s-rows--quotes > li > p.s-by { grid-column: 1 / -1; }
   .s-pick button { font-size: calc(var(--u) * 7); }
   .s-rows h3 { font-size: calc(var(--u) * 6.4); }
-  .s-rows--quotes blockquote { font-size: calc(var(--u) * 7.4); }
+  .s-words-stage figure { font-size: calc(var(--u) * 7.4); }
 }
 
 /* ─── Hover ─────────────────────────────────────────────────────
@@ -3264,8 +3376,7 @@ html[data-surface='site'] [data-lean][data-leaning] {
    aside, a link set large steps forward, a row with a link steps in.
    Transform only, so nothing reflows. */
 
-.s-rows h3,
-.s-rows--quotes blockquote {
+.s-rows h3 {
   transition: transform 0.55s var(--ease);
 }
 
@@ -3323,7 +3434,6 @@ html[data-surface='site'] [data-lean][data-leaning] {
 
 @media (prefers-reduced-motion: reduce) {
   .s-rows h3,
-  .s-rows--quotes blockquote,
   .s-pick button,
   .s-more,
   .s-hero-cta {
@@ -3367,13 +3477,6 @@ html[data-surface='site'] [data-lean][data-leaning] {
    Anything read as content is in the sans, whatever its size: names,
    links, navigation, dates, durations, tags, the footer line. A label
    sits beside its value in the sans, as in the work tray's facts. */
-
-/* Who said it: their name in ink, what they do in grey, at reading size. */
-.s-rows--quotes > li > p.s-by {
-  font: 400 clamp(15px, calc(var(--u) * 1.15), 19px) / 1.35 var(--font-sans, inherit);
-  letter-spacing: -0.01em;
-  text-transform: none;
-}
 
 /* The footer's closing line and the cursor badge. */
 .s-footer-bar,
@@ -3574,7 +3677,7 @@ html[data-tool] .studio-nav-links {
   }
 
   .s-say-big,
-  .s-rows--quotes blockquote {
+  .s-words-stage figure {
     letter-spacing: -0.03em;
     line-height: 1.1;
   }
@@ -3598,9 +3701,23 @@ html[data-tool] .studio-nav-links {
     line-height: 1.2;
   }
 
-  .s-rows--quotes li {
-    padding: 36px 0;
+  /* A row of names won't fit a phone: they stack, one short line each, who and what side by side. */
+  .s-words-who {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 6px;
   }
+
+  .s-words-who button {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+
+  .s-words-who button > i { grid-row: auto; }
+  .s-words-who button > span { grid-column: auto; }
+  .s-words-who button > .s-mute { justify-self: end; text-align: right; }
 
   .s-hero {
     height: auto;

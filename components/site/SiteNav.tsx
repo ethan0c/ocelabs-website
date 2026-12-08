@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -18,8 +17,6 @@ import MarkBands from "./MarkBands";
 
 /** The logo's height, in px. */
 const LOGO = 22;
-/** How long after a click on the logo a second one counts as a double tap, in ms. The first click never waits for it. */
-const DOUBLE = 350;
 /** Wide enough for the full rail of spines, and a phone: the same widths as in site.css. */
 const WIDE = "(min-width: 1100px)";
 const PHONE = "(max-width: 800px)";
@@ -29,10 +26,6 @@ const SETTLE = 450;
 const OPEN_MS = 560;
 const CLOSE_MS = 640;
 const TURN_EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
-
-// three.js and the icon's 3D view load only when someone asks for them.
-const load3D = () => import("./Logo3D");
-const Logo3D = dynamic(load3D, { ssr: false });
 
 type Spine = { href: string; label: string; no: string; c: string; t: string };
 
@@ -115,10 +108,9 @@ const plainClick = (e: React.MouseEvent) =>
  * the name goes and the mark takes the top of the Menu spine, so below the
  * top the brand and the nav are one object and nothing sits over the page.
  * On a phone, with no spine, the name instead goes while reading and comes
- * back on scrolling up, as the mark alone on a small plate of paper. A click on it goes home; a double tap (or double
- * click) opens the icon in 3D (Logo3D) instead, so a single click waits a
- * moment to see whether a second is coming. Keyboard and new-tab clicks go
- * straight through as ordinary links.
+ * back on scrolling up, as the mark alone on a small plate of paper. A click
+ * on it goes home. Keyboard and new-tab clicks go straight through as
+ * ordinary links.
  *
  * Scroll state goes straight onto the element: a scroll handler that set
  * React state would re-render the nav on every frame of a scroll.
@@ -130,8 +122,6 @@ export default function SiteNav() {
   const ref = useRef<HTMLElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
-  const [mark3D, setMark3D] = useState(false);
-  const first = useRef(0);
   // Wide: room for the full rail. Phone: the strip. Fold: the tray or footer is on screen.
   // It starts as the Menu spine, so on a wide screen the rail slides out once the page is up.
   const [wide, setWide] = useState(false);
@@ -418,16 +408,6 @@ export default function SiteNav() {
   const onBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.detail === 0 || !plainClick(e)) return;
     e.preventDefault();
-    void load3D();
-    // The first click goes home straight away; a second one soon after also
-    // opens the 3D mark, over wherever the first one is taking them.
-    const now = e.timeStamp;
-    if (first.current && now - first.current < DOUBLE) {
-      first.current = 0;
-      setMark3D(true);
-      return;
-    }
-    first.current = now;
     if (window.location.pathname === "/") return scrollTo(0);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return router.push("/");
@@ -471,7 +451,6 @@ export default function SiteNav() {
           <Logo size={LOGO} />
         </Link>
       </div>
-      {mark3D && <Logo3D onClose={() => setMark3D(false)} />}
 
       <div
         className="s-rail-scrim"
@@ -504,7 +483,7 @@ export default function SiteNav() {
         </div>
         <div className="s-rail-end">
           {/* Scrolled down, the name hands over to the mark at the top of the
-            Menu spine: the same home link, and the same double tap. */}
+            Menu spine: the same home link. */}
           <Link
             href="/"
             className="s-rail-home"
