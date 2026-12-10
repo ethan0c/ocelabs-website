@@ -36,6 +36,7 @@ export default function SiteFooter() {
         <span>&copy; {new Date().getFullYear()} OCE Labs</span>
         <span className="s-footer-links">
           <Link href="/starter" className="s-link">Starter</Link>
+          <Link href="/local" className="s-link">Local Growth</Link>
           <Link href="/privacy" className="s-link">Privacy</Link>
           <Link href="/terms" className="s-link">Terms</Link>
           <a href="mailto:hello@ocelabs.xyz" className="s-link">hello@ocelabs.xyz</a>

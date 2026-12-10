@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/work', 0.9, 'weekly'),
     ...projects.filter((p) => p.study).map((p) => page(p.study!, 0.8, 'monthly')),
     page('/starter', 0.8, 'monthly'),
+    page('/local', 0.8, 'monthly'),
     page('/contact', 0.7, 'yearly'),
     page('/privacy', 0.2, 'yearly'),
     page('/terms', 0.2, 'yearly'),

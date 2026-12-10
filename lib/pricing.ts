@@ -258,11 +258,20 @@ export function rushWeeks(weeks: [number, number], factor: number): [number, num
   return [lo, Math.max(lo, Math.round(weeks[1] * factor))];
 }
 
+/**
+ * Local Growth, the monthly plan sold on /local: site care, Google Business
+ * Profile, automatic review requests, missed-call text-back and a monthly
+ * report. Its setup costs less than a Starter Site because the minimum term
+ * commits the client to setup + minMonths x monthly before they can leave.
+ */
+export const GROWTH = { setup: 750, monthly: 750, minMonths: 3 };
+
 export const RETAINERS = [
   { id: 'none', label: 'No retainer', monthly: 0 },
   { id: 'care', label: 'Starter care: small edits within two business days', monthly: 150 },
   { id: 'basic', label: 'Basic: updates and monitoring', monthly: 300 },
   { id: 'standard', label: 'Standard: plus quarterly SEO review', monthly: 600 },
+  { id: 'growth', label: 'Local Growth: Google profile, reviews, monthly report', monthly: GROWTH.monthly },
   { id: 'priority', label: 'Priority: same-day response, ongoing work', monthly: 1200 },
   { id: 'custom', label: 'Custom', monthly: 0 },
 ];
