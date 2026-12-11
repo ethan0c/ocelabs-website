@@ -44,15 +44,15 @@ export type Project = {
   /** The mark also shows, faint, on the closed spine. For a spine that is otherwise one flat colour
    *  with nothing of the brand in it (Ada Palm); the others already have a sky, a glow or a scene. */
   markClosed?: boolean;
-  /** A light in the spine's ground, as a CSS image laid over its colour (Helthy's violet glow). */
+  /** Light and texture in the spine's ground, as CSS images laid over its colour (Helthy's lines). */
   glow?: string;
   /** A picture the spine is made of, in place of flat colour. File in /public/work. */
   texture?: string;
   /** Shown in its own world on the work tray, in place of the screenshot (components/site/scenes):
    *  'film' runs AxDflicks' film leader; 'today' puts Semli's Today screen on the visitor's own clock;
-   *  'reel' plays Ada Palm's opening into their showreel; 'everyset' sets Helthy's headline by its
+   *  'reel' plays Ada Palm's opening into their showreel; 'goal' strikes Helthy's goal medal by its
    *  phones; 'drawing' draws Temegs' home page before it is built. */
-  scene?: 'film' | 'today' | 'reel' | 'everyset' | 'drawing';
+  scene?: 'film' | 'today' | 'reel' | 'goal' | 'drawing';
 };
 
 /** Semli's lavender, in three close tones: lighter, deeper, and the base. */
@@ -87,24 +87,24 @@ export const projects: Project[] = [
   },
   {
     name: 'Helthy',
-    // Their hero on helthy.app: white type on black with a violet glow rising from the foot, and lemon
-    // kept for the one phrase that matters ("Every set."), as their design rules keep it.
-    pigment: '#050409',
-    ink: '#ffffff',
-    glow: 'radial-gradient(120% 75% at 68% 112%, #372e3f 0%, #211a2b 42%, transparent 78%)',
-    scene: 'everyset',
+    // Their brand book's hero (helthy_app docs/brand.md): calm lime #DDF7A0 with its contour lines in
+    // ink at 16% (ringed low, so the phones stand on the summit), lit from the top left, ink type.
+    pigment: '#ddf7a0',
+    ink: '#141613',
+    glow:
+      'radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.55), transparent 55%), url(/work/helthy/lines.svg) center bottom / cover no-repeat',
+    scene: 'goal',
     // 64%: from Helthy's founder, cleared for publishing, as of Dec 2026. Re-check it now and then.
     desc: 'Helthy brings workouts and food tracking into one app. We designed the brand and app, then built a site with SEO and a blog. AI search now brings in 64% of its new users.',
     client: 'Fitness and nutrition app',
     kind: 'App design, website and brand',
     href: 'https://helthy.app',
     shot: 'helthy.png',
+    // Simulator captures from helthy_app design/screenshots/raw/store-m1 (Dec 10 2026): Today, then a
+    // photo-logged lunch. Re-take from there when the app changes; never the older recordings.
     phones: {
-      colors: ['#121311', '#23281a', '#34421a', '#1b1d19'],
-      screens: [
-        { src: 'helthy/food-log.mp4', poster: 'helthy/food-log.jpg' },
-        { src: 'helthy/workout-log.mp4', poster: 'helthy/workout-log.jpg' },
-      ],
+      colors: ['#ddf7a0', '#edf7d3', '#cdfb50', '#e6f8b8'],
+      screens: [{ src: 'helthy/today.jpg' }, { src: 'helthy/scan.jpg' }],
     },
   },
   {
