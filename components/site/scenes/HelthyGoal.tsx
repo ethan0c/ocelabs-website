@@ -26,14 +26,12 @@ export default function HelthyGoal({ on, motion }: { on: boolean; motion: boolea
   const img = useRef<HTMLImageElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   // 'rest': not yet struck (hidden); a number: drawn in cells of that size; 'sharp': the render itself.
-  const [state, setState] = useState<'rest' | number | 'sharp'>('sharp');
+  // Without motion it is always sharp; closed, it waits to be struck again.
+  const [stage, setStage] = useState<'rest' | number | 'sharp'>('rest');
+  const state = !motion ? 'sharp' : on ? stage : 'rest';
 
   useEffect(() => {
-    if (!motion) return;
-    if (!on) {
-      setState('rest');
-      return;
-    }
+    if (!motion || !on) return;
     const timers: number[] = [];
     const draw = (cell: number) => {
       const im = img.current;
@@ -52,12 +50,14 @@ export default function HelthyGoal({ on, motion }: { on: boolean; motion: boolea
       ctx.putImageData(px, 0, 0);
       return true;
     };
-    setState('rest');
     CELLS.forEach((cell, k) => {
-      timers.push(window.setTimeout(() => setState(draw(cell) ? cell : 'sharp'), DELAY + k * FRAME));
+      timers.push(window.setTimeout(() => setStage(draw(cell) ? cell : 'sharp'), DELAY + k * FRAME));
     });
-    timers.push(window.setTimeout(() => setState('sharp'), DELAY + CELLS.length * FRAME));
-    return () => timers.forEach(clearTimeout);
+    timers.push(window.setTimeout(() => setStage('sharp'), DELAY + CELLS.length * FRAME));
+    return () => {
+      timers.forEach(clearTimeout);
+      setStage('rest');
+    };
   }, [on, motion]);
 
   return (
