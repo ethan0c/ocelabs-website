@@ -121,7 +121,7 @@ export default function HomePage() {
       </section>
 
       <section className="s-grid s-say" id="studio">
-        <p className="s-mono s-mute">(Studio)</p>
+        <p className="s-mono s-mute">(Process)</p>
         <Reveal className="s-say-big">
           <p>
             Tell us what you have in mind. We&apos;ll work out what it needs, make it, and help you launch it.{' '}

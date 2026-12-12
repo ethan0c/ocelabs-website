@@ -32,13 +32,12 @@ type Spine = { href: string; label: string; no: string; c: string; t: string };
 /** The pages, as spines: each its own colour, like the work tray's folders. */
 const spines: Spine[] = [
   { href: "/work", label: "Work", no: "01", c: "#0a0a0a", t: "#ffffff" },
-  { href: "/#studio", label: "Studio", no: "02", c: "#2a2a2a", t: "#ffffff" },
-  { href: "/local", label: "Local", no: "03", c: "#555555", t: "#ffffff" },
-  { href: "/starter", label: "Starter", no: "04", c: "#ececec", t: "#0a0a0a" },
+  { href: "/#studio", label: "Process", no: "02", c: "#2a2a2a", t: "#ffffff" },
+  { href: "/local", label: "Local business", no: "03", c: "#ececec", t: "#0a0a0a" },
   {
     href: "/contact",
     label: "Start a project",
-    no: "05",
+    no: "04",
     c: "#d6157a",
     t: "#ffffff",
   },
