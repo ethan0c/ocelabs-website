@@ -8,7 +8,7 @@ import { scrollTo } from '@/components/SmoothScroll';
 import Phone from './Phone';
 import AdaReel from './scenes/AdaReel';
 import Film from './scenes/Film';
-import HelthyWords from './scenes/HelthyWords';
+import HelthyGoal from './scenes/HelthyGoal';
 import SemliToday from './scenes/SemliToday';
 import TemegsDrawing from './scenes/TemegsDrawing';
 import Arrow from './Arrow';
@@ -26,7 +26,7 @@ export type TrayItem = {
   clip?: string;
   phones?: { colors: string[]; screens: { src: string; poster?: string }[] };
   /** Shown in its own world instead of the screenshot: see components/site/scenes. */
-  scene?: 'film' | 'today' | 'reel' | 'everyset' | 'drawing';
+  scene?: 'film' | 'today' | 'reel' | 'goal' | 'drawing';
   /** A picture the spine is made of (file in /public/work), over its colour. */
   texture?: string;
   /** A light in the spine's ground, as a CSS image over its colour. */
@@ -189,7 +189,7 @@ export default function Tray({ items }: { items: TrayItem[] }) {
                     <TemegsDrawing on={on} motion={motion} />
                   ) : p.phones ? (
                     <span className="s-spine-phones">
-                      {p.scene === 'everyset' && <HelthyWords />}
+                      {p.scene === 'goal' && <HelthyGoal on={on} motion={motion} />}
                       {p.phones.screens.map(({ src, poster }, k) => (
                         <Phone key={src}>
                           {p.scene === 'today' && k === 0 ? (

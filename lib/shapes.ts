@@ -30,8 +30,8 @@ export const SHAPES: Shape[] = [
   { name: 'Ada Palm', a: '#0c0b0b', b: '#6ebc1a', c: '#dff5b8', freq: 0.7, amp: 0.36, twist: 1.3, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 1.6, rim: 0.85 },
   // Their lavender sky, the clouds catching the light at the rim.
   { name: 'Semli', a: '#5d53a6', b: '#cfc8f5', c: '#f4f1ff', freq: 0.62, amp: 0.4, twist: -0.9, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 0.35, rim: 0.6 },
-  // Black and their violet glow; lemon only at the rim, the way they keep it for small accents.
-  { name: 'Helthy', a: '#050409', b: '#3a2f47', c: '#cdfb50', freq: 2.9, amp: 0.24, twist: 0, steps: 0, stripe: 0, sN: 0, sW: 0.1, gloss: 1.2, rim: 0.9 },
+  // Their calm lime terraced like their contour lines: a hill climbed to the top, ink in the folds.
+  { name: 'Helthy', a: '#ddf7a0', b: '#141613', c: '#ffffff', freq: 0.9, amp: 0.34, twist: 0, steps: 7, stripe: 0, sN: 0, sW: 0.1, gloss: 0.7, rim: 0.45 },
   { name: 'Temegs Engineering', a: '#1d3259', b: '#9fb0c8', c: '#e5383b', freq: 1.25, amp: 0.34, twist: 0, steps: 4, stripe: 0, sN: 0, sW: 0.1, gloss: 0.7, rim: 0.35 },
 ];
 
