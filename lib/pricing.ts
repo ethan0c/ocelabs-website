@@ -260,7 +260,7 @@ export function rushWeeks(weeks: [number, number], factor: number): [number, num
 
 /**
  * Local Growth, the monthly plan sold on /local: site care, Google Business
- * Profile, automatic review requests, missed-call text-back and a monthly
+ * Profile, automatic review requests and a monthly
  * report. Its setup costs less than a Starter Site because the minimum term
  * commits the client to setup + minMonths x monthly before they can leave.
  */

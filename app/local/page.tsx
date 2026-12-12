@@ -43,11 +43,6 @@ const setup = [
   },
   {
     num: '04',
-    name: 'A text back for every missed call',
-    desc: 'Miss a call during a busy hour and the caller gets a text from you right away, before they try someone else.',
-  },
-  {
-    num: '05',
     name: 'New enquiries on your phone',
     desc: 'Website forms reach you the moment they are sent.',
   },
