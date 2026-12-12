@@ -126,7 +126,7 @@ html[data-surface='site'] {
 
 @media (min-width: 1100px) {
   html[data-surface='site']:not([data-tool]) {
-    --rail-space: calc(var(--spine) * 4 + var(--pull));
+    --rail-space: calc(var(--spine) * 5 + var(--pull));
   }
 }
 
